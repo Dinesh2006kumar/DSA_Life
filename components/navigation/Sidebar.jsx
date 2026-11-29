@@ -54,7 +54,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-30 w-72 bg-cream/95 dark:bg-[#151221] border-r border-lavender-200/60 dark:border-lavender-900/40 pt-20 pb-6 px-4 flex flex-col transition-transform duration-300 md:static md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-30 w-72 bg-cream/95 dark:bg-[#0F1F1D] border-r border-lavender-200/60 dark:border-lavender-900/40 pt-20 pb-6 px-4 flex flex-col transition-transform duration-300 md:static md:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       }`}
     >
@@ -80,7 +80,7 @@ export default function Sidebar({ isOpen, onClose }) {
               <div
                 className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition select-none ${
                   isCurrentCategory
-                    ? "bg-white dark:bg-[#1E1B2E] text-lavender-700 dark:text-lavender-200 font-bold border border-lavender-200 dark:border-lavender-800/80 shadow-xs"
+                    ? "bg-white dark:bg-[#152E2A] text-lavender-700 dark:text-lavender-200 font-bold border border-lavender-200 dark:border-lavender-800/80 shadow-xs"
                     : "text-ink-muted dark:text-zinc-300 hover:text-ink dark:hover:text-white hover:bg-white/60 dark:hover:bg-zinc-800/60"
                 }`}
                 onClick={() => toggleTopic(topic.id)}

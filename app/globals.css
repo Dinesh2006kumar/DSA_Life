@@ -5,45 +5,45 @@
 @tailwind utilities;
 
 :root {
-  /* Warm Cream & Lavender-Blue Theme (Light / Default) */
-  --background: #FFF2E0;
-  --foreground: #262433;
+  /* Teal & Mint Theme (Light / Default) */
+  --background: #FEFDF5;
+  --foreground: #243B38;
   --surface: #FFFFFF;
-  --surface-cream: #FFFBF5;
-  --surface-muted: #F8EFE2;
-  --border: #E5DCD0;
-  --border-subtle: #EFE7DC;
-  --border-lavender: #D4D9EE;
-  --text-secondary: #5E5B70;
-  --text-muted: #888599;
+  --surface-cream: #FEFEF9;
+  --surface-muted: #F5F0E0;
+  --border: #D4E0DC;
+  --border-subtle: #E5EDE9;
+  --border-lavender: #B8DDD5;
+  --text-secondary: #64736F;
+  --text-muted: #7A8A86;
 
   /* Brand Accents */
-  --lavender-light: #C0C9EE;
-  --lavender-medium: #A2AADB;
-  --lavender-deep: #898AC4;
-  --lavender-hover: #7B7CB8;
-  --lavender-subtle: #EFF2FB;
+  --lavender-light: #A5E9DD;
+  --lavender-medium: #6FBEB2;
+  --lavender-deep: #34908B;
+  --lavender-hover: #2A7A76;
+  --lavender-subtle: #E8FAF6;
 }
 
 .dark {
-  /* Complementary Dark Lavender Theme */
-  --background: #171620;
-  --foreground: #F2F1FA;
-  --surface: #201E2B;
-  --surface-cream: #262435;
-  --surface-muted: #1B1A26;
-  --border: #36334A;
-  --border-subtle: #2C293D;
-  --border-lavender: #42405C;
-  --text-secondary: #B4B1C7;
-  --text-muted: #84809C;
+  /* Deep Teal Dark Theme */
+  --background: #0F1F1D;
+  --foreground: #E8F0EE;
+  --surface: #152E2A;
+  --surface-cream: #1A3633;
+  --surface-muted: #122623;
+  --border: #2A4F4A;
+  --border-subtle: #1F3F3A;
+  --border-lavender: #2E5752;
+  --text-secondary: #A8BDB8;
+  --text-muted: #7A9A94;
 
   /* Brand Accents (Dark adjusted) */
-  --lavender-light: #A5B0DF;
-  --lavender-medium: #8F97CE;
-  --lavender-deep: #9B9CD6;
-  --lavender-hover: #AFB0E2;
-  --lavender-subtle: #252336;
+  --lavender-light: #7ED4C6;
+  --lavender-medium: #5BB8AA;
+  --lavender-deep: #5CC4B6;
+  --lavender-hover: #7ED4C6;
+  --lavender-subtle: #152E2A;
 }
 
 body {
@@ -64,7 +64,7 @@ code, pre, .font-mono {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-/* Warm Lavender Scrollbar */
+/* Teal Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -75,32 +75,32 @@ code, pre, .font-mono {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C0C9EE;
+  background: #A5E9DD;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A2AADB;
+  background: #6FBEB2;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #3E3B55;
+  background: #2A4F4A;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #504D6C;
+  background: #3A6560;
 }
 
-/* Subtle Cream & Lavender dot pattern */
+/* Subtle Cream & Teal dot pattern */
 .bg-cream-pattern {
   background-size: 28px 28px;
   background-image: 
-    radial-gradient(circle, rgba(162, 170, 219, 0.18) 1.2px, transparent 1.2px);
+    radial-gradient(circle, rgba(111, 190, 178, 0.14) 1.2px, transparent 1.2px);
 }
 
 .dark .bg-cream-pattern {
   background-image: 
-    radial-gradient(circle, rgba(162, 170, 219, 0.12) 1.2px, transparent 1.2px);
+    radial-gradient(circle, rgba(111, 190, 178, 0.1) 1.2px, transparent 1.2px);
 }
 
 /* Interactive cursor & hover enhancement */

@@ -43,8 +43,8 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
     <header
       className={`sticky top-0 z-40 w-full transition-all duration-200 border-b ${
         isScrolled
-          ? "bg-cream/90 dark:bg-[#151221]/90 backdrop-blur-md border-lavender-200/60 dark:border-lavender-900/40 shadow-xs"
-          : "bg-cream dark:bg-[#151221] border-lavender-200/50 dark:border-lavender-900/40"
+          ? "bg-cream/90 dark:bg-[#0F1F1D]/90 backdrop-blur-md border-lavender-200/60 dark:border-lavender-900/40 shadow-xs"
+          : "bg-cream dark:bg-[#0F1F1D] border-lavender-200/50 dark:border-lavender-900/40"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -63,7 +63,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
               </span>
             </div>
             <span className="font-mono text-[9px] text-ink-muted dark:text-zinc-400 uppercase tracking-widest -mt-1">
-              Warm Editorial Lab
+              Interactive DSA
             </span>
           </div>
         </Link>
@@ -141,7 +141,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden px-4 pt-2 pb-4 bg-cream dark:bg-[#151221] border-b border-lavender-200/60 dark:border-lavender-900/40 space-y-1">
+        <div className="md:hidden px-4 pt-2 pb-4 bg-cream dark:bg-[#0F1F1D] border-b border-lavender-200/60 dark:border-lavender-900/40 space-y-1">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;

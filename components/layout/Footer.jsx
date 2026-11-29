@@ -4,7 +4,7 @@ import { DSA_TOPICS } from "@/data/topics";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-lavender-200/60 dark:border-lavender-900/40 bg-cream dark:bg-[#151221] text-ink-muted dark:text-zinc-400 text-xs transition-colors">
+    <footer className="border-t border-lavender-200/60 dark:border-lavender-900/40 bg-cream dark:bg-[#0F1F1D] text-ink-muted dark:text-zinc-400 text-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Col */}
@@ -18,7 +18,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-xs text-ink-muted dark:text-zinc-400 leading-relaxed font-sans">
-              Warm Cream & Lavender-Blue – Editorial Design System for learning Data Structures & Algorithms interactively with live state execution.
+              An interactive platform for learning Data Structures & Algorithms with step-by-step visualizations and Java implementations.
             </p>
             <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-md inline-block">
               ✓ Pure Browser Execution • No Backend Required

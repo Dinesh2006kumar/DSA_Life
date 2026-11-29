@@ -11,32 +11,50 @@ module.exports = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        // New Warm Cream & Lavender-Blue Design System (User Request)
+        // New Teal & Mint Design System
         cream: {
-          DEFAULT: "#FFF2E0",
-          light: "#FFFBF5",
-          warm: "#FCECD4",
+          DEFAULT: "#FEFDF5",
+          light: "#FEFEF9",
+          warm: "#FDF8E8",
           card: "#FFFFFF",
+          dark: "#F5F0E0",
         },
+        // Remap lavender → teal/mint so every existing lavender-* class gets the new palette
         lavender: {
-          light: "#C0C9EE",    // Light Lavender Blue (Primary highlights)
-          medium: "#A2AADB",   // Medium Lavender (Selected elements & interactive states)
-          deep: "#898AC4",     // Deep Lavender (Strong accents & active navigation)
-          hover: "#7B7CB8",
-          subtle: "#EFF2FB",
-          dark: "#6869A6",
+          50:  "#E8FAF6",
+          100: "#D4F5EE",
+          200: "#A5E9DD",
+          300: "#6FBEB2",
+          400: "#5AADA2",
+          500: "#4A9E93",
+          600: "#34908B",
+          700: "#34908B",
+          800: "#1A5C58",
+          900: "#0F3D3A",
+          950: "#0A2927",
+          light:  "#A5E9DD",
+          medium: "#6FBEB2",
+          deep:   "#34908B",
+          hover:  "#2A7A76",
+          subtle: "#E8FAF6",
+          dark:   "#1F6E6A",
         },
         ink: {
-          primary: "#262433",
-          secondary: "#5E5B70",
-          muted: "#888599",
-          border: "#E5DCD0",
-          borderSubtle: "#EFE7DC",
-          borderLavender: "#D4D9EE",
+          DEFAULT: "#243B38",
+          primary: "#243B38",
+          secondary: "#64736F",
+          muted: "#7A8A86",
+          border: "#D4E0DC",
+          borderSubtle: "#E5EDE9",
+          borderLavender: "#B8DDD5",
+        },
+        butter: {
+          DEFAULT: "#FDF4AF",
+          light: "#FEF9D8",
+          accent: "#F5E87A",
         },
       },
       fontFamily: {
-        // Requested font styles: Salisbury, Art Nouveau, Awesome Lathusia with elegant display serif webfont fallbacks
         display: [
           '"Salisbury"',
           '"Art Nouveau"',
@@ -50,10 +68,11 @@ module.exports = {
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        'soft': '0 2px 10px -2px rgba(38, 36, 51, 0.05), 0 1px 4px -1px rgba(38, 36, 51, 0.03)',
-        'lavender': '0 6px 20px -4px rgba(137, 138, 196, 0.25)',
-        'lavender-lg': '0 12px 30px -6px rgba(137, 138, 196, 0.35)',
-        'card': '0 4px 16px -2px rgba(38, 36, 51, 0.06), 0 2px 6px -1px rgba(38, 36, 51, 0.04)',
+        'soft': '0 2px 10px -2px rgba(36, 59, 56, 0.05), 0 1px 4px -1px rgba(36, 59, 56, 0.03)',
+        'lavender': '0 6px 20px -4px rgba(52, 144, 139, 0.2)',
+        'lavender-lg': '0 12px 30px -6px rgba(52, 144, 139, 0.3)',
+        'card': '0 4px 16px -2px rgba(36, 59, 56, 0.06), 0 2px 6px -1px rgba(36, 59, 56, 0.04)',
+        'teal': '0 6px 20px -4px rgba(52, 144, 139, 0.2)',
       }
     },
   },

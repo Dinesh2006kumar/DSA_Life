@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased font-sans selection:bg-terracotta-500 selection:text-white transition-colors duration-200">
+      <body className="min-h-screen bg-background text-foreground antialiased font-sans selection:bg-lavender-600 selection:text-white transition-colors duration-200">
         <AppWrapper>{children}</AppWrapper>
       </body>
     </html>

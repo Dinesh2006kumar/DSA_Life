@@ -1,0 +1,878 @@
+// Java Implementations and Complete Content for Stacks & Queues Modules
+
+export const STACKS_QUEUES_IMPLEMENTATIONS = {
+  // ==========================================
+  // STACKS
+  // ==========================================
+
+  "stack-implementation": {
+    id: "stack-implementation",
+    title: "Stack Implementation (Array & Linked List Backing)",
+    category: "stacks",
+    categoryTitle: "Stacks",
+    subcategory: "LIFO Structures",
+    slug: "stack-implementation",
+    difficulty: "Easy",
+    hasVisualizer: true,
+    shortDescription: "Last-In-First-Out (LIFO) abstract data type supporting constant O(1) push, pop, and peek operations.",
+    problemStatement: "Implement a generic Stack class in Java from scratch using an array with dynamic resizing and overflow/underflow handling, and demonstrate LIFO behavior.",
+    realWorldApplication: "JVM execution call stack frames, browser page backwards navigation, syntax parser matching, undo/redo buffers in text editors.",
+    prerequisites: ["Array indexing", "LIFO principle"],
+    stepByStepExplanation: [
+      "Maintain integer `top = -1` tracking index of current topmost element.",
+      "Push: increment top, insert element `arr[++top] = val` (O(1)).",
+      "Pop: check underflow (`top == -1`), return `arr[top--]` (O(1)).",
+      "Peek: return `arr[top]` without removing it (O(1)).",
+      "IsEmpty: return `top == -1`."
+    ],
+    pseudocode: `class Stack:
+    arr = array of size capacity
+    top = -1
+    function push(val):
+        arr[++top] = val
+    function pop():
+        if top == -1: error
+        return arr[top--]
+    function peek():
+        return arr[top]`,
+    javaImplementation: `import java.util.EmptyStackException;
+
+public class CustomStackDemo {
+    static class ArrayStack {
+        private int[] data;
+        private int top;
+        private int capacity;
+
+        public ArrayStack(int capacity) {
+            this.capacity = capacity;
+            this.data = new int[capacity];
+            this.top = -1; // -1 represents empty stack
+        }
+
+        public void push(int val) {
+            if (top == capacity - 1) {
+                // Resize array: double capacity
+                int[] newData = new int[capacity * 2];
+                System.arraycopy(data, 0, newData, 0, capacity);
+                data = newData;
+                capacity *= 2;
+            }
+            data[++top] = val;
+        }
+
+        public int pop() {
+            if (isEmpty()) {
+                throw new EmptyStackException();
+            }
+            return data[top--];
+        }
+
+        public int peek() {
+            if (isEmpty()) {
+                throw new EmptyStackException();
+            }
+            return data[top];
+        }
+
+        public boolean isEmpty() {
+            return top == -1;
+        }
+
+        public int size() {
+            return top + 1;
+        }
+    }
+
+    public static void main(String[] args) {
+        ArrayStack stack = new ArrayStack(3);
+
+        System.out.println("Pushing elements: 10, 20, 30");
+        stack.push(10);
+        stack.push(20);
+        stack.push(30);
+
+        System.out.println("Peek top: " + stack.peek()); // 30
+        System.out.println("Pop:      " + stack.pop());  // 30
+        System.out.println("Pop:      " + stack.pop());  // 20
+
+        System.out.println("Stack size remaining: " + stack.size()); // 1
+    }
+}`,
+    sampleInput: "Push: 10, 20, 30; Peek; Pop; Pop",
+    expectedOutput: "Pushing elements: 10, 20, 30\nPeek top: 30\nPop:      30\nPop:      20\nStack size remaining: 1",
+    codeExplanation: "1. `top` pointer tracks the active top element in contiguous memory.\n2. All three core operations (`push`, `pop`, `peek`) run in strictly constant O(1) time.\n3. Automatic doubling resizing handles overflow seamlessly.",
+    timeComplexity: {
+      best: "O(1) - Push, Pop, and Peek.",
+      average: "O(1) - Amortized constant time.",
+      worst: "O(n) - When capacity doubles on push.",
+      note: "Standard LIFO operational complexity."
+    },
+    spaceComplexity: {
+      value: "O(n)",
+      note: "Memory proportional to number of active elements."
+    },
+    advantages: [
+      "Strictly O(1) operations.",
+      "Cache-friendly array backing.",
+      "Prevents arbitrary random access errors."
+    ],
+    limitations: [
+      "Restricted access: cannot inspect middle elements without popping."
+    ],
+    edgeCases: [
+      "Pop on empty stack (underflow exception).",
+      "Pushing beyond initial capacity triggers dynamic resizing."
+    ],
+    practiceProblems: [
+      { title: "155. Min Stack", difficulty: "Medium", link: "https://leetcode.com/problems/min-stack/" },
+      { title: "232. Implement Queue using Stacks", difficulty: "Easy", link: "https://leetcode.com/problems/implement-queue-using-stacks/" }
+    ]
+  },
+
+  "balanced-parentheses": {
+    id: "balanced-parentheses",
+    title: "Balanced Parentheses (Valid Parentheses)",
+    category: "stacks",
+    categoryTitle: "Stacks",
+    subcategory: "LIFO Structures",
+    slug: "balanced-parentheses",
+    difficulty: "Easy",
+    hasVisualizer: true,
+    shortDescription: "Validating balanced bracket expressions containing (), {}, [] using a LIFO Stack to guarantee proper nesting and closing order.",
+    problemStatement: "Given a string `s` containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid. An input string is valid if open brackets are closed by the same type of brackets in the correct order.",
+    realWorldApplication: "IDE syntax highlighting, compiler syntax tree parsing, HTML/XML tag validation, mathematical formula parsing.",
+    prerequisites: ["Stack implementation", "Character matching"],
+    stepByStepExplanation: [
+      "Initialize an empty stack of characters.",
+      "Iterate through string s:",
+      "If opening bracket ('(', '{', '['), push onto stack.",
+      "If closing bracket, verify stack is not empty and popped character matches corresponding opening bracket.",
+      "After scanning, return true if and only if stack is completely empty."
+    ],
+    pseudocode: `function isValid(s):
+    stack = new Stack()
+    for char in s:
+        if char in '({[':
+            stack.push(char)
+        else:
+            if stack.isEmpty(): return false
+            top = stack.pop()
+            if not matches(top, char): return false
+    return stack.isEmpty()`,
+    javaImplementation: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class ValidParentheses {
+    public static boolean isValid(String s) {
+        if (s == null || s.length() % 2 != 0) {
+            return false; // Odd length can never be balanced
+        }
+
+        Deque<Character> stack = new ArrayDeque<>();
+
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+
+            // Push expected matching closing bracket
+            if (ch == '(') {
+                stack.push(')');
+            } else if (ch == '{') {
+                stack.push('}');
+            } else if (ch == '[') {
+                stack.push(']');
+            } else {
+                // If closing bracket arrives but stack is empty or mismatch
+                if (stack.isEmpty() || stack.pop() != ch) {
+                    return false;
+                }
+            }
+        }
+
+        // Valid only if all opened brackets were successfully closed
+        return stack.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        String test1 = "()[]{}";
+        String test2 = "([)]";
+        String test3 = "{[]}";
+
+        System.out.println("\"" + test1 + "\" -> " + isValid(test1)); // true
+        System.out.println("\"" + test2 + "\" -> " + isValid(test2)); // false
+        System.out.println("\"" + test3 + "\" -> " + isValid(test3)); // true
+    }
+}`,
+    sampleInput: "s = '()[]{}', '([)]', '{[]}'",
+    expectedOutput: "\"()[]{}\" -> true\n\"([)]\" -> false\n\"{[]}\" -> true",
+    codeExplanation: "1. Rather than pushing opening brackets, pushing the expected closing bracket (`ch == '(' -> stack.push(')')`) simplifies the check to `stack.pop() != ch`.\n2. Uses `ArrayDeque` instead of legacy `java.util.Stack` for maximum performance.\n3. Guarantees linear O(n) runtime and O(n) space.",
+    timeComplexity: {
+      best: "O(1) - When string length is odd or immediate mismatch occurs.",
+      average: "O(n) - Single pass pushing and popping each character once.",
+      worst: "O(n) - Full valid string processing.",
+      note: "Strictly linear time."
+    },
+    spaceComplexity: {
+      value: "O(n)",
+      note: "At most n/2 characters stored in stack for valid expressions."
+    },
+    advantages: [
+      "Linear time O(n).",
+      "Handles arbitrary nesting depths cleanly.",
+      "Industry standard syntax analysis pattern."
+    ],
+    limitations: [
+      "Consumes O(n) memory on deeply nested expressions."
+    ],
+    edgeCases: [
+      "Closing bracket appears first: stack is empty on check.",
+      "Opening bracket never closed: stack non-empty at end.",
+      "Interleaved mismatched brackets e.g. '([)]'."
+    ],
+    practiceProblems: [
+      { title: "20. Valid Parentheses", difficulty: "Easy", link: "https://leetcode.com/problems/valid-parentheses/" },
+      { title: "32. Longest Valid Parentheses", difficulty: "Hard", link: "https://leetcode.com/problems/longest-valid-parentheses/" }
+    ]
+  },
+
+  "next-greater-element": {
+    id: "next-greater-element",
+    title: "Next Greater Element",
+    category: "stacks",
+    categoryTitle: "Stacks",
+    subcategory: "LIFO Structures",
+    slug: "next-greater-element",
+    difficulty: "Medium",
+    hasVisualizer: true,
+    shortDescription: "Finding the first element to the right that is strictly greater than the current element using a Monotonic Decreasing Stack in linear O(n) total time.",
+    problemStatement: "Given an array `nums`, find the Next Greater Element for every element. The Next Greater Element of a number x is the first greater number to its right. If it does not exist, output -1 for this number.",
+    realWorldApplication: "Weather forecasting (daily temperatures until warmer day), stock market spike analysis, histogram geometric area calculations.",
+    prerequisites: ["Stack implementation", "Monotonic invariants"],
+    stepByStepExplanation: [
+      "Initialize result array with -1.",
+      "Maintain a stack of indices.",
+      "Iterate through array with index i:",
+      "While stack is not empty and arr[stack.peek()] < arr[i]:",
+      "Pop index from stack: its next greater element is arr[i].",
+      "Push current index i onto stack.",
+      "Return result array."
+    ],
+    pseudocode: `function nextGreater(nums):
+    result = array filled with -1
+    stack = new Stack()
+    for i from 0 to nums.length - 1:
+        while not stack.isEmpty() and nums[stack.peek()] < nums[i]:
+            result[stack.pop()] = nums[i]
+        stack.push(i)
+    return result`,
+    javaImplementation: `import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+
+public class NextGreaterElementSolution {
+    public static int[] nextGreaterElements(int[] nums) {
+        if (nums == null) return new int[0];
+
+        int n = nums.length;
+        int[] result = new int[n];
+        Arrays.fill(result, -1); // Default to -1
+
+        // Monotonic decreasing stack storing indices
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = 0; i < n; i++) {
+            // While current element is greater than stack's top element
+            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) {
+                int resolvedIndex = stack.pop();
+                result[resolvedIndex] = nums[i]; // Resolved!
+            }
+            stack.push(i); // Push current index
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {4, 5, 2, 25};
+        int[] nextGreater = nextGreaterElements(nums);
+
+        System.out.println("Original Array:       " + Arrays.toString(nums));
+        System.out.println("Next Greater Element: " + Arrays.toString(nextGreater));
+        // Expected: [5, 25, 25, -1]
+    }
+}`,
+    sampleInput: "nums = [4, 5, 2, 25]",
+    expectedOutput: "Original Array:       [4, 5, 2, 25]\nNext Greater Element: [5, 25, 25, -1]",
+    codeExplanation: "1. The stack maintains indices whose next greater element has not yet been found in monotonic decreasing order.\n2. When a larger number `nums[i]` arrives, it resolves all smaller pending elements on the stack in O(1) amortized time per element.\n3. Each index is pushed and popped at most once, guaranteeing O(n) total time.",
+    timeComplexity: {
+      best: "O(n) - Single pass.",
+      average: "O(n) - Each element pushed and popped at most once.",
+      worst: "O(n) - Strictly linear total runtime.",
+      note: "Amortized linear time."
+    },
+    spaceComplexity: {
+      value: "O(n)",
+      note: "Auxiliary stack space for indices."
+    },
+    advantages: [
+      "Reduces quadratic O(n^2) nested scan to strictly linear O(n).",
+      "Template for monotonic stack problems."
+    ],
+    limitations: [
+      "Requires understanding amortized stack analysis."
+    ],
+    edgeCases: [
+      "Strictly decreasing array (e.g. [5, 4, 3, 2, 1] returns all -1).",
+      "Strictly increasing array (every element resolved immediately)."
+    ],
+    practiceProblems: [
+      { title: "496. Next Greater Element I", difficulty: "Easy", link: "https://leetcode.com/problems/next-greater-element-i/" },
+      { title: "739. Daily Temperatures", difficulty: "Medium", link: "https://leetcode.com/problems/daily-temperatures/" },
+      { title: "84. Largest Rectangle in Histogram", difficulty: "Hard", link: "https://leetcode.com/problems/largest-rectangle-in-histogram/" }
+    ]
+  },
+
+  "monotonic-stack": {
+    id: "monotonic-stack",
+    title: "Monotonic Stack Pattern",
+    category: "stacks",
+    categoryTitle: "Stacks",
+    subcategory: "LIFO Structures",
+    slug: "monotonic-stack",
+    difficulty: "Medium",
+    hasVisualizer: true,
+    shortDescription: "A specialized stack maintaining elements in strictly increasing or decreasing order to solve range query, previous smaller, and histogram problems in O(n).",
+    problemStatement: "Given an array of temperatures `temperatures`, return an array `answer` such that `answer[i]` is the number of days you have to wait after the `i-th` day to get a warmer temperature. If there is no future day for which this is possible, keep `answer[i] == 0`.",
+    realWorldApplication: "Calculating visibility ranges in terrain elevation profiles, determining peak sales spans in inventory logs.",
+    prerequisites: ["Next Greater Element", "Stack indexing"],
+    stepByStepExplanation: [
+      "Initialize answer array of size n with 0s.",
+      "Maintain a stack storing temperature indices.",
+      "For each day i, while stack is non-empty and temperatures[i] > temperatures[stack.peek()]:",
+      "Pop day `prevDay = stack.pop()`, record wait distance `answer[prevDay] = i - prevDay`.",
+      "Push current day index i.",
+      "Return answer array."
+    ],
+    pseudocode: `function dailyTemperatures(T):
+    ans = array of size n filled with 0
+    stack = new Stack()
+    for i from 0 to n - 1:
+        while not stack.isEmpty() and T[i] > T[stack.peek()]:
+            prev = stack.pop()
+            ans[prev] = i - prev
+        stack.push(i)
+    return ans`,
+    javaImplementation: `import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+
+public class DailyTemperaturesMonotonicStack {
+    public static int[] dailyTemperatures(int[] temperatures) {
+        if (temperatures == null) return new int[0];
+
+        int n = temperatures.length;
+        int[] answer = new int[n];
+        Deque<Integer> stack = new ArrayDeque<>(); // Monotonic decreasing stack of indices
+
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                int prevDay = stack.pop();
+                answer[prevDay] = i - prevDay; // Days difference
+            }
+            stack.push(i);
+        }
+
+        return answer;
+    }
+
+    public static void main(String[] args) {
+        int[] temps = {73, 74, 75, 71, 69, 72, 76, 73};
+        int[] result = dailyTemperatures(temps);
+
+        System.out.println("Temperatures: " + Arrays.toString(temps));
+        System.out.println("Days to Wait: " + Arrays.toString(result));
+        // Expected: [1, 1, 4, 2, 1, 1, 0, 0]
+    }
+}`,
+    sampleInput: "temperatures = [73, 74, 75, 71, 69, 72, 76, 73]",
+    expectedOutput: "Temperatures: [73, 74, 75, 71, 69, 72, 76, 73]\nDays to Wait: [1, 1, 4, 2, 1, 1, 0, 0]",
+    codeExplanation: "1. The monotonic stack holds days waiting for a warmer temperature in decreasing order.\n2. On day 6 (temp 76), it resolves multiple colder days in a single sweep.\n3. Days with no warmer future temperature remain 0.",
+    timeComplexity: {
+      best: "O(n) - Single linear sweep.",
+      average: "O(n) - Every index pushed and popped at most once.",
+      worst: "O(n) - Guaranteed linear bound.",
+      note: "Optimal O(n) amortized."
+    },
+    spaceComplexity: {
+      value: "O(n)",
+      note: "Stack memory for indices."
+    },
+    advantages: [
+      "Solves complex geometric and range queries in linear time.",
+      "Reusable pattern across numerous LeetCode medium and hard problems."
+    ],
+    limitations: [
+      "Monotonic invariant must be carefully maintained on push/pop."
+    ],
+    edgeCases: [
+      "Temperatures strictly decreasing (all answers 0).",
+      "All identical temperatures."
+    ],
+    practiceProblems: [
+      { title: "739. Daily Temperatures", difficulty: "Medium", link: "https://leetcode.com/problems/daily-temperatures/" },
+      { title: "84. Largest Rectangle in Histogram", difficulty: "Hard", link: "https://leetcode.com/problems/largest-rectangle-in-histogram/" }
+    ]
+  },
+
+  // ==========================================
+  // QUEUES
+  // ==========================================
+
+  "queue-implementation": {
+    id: "queue-implementation",
+    title: "Queue Implementation (FIFO: Enqueue & Dequeue)",
+    category: "queues",
+    categoryTitle: "Queues",
+    subcategory: "FIFO Structures",
+    slug: "queue-implementation",
+    difficulty: "Easy",
+    hasVisualizer: true,
+    shortDescription: "First-In-First-Out (FIFO) collection supporting constant O(1) enqueue at rear and dequeue at front.",
+    problemStatement: "Implement a complete Queue class in Java supporting enqueue, dequeue, peek, and isEmpty operations using linked list nodes.",
+    realWorldApplication: "Printer print queues, web server request dispatch thread pools, asynchronous event queues, breadth-first search (BFS).",
+    prerequisites: ["FIFO principle", "Linked List pointers"],
+    stepByStepExplanation: [
+      "Maintain `front` pointer (for dequeue) and `rear` pointer (for enqueue).",
+      "Enqueue: create node, attach `rear.next = newNode`, advance `rear = newNode` in O(1).",
+      "Dequeue: record `front.val`, advance `front = front.next` in O(1).",
+      "If front becomes null, set `rear = null` (empty queue)."
+    ],
+    pseudocode: `class Queue:
+    front = null, rear = null
+    function enqueue(val):
+        newNode = Node(val)
+        if rear == null: front = rear = newNode
+        else: rear.next = newNode, rear = newNode
+    function dequeue():
+        if front == null: error
+        val = front.val
+        front = front.next
+        if front == null: rear = null
+        return val`,
+    javaImplementation: `import java.util.NoSuchElementException;
+
+public class CustomQueueDemo {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
+    }
+
+    static class LinkedQueue {
+        private Node front;
+        private Node rear;
+        private int size;
+
+        public LinkedQueue() {
+            this.front = null;
+            this.rear = null;
+            this.size = 0;
+        }
+
+        // O(1) Enqueue at rear
+        public void enqueue(int val) {
+            Node newNode = new Node(val);
+            if (rear == null) {
+                front = rear = newNode;
+            } else {
+                rear.next = newNode;
+                rear = newNode;
+            }
+            size++;
+        }
+
+        // O(1) Dequeue from front
+        public int dequeue() {
+            if (isEmpty()) {
+                throw new NoSuchElementException("Queue is empty!");
+            }
+            int val = front.val;
+            front = front.next;
+            if (front == null) {
+                rear = null; // Queue is now empty
+            }
+            size--;
+            return val;
+        }
+
+        public int peek() {
+            if (isEmpty()) {
+                throw new NoSuchElementException("Queue is empty!");
+            }
+            return front.val;
+        }
+
+        public boolean isEmpty() {
+            return front == null;
+        }
+
+        public int size() {
+            return size;
+        }
+    }
+
+    public static void main(String[] args) {
+        LinkedQueue queue = new LinkedQueue();
+
+        System.out.println("Enqueueing: 10, 20, 30");
+        queue.enqueue(10);
+        queue.enqueue(20);
+        queue.enqueue(30);
+
+        System.out.println("Peek front: " + queue.peek());    // 10
+        System.out.println("Dequeue:    " + queue.dequeue()); // 10
+        System.out.println("Dequeue:    " + queue.dequeue()); // 20
+
+        System.out.println("Queue size remaining: " + queue.size()); // 1
+    }
+}`,
+    sampleInput: "Enqueue: 10, 20, 30; Peek; Dequeue; Dequeue",
+    expectedOutput: "Enqueueing: 10, 20, 30\nPeek front: 10\nDequeue:    10\nDequeue:    20\nQueue size remaining: 1",
+    codeExplanation: "1. Front and rear pointers decouple insertion from removal.\n2. Enqueueing touches only `rear`, dequeueing touches only `front`, ensuring strictly O(1) time.\n3. Memory is dynamically allocated and freed per node.",
+    timeComplexity: {
+      best: "O(1) - Enqueue, Dequeue, Peek.",
+      average: "O(1) - Strictly constant time.",
+      worst: "O(1) - Guaranteed constant bound.",
+      note: "True O(1) performance."
+    },
+    spaceComplexity: {
+      value: "O(n)",
+      note: "Memory proportional to number of active elements in queue."
+    },
+    advantages: [
+      "Strictly O(1) enqueue and dequeue.",
+      "Fair First-Come-First-Served ordering."
+    ],
+    limitations: [
+      "No random access."
+    ],
+    edgeCases: [
+      "Dequeue on empty queue (throws exception).",
+      "Last element dequeued resets rear to null."
+    ],
+    practiceProblems: [
+      { title: "225. Implement Stack using Queues", difficulty: "Easy", link: "https://leetcode.com/problems/implement-stack-using-queues/" },
+      { title: "933. Number of Recent Calls", difficulty: "Easy", link: "https://leetcode.com/problems/number-of-recent-calls/" }
+    ]
+  },
+
+  "circular-queue": {
+    id: "circular-queue",
+    title: "Circular Queue (Ring Buffer)",
+    category: "queues",
+    categoryTitle: "Queues",
+    subcategory: "FIFO Structures",
+    slug: "circular-queue",
+    difficulty: "Medium",
+    hasVisualizer: true,
+    shortDescription: "A fixed-size array queue using modulo arithmetic wrap-around to reuse empty slots created by dequeuing without shifting elements.",
+    problemStatement: "Design your implementation of the circular queue. The circular queue is a linear data structure in which the operations are performed based on FIFO principle and the last position is connected back to the first position to make a circle.",
+    realWorldApplication: "Audio output streaming buffers, ring buffers in device drivers, high-speed network socket packet queues.",
+    prerequisites: ["Modulo operator", "Array queue"],
+    stepByStepExplanation: [
+      "Initialize array of fixed `capacity`, with `front = 0`, `rear = -1`, and `count = 0`.",
+      "Enqueue: check full (`count == capacity`). Advance rear using modulo: `rear = (rear + 1) % capacity`. Insert value, `count++`.",
+      "Dequeue: check empty (`count == 0`). Advance front using modulo: `front = (front + 1) % capacity`. `count--`.",
+      "Front element is `arr[front]`, rear element is `arr[rear]`."
+    ],
+    pseudocode: `class MyCircularQueue:
+    rear = (rear + 1) % capacity
+    data[rear] = val
+    front = (front + 1) % capacity`,
+    javaImplementation: `public class MyCircularQueue {
+    private int[] data;
+    private int front;
+    private int rear;
+    private int count;
+    private int capacity;
+
+    public MyCircularQueue(int k) {
+        this.capacity = k;
+        this.data = new int[k];
+        this.front = 0;
+        this.rear = -1;
+        this.count = 0;
+    }
+
+    public boolean enQueue(int value) {
+        if (isFull()) return false;
+        rear = (rear + 1) % capacity; // Modulo wrap-around
+        data[rear] = value;
+        count++;
+        return true;
+    }
+
+    public boolean deQueue() {
+        if (isEmpty()) return false;
+        front = (front + 1) % capacity; // Modulo wrap-around
+        count--;
+        return true;
+    }
+
+    public int Front() {
+        if (isEmpty()) return -1;
+        return data[front];
+    }
+
+    public int Rear() {
+        if (isEmpty()) return -1;
+        return data[rear];
+    }
+
+    public boolean isEmpty() {
+        return count == 0;
+    }
+
+    public boolean isFull() {
+        return count == capacity;
+    }
+
+    public static void main(String[] args) {
+        MyCircularQueue cq = new MyCircularQueue(3);
+
+        System.out.println("Enqueue 1: " + cq.enQueue(1)); // true
+        System.out.println("Enqueue 2: " + cq.enQueue(2)); // true
+        System.out.println("Enqueue 3: " + cq.enQueue(3)); // true
+        System.out.println("Enqueue 4: " + cq.enQueue(4)); // false (Full!)
+
+        System.out.println("Rear element:  " + cq.Rear());  // 3
+        System.out.println("Dequeue:       " + cq.deQueue()); // true
+        System.out.println("Enqueue 4 now: " + cq.enQueue(4)); // true (Reuses wrapped slot!)
+        System.out.println("Rear element:  " + cq.Rear());  // 4
+    }
+}`,
+    sampleInput: "Queue capacity = 3. Operations: enQueue(1, 2, 3), enQueue(4), deQueue(), enQueue(4)",
+    expectedOutput: "Enqueue 1: true\nEnqueue 2: true\nEnqueue 3: true\nEnqueue 4: false\nRear element:  3\nDequeue:       true\nEnqueue 4 now: true\nRear element:  4",
+    codeExplanation: "1. Modulo `(index + 1) % capacity` wraps pointers back to index 0 when they reach capacity - 1.\n2. Reuses vacated slots without needing expensive O(n) element shifting.\n3. Eliminates false overflow bugs of naive array queues.",
+    timeComplexity: {
+      best: "O(1) - All operations.",
+      average: "O(1) - Strictly constant.",
+      worst: "O(1) - Guaranteed.",
+      note: "Constant-time buffer manipulation."
+    },
+    spaceComplexity: {
+      value: "O(k)",
+      note: "Preallocated fixed capacity k."
+    },
+    advantages: [
+      "Zero dynamic memory reallocation.",
+      "Prevents memory fragmentation in long-running streaming loops."
+    ],
+    limitations: [
+      "Fixed capacity cannot dynamically grow without reallocation."
+    ],
+    edgeCases: [
+      "Enqueueing when full returns false.",
+      "Front/Rear queries on empty queue return -1."
+    ],
+    practiceProblems: [
+      { title: "622. Design Circular Queue", difficulty: "Medium", link: "https://leetcode.com/problems/design-circular-queue/" },
+      { title: "641. Design Circular Deque", difficulty: "Medium", link: "https://leetcode.com/problems/design-circular-deque/" }
+    ]
+  },
+
+  "priority-queue": {
+    id: "priority-queue",
+    title: "Priority Queue & Binary Heap Basics",
+    category: "queues",
+    categoryTitle: "Queues",
+    subcategory: "FIFO Structures",
+    slug: "priority-queue",
+    difficulty: "Medium",
+    hasVisualizer: false,
+    shortDescription: "An abstract queue where elements are served based on priority rather than arrival time, backed by a Binary Heap.",
+    problemStatement: "Given an array of integers and an integer k, find the k-th largest element in the array using a Min-PriorityQueue.",
+    realWorldApplication: "Dijkstra's shortest path algorithm, Huffman data compression, hospital emergency triage scheduling, OS process priority scheduler.",
+    prerequisites: ["Binary Heap", "Comparable and Comparator"],
+    stepByStepExplanation: [
+      "Maintain a Min-Heap of size k.",
+      "For each element in array: add to heap.",
+      "If heap size exceeds k: remove the minimum root (`heap.poll()`).",
+      "After scanning all elements, the root of the heap holds the k-th largest element."
+    ],
+    pseudocode: `function findKthLargest(nums, k):
+    minHeap = PriorityQueue()
+    for num in nums:
+        minHeap.add(num)
+        if minHeap.size() > k:
+            minHeap.poll()
+    return minHeap.peek()`,
+    javaImplementation: `import java.util.PriorityQueue;
+
+public class PriorityQueueDemo {
+    public static int findKthLargest(int[] nums, int k) {
+        // Min-Heap: smallest element is always at root
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+
+        for (int num : nums) {
+            minHeap.offer(num);
+            // If heap grows beyond k, discard smallest element
+            if (minHeap.size() > k) {
+                minHeap.poll();
+            }
+        }
+
+        // Root of size-k min-heap is the k-th largest overall
+        return minHeap.peek();
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {3, 2, 1, 5, 6, 4};
+        int k = 2;
+
+        int kthLargest = findKthLargest(nums, k);
+        System.out.println("Array: " + java.util.Arrays.toString(nums));
+        System.out.println("K = " + k);
+        System.out.println("The " + k + "-th largest element is: " + kthLargest); // 5
+    }
+}`,
+    sampleInput: "nums = [3, 2, 1, 5, 6, 4], k = 2",
+    expectedOutput: "Array: [3, 2, 1, 5, 6, 4]\nK = 2\nThe 2-th largest element is: 5",
+    codeExplanation: "1. `PriorityQueue<Integer>` in Java is by default a Min-Heap.\n2. By keeping only the k largest elements seen so far, heap size never exceeds k + 1.\n3. Insertion and deletion cost O(log k) rather than O(log n), producing O(n log k) overall time.",
+    timeComplexity: {
+      best: "O(n log k) - Optimal top-k extraction.",
+      average: "O(n log k) - Vastly faster than O(n log n) full sorting when k << n.",
+      worst: "O(n log k) - Guaranteed logarithmic heap bound.",
+      note: "Optimal bounded memory processing."
+    },
+    spaceComplexity: {
+      value: "O(k)",
+      note: "Heap retains at most k + 1 elements at any instant."
+    },
+    advantages: [
+      "Processes infinite streaming data with strictly O(k) memory.",
+      "Does not require storing the full dataset in memory."
+    ],
+    limitations: [
+      "Heap elements are partially ordered; finding the median requires two balanced heaps."
+    ],
+    edgeCases: [
+      "k = 1 (finds max element).",
+      "k = nums.length (finds min element)."
+    ],
+    practiceProblems: [
+      { title: "215. Kth Largest Element in an Array", difficulty: "Medium", link: "https://leetcode.com/problems/kth-largest-element-in-an-array/" },
+      { title: "703. Kth Largest Element in a Stream", difficulty: "Easy", link: "https://leetcode.com/problems/kth-largest-element-in-a-stream/" }
+    ]
+  },
+
+  "deque": {
+    id: "deque",
+    title: "Double-Ended Queue (Deque)",
+    category: "queues",
+    categoryTitle: "Queues",
+    subcategory: "FIFO Structures",
+    slug: "deque",
+    difficulty: "Medium",
+    hasVisualizer: false,
+    shortDescription: "A generalized queue supporting constant O(1) element insertion and removal at both the front and rear endpoints.",
+    problemStatement: "Solve the Sliding Window Maximum problem in linear O(n) time using a Monotonic Double-Ended Queue (Deque).",
+    realWorldApplication: "Sliding window maximum/minimum algorithms, work-stealing thread schedulers (Java ForkJoinPool), undo/redo history buffers.",
+    prerequisites: ["Queue Implementation", "Monotonic Invariant"],
+    stepByStepExplanation: [
+      "Maintain a Deque storing indices in monotonically decreasing value order.",
+      "For each element at index i:",
+      "Remove indices from front if they have fallen outside the current window (`deque.peekFirst() <= i - k`).",
+      "Remove indices from back if their values are smaller than nums[i] (`nums[deque.peekLast()] <= nums[i]`).",
+      "Add current index i to back.",
+      "Window maximum is always at `nums[deque.peekFirst()]` for i >= k - 1."
+    ],
+    pseudocode: `function maxSlidingWindow(nums, k):
+    deque = new ArrayDeque()
+    res = []
+    for i from 0 to n - 1:
+        if not deque.isEmpty() and deque.peekFirst() <= i - k:
+            deque.pollFirst()
+        while not deque.isEmpty() and nums[deque.peekLast()] <= nums[i]:
+            deque.pollLast()
+        deque.offerLast(i)
+        if i >= k - 1:
+            res.add(nums[deque.peekFirst()])
+    return res`,
+    javaImplementation: `import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+
+public class SlidingWindowMaximumDeque {
+    public static int[] maxSlidingWindow(int[] nums, int k) {
+        if (nums == null || nums.length == 0 || k <= 0) return new int[0];
+
+        int n = nums.length;
+        int[] result = new int[n - k + 1];
+        int resultIndex = 0;
+
+        // Monotonic decreasing deque storing indices
+        Deque<Integer> deque = new ArrayDeque<>();
+
+        for (int i = 0; i < n; i++) {
+            // 1. Remove elements outside current sliding window [i - k + 1 ... i]
+            if (!deque.isEmpty() && deque.peekFirst() <= i - k) {
+                deque.pollFirst();
+            }
+
+            // 2. Remove smaller elements from rear as they can never be window maximum
+            while (!deque.isEmpty() && nums[deque.peekLast()] <= nums[i]) {
+                deque.pollLast();
+            }
+
+            // 3. Add current index to rear
+            deque.offerLast(i);
+
+            // 4. Record current window maximum once first window of size k is formed
+            if (i >= k - 1) {
+                result[resultIndex++] = nums[deque.peekFirst()];
+            }
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {1, 3, -1, -3, 5, 3, 6, 7};
+        int k = 3;
+
+        int[] maxes = maxSlidingWindow(nums, k);
+        System.out.println("Array: " + Arrays.toString(nums) + ", Window K = " + k);
+        System.out.println("Sliding Window Maximums: " + Arrays.toString(maxes));
+        // Expected: [3, 3, 5, 5, 6, 7]
+    }
+}`,
+    sampleInput: "nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3",
+    expectedOutput: "Array: [1, 3, -1, -3, 5, 3, 6, 7], Window K = 3\nSliding Window Maximums: [3, 3, 5, 5, 6, 7]",
+    codeExplanation: "1. The Deque stores indices in decreasing order of element values: `deque.peekFirst()` is always the maximum.\n2. Elements smaller than incoming `nums[i]` are purged from the back in O(1) amortized time.\n3. Each element is added to and removed from the deque at most once, achieving O(n) total time.",
+    timeComplexity: {
+      best: "O(n) - Single linear sweep.",
+      average: "O(n) - Amortized constant time per element.",
+      worst: "O(n) - Guaranteed linear bound.",
+      note: "Vastly outperforms naive O(n * k) window scan."
+    },
+    spaceComplexity: {
+      value: "O(k)",
+      note: "Deque contains at most k indices."
+    },
+    advantages: [
+      "Strictly linear O(n) solution for sliding window maximum.",
+      "Operates efficiently at both ends."
+    ],
+    limitations: [
+      "Requires tracking indices rather than values to maintain window boundaries."
+    ],
+    edgeCases: [
+      "k = 1 (result is identical to original array).",
+      "k = nums.length (single maximum returned)."
+    ],
+    practiceProblems: [
+      { title: "239. Sliding Window Maximum", difficulty: "Hard", link: "https://leetcode.com/problems/sliding-window-maximum/" },
+      { title: "641. Design Circular Deque", difficulty: "Medium", link: "https://leetcode.com/problems/design-circular-deque/" }
+    ]
+  }
+};

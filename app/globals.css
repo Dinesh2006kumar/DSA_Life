@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Onest:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Warm Cream & Lavender-Blue Theme (Light / Default) */
+  --background: #FFF2E0;
+  --foreground: #262433;
+  --surface: #FFFFFF;
+  --surface-cream: #FFFBF5;
+  --surface-muted: #F8EFE2;
+  --border: #E5DCD0;
+  --border-subtle: #EFE7DC;
+  --border-lavender: #D4D9EE;
+  --text-secondary: #5E5B70;
+  --text-muted: #888599;
+
+  /* Brand Accents */
+  --lavender-light: #C0C9EE;
+  --lavender-medium: #A2AADB;
+  --lavender-deep: #898AC4;
+  --lavender-hover: #7B7CB8;
+  --lavender-subtle: #EFF2FB;
+}
+
+.dark {
+  /* Complementary Dark Lavender Theme */
+  --background: #171620;
+  --foreground: #F2F1FA;
+  --surface: #201E2B;
+  --surface-cream: #262435;
+  --surface-muted: #1B1A26;
+  --border: #36334A;
+  --border-subtle: #2C293D;
+  --border-lavender: #42405C;
+  --text-secondary: #B4B1C7;
+  --text-muted: #84809C;
+
+  /* Brand Accents (Dark adjusted) */
+  --lavender-light: #A5B0DF;
+  --lavender-medium: #8F97CE;
+  --lavender-deep: #9B9CD6;
+  --lavender-hover: #AFB0E2;
+  --lavender-subtle: #252336;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Onest', system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Salisbury', 'Art Nouveau', 'Awesome Lathusia', 'Cinzel', 'Playfair Display', serif;
+  letter-spacing: -0.015em;
+}
+
+code, pre, .font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Warm Lavender Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C0C9EE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A2AADB;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3E3B55;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #504D6C;
+}
+
+/* Subtle Cream & Lavender dot pattern */
+.bg-cream-pattern {
+  background-size: 28px 28px;
+  background-image: 
+    radial-gradient(circle, rgba(162, 170, 219, 0.18) 1.2px, transparent 1.2px);
+}
+
+.dark .bg-cream-pattern {
+  background-image: 
+    radial-gradient(circle, rgba(162, 170, 219, 0.12) 1.2px, transparent 1.2px);
+}
+
+/* Interactive cursor & hover enhancement */
+.interactive-card {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+}
+
+.interactive-tag {
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.interactive-tag:hover {
+  transform: scale(1.04);
+}

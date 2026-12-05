@@ -340,25 +340,52 @@ public class NextGreaterElementSolution {
     slug: "monotonic-stack",
     difficulty: "Medium",
     hasVisualizer: true,
-    shortDescription: "A specialized stack maintaining elements in strictly increasing or decreasing order to solve range query, previous smaller, and histogram problems in O(n).",
-    problemStatement: "Given an array of temperatures `temperatures`, return an array `answer` such that `answer[i]` is the number of days you have to wait after the `i-th` day to get a warmer temperature. If there is no future day for which this is possible, keep `answer[i] == 0`.",
-    realWorldApplication: "Calculating visibility ranges in terrain elevation profiles, determining peak sales spans in inventory logs.",
-    prerequisites: ["Next Greater Element", "Stack indexing"],
+    conceptTags: ["Monotonic Stack", "Next Greater Element", "Daily Temperatures", "Amortized O(n)", "LIFO"],
+    shortDescription: "A stack whose elements are kept in strictly increasing or decreasing order by popping violating elements before pushing, allowing next-greater/smaller queries in O(n) time.",
+    problemStatement: "Using Daily Temperatures as our core example: given an integer array `temperatures`, return an array `answer` where `answer[i]` is the number of days you must wait after day `i` to see a warmer temperature (or `0` if no warmer future day exists).",
+    realWorldApplication: "Stock span analysis, histogram largest rectangle in layout engines, and skyline/visibility range queries.",
+    prerequisites: ["Stack Implementation", "Array indexing"],
+    whyNeeded: {
+      problem: "For each day `i`, scanning forward (`j = i + 1 .. n - 1`) to find the first warmer day takes O(n²) worst-case time (e.g., on decreasing temperatures).",
+      whyIntroduced: "A monotonic stack remembers unresolved colder days in decreasing order. The moment a warmer day arrives, it resolves all colder days waiting on top of the stack in one sweep.",
+      whenToUse: "Whenever a problem asks for the Next Greater, Next Smaller, Previous Greater, or Previous Smaller element for every index.",
+      alternatives: "Nested loops O(n²) brute force, or segment tree O(n log n) when dynamic updates are required."
+    },
+    intuition: {
+      analogy: "Think of people standing in a line facing forward, looking for the first taller person ahead of them. While shorter people wait, they form a decreasing line of heights. As soon as a very tall person steps in, everyone shorter than them immediately sees their answer and steps out of the waiting line!",
+      keyInsight: "We store **indices** (not temperatures) on the stack so we can both look up `temperatures[stack.peek()]` AND compute the day distance `i - prevDay` when popping."
+    },
+    dryRun: {
+      input: "temperatures = [73, 74, 75, 71, 69, 72, 76, 73]",
+      steps: [
+        { step: "i=0 (73)", state: "Stack(indices): [0(73)] | ans = [0,0,0,0,0,0,0,0]", note: "Stack empty -> push index 0." },
+        { step: "i=1 (74)", state: "74 > 73 -> pop 0, ans[0]=1-0=1 | Stack: [1(74)]", note: "Day 1 is warmer than Day 0." },
+        { step: "i=2 (75)", state: "75 > 74 -> pop 1, ans[1]=2-1=1 | Stack: [2(75)]", note: "Day 2 resolves Day 1." },
+        { step: "i=3,4 (71,69)", state: "71 <= 75, 69 <= 71 -> push 3, push 4 | Stack: [2(75), 3(71), 4(69)]", note: "Decreasing order maintained! All three wait for a warmer day." },
+        { step: "i=5 (72)", state: "72 > 69 -> pop 4 (ans[4]=1); 72 > 71 -> pop 3 (ans[3]=2); 72 <= 75 -> stop | Stack: [2(75), 5(72)]", note: "Day 5 resolves both Day 4 and Day 3!" },
+        { step: "i=6 (76)", state: "76 > 72 -> pop 5 (ans[5]=1); 76 > 75 -> pop 2 (ans[2]=4) | Stack: [6(76)]", note: "Day 6 resolves Day 5 and Day 2 (6 - 2 = 4 days wait)." },
+        { step: "i=7 (73)", state: "73 <= 76 -> push 7 | Stack: [6(76), 7(73)]", note: "Loop ends. Remaining indices 6, 7 stay 0." }
+      ],
+      finalOutput: "[1, 1, 4, 2, 1, 1, 0, 0]"
+    },
     stepByStepExplanation: [
-      "Initialize answer array of size n with 0s.",
-      "Maintain a stack storing temperature indices.",
-      "For each day i, while stack is non-empty and temperatures[i] > temperatures[stack.peek()]:",
-      "Pop day `prevDay = stack.pop()`, record wait distance `answer[prevDay] = i - prevDay`.",
-      "Push current day index i.",
-      "Return answer array."
+      "Create `answer` of size `n` initialized to `0`, and an empty `Deque<Integer>` stack to hold **indices**.",
+      "Choose stack type: for **Next Greater**, maintain a **monotonic decreasing** stack (temperatures on stack go down from bottom to top). For **Next Smaller**, maintain a **monotonic increasing** stack.",
+      "Iterate `i` from `0` to `n - 1`.",
+      "While stack is non-empty and `temperatures[i] > temperatures[stack.peek()]`, pop `prevDay` and set `answer[prevDay] = i - prevDay`.",
+      "Push `i` onto the stack. Any indices still on the stack at the end have no warmer future day, so their `answer` stays `0`."
+    ],
+    invariants: [
+      "From bottom to top, the stack always stores indices whose values are in non-increasing order: `T[s[0]] >= T[s[1]] >= ... >= T[s[top]]`.",
+      "Each index `0..n-1` is pushed onto the stack **exactly once** and popped **at most once**."
     ],
     pseudocode: `function dailyTemperatures(T):
     ans = array of size n filled with 0
-    stack = new Stack()
-    for i from 0 to n - 1:
+    stack = empty stack of indices
+    for i = 0 to n - 1:
         while not stack.isEmpty() and T[i] > T[stack.peek()]:
-            prev = stack.pop()
-            ans[prev] = i - prev
+            prevDay = stack.pop()
+            ans[prevDay] = i - prevDay
         stack.push(i)
     return ans`,
     javaImplementation: `import java.util.ArrayDeque;
@@ -367,59 +394,131 @@ import java.util.Deque;
 
 public class DailyTemperaturesMonotonicStack {
     public static int[] dailyTemperatures(int[] temperatures) {
-        if (temperatures == null) return new int[0];
+        if (temperatures == null || temperatures.length == 0) return new int[0];
 
         int n = temperatures.length;
         int[] answer = new int[n];
-        Deque<Integer> stack = new ArrayDeque<>(); // Monotonic decreasing stack of indices
+        // Store INDICES in monotonic decreasing order of temperature
+        Deque<Integer> stack = new ArrayDeque<>();
 
         for (int i = 0; i < n; i++) {
             while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
                 int prevDay = stack.pop();
-                answer[prevDay] = i - prevDay; // Days difference
+                answer[prevDay] = i - prevDay;
             }
             stack.push(i);
         }
-
         return answer;
     }
 
     public static void main(String[] args) {
         int[] temps = {73, 74, 75, 71, 69, 72, 76, 73};
         int[] result = dailyTemperatures(temps);
-
         System.out.println("Temperatures: " + Arrays.toString(temps));
         System.out.println("Days to Wait: " + Arrays.toString(result));
-        // Expected: [1, 1, 4, 2, 1, 1, 0, 0]
     }
 }`,
     sampleInput: "temperatures = [73, 74, 75, 71, 69, 72, 76, 73]",
     expectedOutput: "Temperatures: [73, 74, 75, 71, 69, 72, 76, 73]\nDays to Wait: [1, 1, 4, 2, 1, 1, 0, 0]",
-    codeExplanation: "1. The monotonic stack holds days waiting for a warmer temperature in decreasing order.\n2. On day 6 (temp 76), it resolves multiple colder days in a single sweep.\n3. Days with no warmer future temperature remain 0.",
+    codeExplanation: "1. Storing indices instead of temperatures gives us both the temperature (`temperatures[idx]`) and the wait distance (`i - prevDay`).\n2. Although there is a `while` loop inside the `for` loop, total `pop()` calls across the entire run cannot exceed `n` because each index is pushed once.",
+    syntaxNotes: [
+      "`Deque<Integer> stack = new ArrayDeque<>()` is preferred over legacy `java.util.Stack` (which is synchronized and slower)."
+    ],
     timeComplexity: {
-      best: "O(n) - Single linear sweep.",
-      average: "O(n) - Every index pushed and popped at most once.",
-      worst: "O(n) - Guaranteed linear bound.",
-      note: "Optimal O(n) amortized."
+      best: "O(n)",
+      bestReason: "On strictly decreasing temperatures, the inner `while` loop never runs, so we do n pushes.",
+      average: "O(n)",
+      averageReason: "Each of the n indices is pushed once and popped at most once -> at most 2n stack operations total.",
+      worst: "O(n)",
+      worstReason: "Even if one large element pops all n-1 previous elements, those elements can never be popped again, bounding total work to 2n = O(n).",
+      note: "A nested `while` inside `for` does NOT mean O(n²) here because total pops are amortized across all iterations."
     },
     spaceComplexity: {
       value: "O(n)",
-      note: "Stack memory for indices."
+      inputSpace: "O(n) for `temperatures`",
+      auxiliarySpace: "O(n) for `answer` output + up to O(n) for `stack` (worst case: strictly decreasing temperatures)",
+      recursionStack: "O(1) iterative",
+      note: "Worst-case stack size occurs when no warmer day ever arrives."
+    },
+    whenToUse: {
+      suitable: "Finding the nearest greater or smaller element to the left or right in O(n) time (Daily Temperatures, Stock Span, Largest Rectangle in Histogram).",
+      notSuitable: "Finding the *maximum* over a fixed-size sliding window without popping smaller elements in front—use a Monotonic Deque instead.",
+      alternatives: "Brute-force nested loops O(n²) or Monotonic Deque for sliding window max/min."
     },
     advantages: [
-      "Solves complex geometric and range queries in linear time.",
-      "Reusable pattern across numerous LeetCode medium and hard problems."
+      "Reduces O(n²) next-greater/smaller scans to strictly O(n) time.",
+      "Single-pass algorithm with clean invariant."
     ],
     limitations: [
-      "Monotonic invariant must be carefully maintained on push/pop."
+      "Requires O(n) extra stack memory in worst-case decreasing sequences."
     ],
     edgeCases: [
-      "Temperatures strictly decreasing (all answers 0).",
-      "All identical temperatures."
+      { case: "Strictly decreasing temperatures (e.g. [80, 70, 60])", handling: "Nothing is ever popped; all answers remain 0." },
+      { case: "Equal temperatures (e.g. [70, 70, 75])", handling: "Use strict `>` (not `>=`) because equal temperature is NOT warmer." },
+      { case: "Empty or single-element array", handling: "Returns `[]` or `[0]`." }
     ],
+    commonMistakes: [
+      { mistake: "Pushing temperature values instead of indices.", fix: "You lose the day index needed to compute `i - prevDay`. Always push indices." },
+      { mistake: "Using `>=` instead of `>` for Daily Temperatures.", fix: "Equal temperatures do not count as warmer—popping on `>=` would give wrong wait days for duplicates." },
+      { mistake: "Thinking `for` + `while` is O(n²).", fix: "Count total pushes and pops across the entire array: at most n pushes + n pops = O(n)." }
+    ],
+    relatedAlgorithms: ["next-greater-element", "stack-implementation", "balanced-parentheses"],
     practiceProblems: [
-      { title: "739. Daily Temperatures", difficulty: "Medium", link: "https://leetcode.com/problems/daily-temperatures/" },
-      { title: "84. Largest Rectangle in Histogram", difficulty: "Hard", link: "https://leetcode.com/problems/largest-rectangle-in-histogram/" }
+      {
+        title: "739. Daily Temperatures",
+        difficulty: "Medium",
+        pattern: "Monotonic Decreasing Stack",
+        link: "https://leetcode.com/problems/daily-temperatures/",
+        statement: "Given an array of integers `temperatures`, return an array `answer` such that `answer[i]` is the number of days you have to wait after the `i`-th day to get a warmer temperature.",
+        constraints: ["1 <= temperatures.length <= 10^5", "30 <= temperatures[i] <= 100"],
+        hints: ["Push indices onto a stack.", "Pop while current temperature > temperatures[stack.peek()]."],
+        bruteForce: "For each index i, scan j > i until temperatures[j] > temperatures[i] in O(n²) time.",
+        optimized: "Monotonic decreasing stack storing indices.",
+        complexity: "Time: O(n) | Space: O(n)",
+        javaSolution: `class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] ans = new int[n];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                int prev = stack.pop();
+                ans[prev] = i - prev;
+            }
+            stack.push(i);
+        }
+        return ans;
+    }
+}`
+      },
+      {
+        title: "84. Largest Rectangle in Histogram",
+        difficulty: "Hard",
+        pattern: "Monotonic Increasing Stack",
+        link: "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+        statement: "Given an array of integers `heights` representing the histogram's bar height where the width of each bar is 1, return the area of the largest rectangle in the histogram.",
+        constraints: ["1 <= heights.length <= 10^5", "0 <= heights[i] <= 10^4"],
+        hints: ["For each bar, find the first smaller bar on the left and right using a monotonic increasing stack."],
+        bruteForce: "For every bar, expand left and right while height >= heights[i] in O(n²) time.",
+        optimized: "Single-pass monotonic increasing stack with a sentinel 0 height at the end.",
+        complexity: "Time: O(n) | Space: O(n)",
+        javaSolution: `class Solution {
+    public int largestRectangleArea(int[] heights) {
+        int n = heights.length, maxArea = 0;
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i <= n; i++) {
+            int h = (i == n) ? 0 : heights[i];
+            while (!stack.isEmpty() && h < heights[stack.peek()]) {
+                int height = heights[stack.pop()];
+                int width = stack.isEmpty() ? i : i - stack.peek() - 1;
+                maxArea = Math.max(maxArea, height * width);
+            }
+            stack.push(i);
+        }
+        return maxArea;
+    }
+}`
+      }
     ]
   },
 

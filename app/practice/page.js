@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
 import CodeBlock from "@/components/code/CodeBlock";
 import {
@@ -12,27 +12,54 @@ import {
   HardDrive,
   ArrowRight,
   X,
-  ChevronRight,
+  Lightbulb,
   Sparkles,
-  ExternalLink
+  BookOpen
 } from "lucide-react";
 
 export default function PracticePage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeProblem, setActiveProblem] = useState(null);
   const [showHintIndex, setShowHintIndex] = useState(null);
+  const [showBruteForce, setShowBruteForce] = useState(false);
+  const [showOptimized, setShowOptimized] = useState(false);
+  const [showJavaCode, setShowJavaCode] = useState(false);
+
+  const categories = useMemo(() => {
+    const set = new Set(PRACTICE_PROBLEMS.map((p) => p.category));
+    return ["all", ...Array.from(set)];
+  }, []);
 
   const filteredProblems = PRACTICE_PROBLEMS.filter((p) => {
     const matchesDiff =
       selectedDifficulty === "all" || p.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
+    const matchesCat =
+      selectedCategory === "all" || p.category.toLowerCase() === selectedCategory.toLowerCase();
     const matchesQuery =
       searchQuery === "" ||
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.pattern.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesDiff && matchesQuery;
+    return matchesDiff && matchesCat && matchesQuery;
   });
+
+  const openProblem = (prob) => {
+    setActiveProblem(prob);
+    setShowHintIndex(null);
+    setShowBruteForce(false);
+    setShowOptimized(false);
+    setShowJavaCode(false);
+  };
+
+  const closeProblem = () => {
+    setActiveProblem(null);
+    setShowHintIndex(null);
+    setShowBruteForce(false);
+    setShowOptimized(false);
+    setShowJavaCode(false);
+  };
 
   const getDifficultyBadge = (diff) => {
     switch (diff) {
@@ -52,16 +79,16 @@ export default function PracticePage() {
       {/* Practice Header */}
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lavender-100 dark:bg-lavender-900/40 border border-lavender-200 dark:border-lavender-800 text-lavender-700 dark:text-lavender-200 text-xs font-mono mb-2 font-semibold">
-          <Code className="w-3.5 h-3.5" /> Problem Solving Practice
+          <Code className="w-3.5 h-3.5" /> Problem Solving Practice ({PRACTICE_PROBLEMS.length} Problems)
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink dark:text-white tracking-tight">
           DSA Practice Problems
         </h1>
         <p className="mt-1.5 text-sm sm:text-base text-ink-muted dark:text-zinc-300 max-w-3xl leading-relaxed font-sans">
-          Curated interview problems categorized by algorithmic pattern and difficulty. Review constraints, check hints, and examine clean Java implementations.
+          Curated interview problems organized by topic, pattern, difficulty, and prerequisites. Reveal hints, brute-force ideas, optimized approaches, and Java solutions step by step.
         </p>
 
-        {/* Search & Filters */}
+        {/* Search & Difficulty Filters */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="relative w-full max-w-md">
             <Search className="w-4 h-4 text-ink-muted dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -69,12 +96,12 @@ export default function PracticePage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, pattern (e.g. Two Pointers, Stacks)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#1E1B2E] border border-lavender-200 dark:border-zinc-800 text-sm text-ink dark:text-zinc-100 placeholder-ink-muted focus:outline-none focus:border-lavender-500 font-sans shadow-xs"
+              placeholder="Search by title, pattern (e.g. Two Pointers, Monotonic)..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] border border-lavender-200 dark:border-zinc-800 text-sm text-ink dark:text-zinc-100 placeholder-ink-muted focus:outline-none focus:border-lavender-500 font-sans shadow-xs"
             />
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-mono text-ink-muted dark:text-zinc-400 mr-1 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5" /> Difficulty:
             </span>
@@ -85,13 +112,33 @@ export default function PracticePage() {
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition border font-sans cursor-pointer ${
                   selectedDifficulty.toLowerCase() === d.toLowerCase()
                     ? "bg-lavender-600 text-white border-lavender-600 shadow-xs"
-                    : "bg-white dark:bg-[#1E1B2E] text-ink-muted dark:text-zinc-300 border-lavender-200/80 dark:border-zinc-800 hover:border-lavender-400"
+                    : "bg-white dark:bg-[#152E2A] text-ink-muted dark:text-zinc-300 border-lavender-200/80 dark:border-zinc-800 hover:border-lavender-400"
                 }`}
               >
                 {d}
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Topic / Category Pills */}
+        <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs font-mono text-ink-muted dark:text-zinc-400 mr-1 flex items-center gap-1">
+            <BookOpen className="w-3.5 h-3.5" /> Topic:
+          </span>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3 py-1 rounded-lg text-xs font-mono transition border cursor-pointer ${
+                selectedCategory === cat
+                  ? "bg-lavender-100 dark:bg-lavender-900/60 text-lavender-700 dark:text-lavender-200 border-lavender-400 font-bold"
+                  : "bg-white dark:bg-[#152E2A] text-ink-muted dark:text-zinc-300 border-lavender-200/60 dark:border-zinc-800 hover:border-lavender-400"
+              }`}
+            >
+              {cat === "all" ? "All Topics" : cat}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -100,11 +147,11 @@ export default function PracticePage() {
         {filteredProblems.map((prob) => (
           <div
             key={prob.id}
-            onClick={() => setActiveProblem(prob)}
-            className="p-5 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 hover:border-lavender-400 dark:hover:border-lavender-600 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs hover:shadow-md"
+            onClick={() => openProblem(prob)}
+            className="p-5 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 hover:border-lavender-400 dark:hover:border-lavender-600 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 group shadow-xs hover:shadow-md"
           >
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2.5 mb-1.5">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span
                   className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${getDifficultyBadge(
                     prob.difficulty
@@ -141,7 +188,7 @@ export default function PracticePage() {
               </div>
 
               <button className="px-4 py-2 rounded-xl bg-cream dark:bg-zinc-800 group-hover:bg-lavender-600 text-ink dark:text-zinc-200 group-hover:text-white font-medium text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer">
-                Solve & Code <ArrowRight className="w-3.5 h-3.5" />
+                Solve &amp; Code <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -151,7 +198,7 @@ export default function PracticePage() {
       {/* Problem Solver Modal */}
       {activeProblem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#1E1B2E] rounded-3xl border border-lavender-200/80 dark:border-lavender-900/60 shadow-2xl flex flex-col overflow-hidden">
+          <div className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#152E2A] rounded-3xl border border-lavender-200/80 dark:border-lavender-900/60 shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/40 dark:bg-zinc-800/60">
               <div className="flex items-center gap-3">
@@ -167,16 +214,13 @@ export default function PracticePage() {
                     {activeProblem.title}
                   </h2>
                   <span className="text-xs font-mono text-lavender-700 dark:text-lavender-300 font-semibold">
-                    {activeProblem.pattern}
+                    {activeProblem.category} • {activeProblem.pattern}
                   </span>
                 </div>
               </div>
 
               <button
-                onClick={() => {
-                  setActiveProblem(null);
-                  setShowHintIndex(null);
-                }}
+                onClick={closeProblem}
                 className="p-2 rounded-xl text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-cream dark:hover:bg-zinc-800 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -185,6 +229,13 @@ export default function PracticePage() {
 
             {/* Modal Content */}
             <div className="p-6 overflow-y-auto space-y-6 flex-1 font-sans">
+              {activeProblem.prerequisites && activeProblem.prerequisites.length > 0 && (
+                <div className="text-xs font-mono text-ink-muted dark:text-zinc-300 bg-cream/60 dark:bg-zinc-900/40 px-3.5 py-2 rounded-xl border border-lavender-200/50 dark:border-zinc-800">
+                  <span className="font-bold uppercase mr-2">Prerequisites:</span>
+                  {activeProblem.prerequisites.join(" • ")}
+                </div>
+              )}
+
               <div>
                 <h3 className="font-mono text-xs uppercase text-ink-muted dark:text-zinc-400 font-bold mb-2">
                   Problem Description
@@ -239,14 +290,14 @@ export default function PracticePage() {
               {activeProblem.hints && (
                 <div>
                   <h3 className="font-mono text-xs uppercase text-ink-muted dark:text-zinc-400 font-bold mb-2">
-                    Hints
+                    Hints (Progressive)
                   </h3>
                   <div className="space-y-2">
                     {activeProblem.hints.map((hint, idx) => (
                       <div key={idx} className="rounded-xl border border-lavender-200/60 dark:border-zinc-800 overflow-hidden">
                         <button
                           onClick={() => setShowHintIndex(showHintIndex === idx ? null : idx)}
-                          className="w-full px-4 py-2 text-left bg-cream dark:bg-zinc-800/80 hover:bg-lavender-50 dark:hover:bg-zinc-700 flex items-center justify-between text-xs font-medium text-ink dark:text-zinc-200 transition"
+                          className="w-full px-4 py-2 text-left bg-cream dark:bg-zinc-800/80 hover:bg-lavender-50 dark:hover:bg-zinc-700 flex items-center justify-between text-xs font-medium text-ink dark:text-zinc-200 transition cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
                             <HelpCircle className="w-3.5 h-3.5 text-lavender-500" /> Hint {idx + 1}
@@ -256,7 +307,7 @@ export default function PracticePage() {
                           </span>
                         </button>
                         {showHintIndex === idx && (
-                          <div className="p-3 bg-white dark:bg-[#1E1B2E] text-xs text-ink-muted dark:text-zinc-300 border-t border-lavender-200/50 dark:border-zinc-800">
+                          <div className="p-3 bg-white dark:bg-[#152E2A] text-xs text-ink-muted dark:text-zinc-300 border-t border-lavender-200/50 dark:border-zinc-800">
                             {hint}
                           </div>
                         )}
@@ -266,15 +317,69 @@ export default function PracticePage() {
                 </div>
               )}
 
-              {/* Java Implementation Solution */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-mono text-xs uppercase text-lavender-700 dark:text-lavender-300 font-bold">
+              {/* Progressive Reveal Buttons for Brute Force, Optimized & Java Solution */}
+              <div className="flex flex-wrap gap-2.5 pt-2 border-t border-lavender-200/50 dark:border-zinc-800">
+                {activeProblem.bruteForce && (
+                  <button
+                    onClick={() => setShowBruteForce(!showBruteForce)}
+                    className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold border border-amber-200 dark:border-amber-800/60 bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 hover:border-amber-400 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5" />
+                    {showBruteForce ? "Hide Brute Force" : "Reveal Brute-Force Approach"}
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setShowOptimized(!showOptimized)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold border border-emerald-200 dark:border-emerald-800/60 bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {showOptimized ? "Hide Optimized Approach" : "Reveal Optimized Approach"}
+                </button>
+
+                <button
+                  onClick={() => setShowJavaCode(!showJavaCode)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-lavender-600 hover:bg-lavender-700 text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Code className="w-3.5 h-3.5" />
+                  {showJavaCode ? "Hide Java Solution" : "Reveal Java Solution"}
+                </button>
+              </div>
+
+              {showBruteForce && activeProblem.bruteForce && (
+                <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
+                  <span className="font-mono text-xs font-bold uppercase text-amber-700 dark:text-amber-300 block mb-1">
+                    Brute-Force Approach
+                  </span>
+                  <p className="text-xs sm:text-sm text-ink dark:text-zinc-200 leading-relaxed">
+                    {activeProblem.bruteForce}
+                  </p>
+                </div>
+              )}
+
+              {showOptimized && (
+                <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40 space-y-2">
+                  <span className="font-mono text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300 block">
+                    Optimized Approach
+                  </span>
+                  <p className="text-xs sm:text-sm text-ink dark:text-zinc-200 leading-relaxed">
+                    {activeProblem.solutionExplanation}
+                  </p>
+                  <div className="flex flex-wrap gap-4 pt-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+                    <span>Time: {activeProblem.timeComplexity}</span>
+                    <span>Space: {activeProblem.spaceComplexity}</span>
+                  </div>
+                </div>
+              )}
+
+              {showJavaCode && (
+                <div>
+                  <h3 className="font-mono text-xs uppercase text-lavender-700 dark:text-lavender-300 font-bold mb-2">
                     Java Reference Solution
                   </h3>
+                  <CodeBlock code={activeProblem.javaSolution} language="java" title={`${activeProblem.title}.java`} />
                 </div>
-                <CodeBlock code={activeProblem.javaSolution} language="java" title={`${activeProblem.title}.java`} />
-              </div>
+              )}
             </div>
           </div>
         </div>

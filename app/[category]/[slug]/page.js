@@ -8,6 +8,7 @@ import { DSA_TOPICS } from "@/data/topics";
 import AlgorithmVisualizerHub from "@/components/visualizers/AlgorithmVisualizerHub";
 import CodeBlock from "@/components/code/CodeBlock";
 import ConceptKeywordsList from "@/components/topics/ConceptKeywordsList";
+import LessonPracticeSection from "@/components/topics/LessonPracticeSection";
 import {
   Bookmark,
   ChevronRight,
@@ -18,14 +19,17 @@ import {
   Lightbulb,
   ArrowLeft,
   ArrowRight,
-  Code,
   BookOpen,
   Sparkles,
-  Layers,
-  ExternalLink
+  HelpCircle,
+  Compass,
+  PlaySquare,
+  ListChecks,
+  ShieldAlert,
+  GitBranch
 } from "lucide-react";
 
-// Default curated LeetCode problems mapped by topic or algorithm
+// Default curated LeetCode problems mapped by topic or algorithm (fallback when lesson has no rich practiceProblems)
 const CURATED_LEETCODE_MAP = {
   "binary-search": [
     { title: "704. Binary Search", difficulty: "Easy", link: "https://leetcode.com/problems/binary-search/" },
@@ -94,68 +98,8 @@ export default function AlgorithmDetailPage() {
   const params = useParams();
   const { category, slug } = params;
 
-  let algo = ALGORITHMS[slug];
+  const algo = ALGORITHMS[slug];
   const currentTopic = DSA_TOPICS.find((t) => t.slug === category);
-
-  if (!algo && currentTopic) {
-    const sub = currentTopic.subtopics?.find((s) => s.slug === slug);
-    if (sub) {
-      algo = {
-        id: sub.slug,
-        title: sub.title,
-        category: currentTopic.slug,
-        categoryTitle: currentTopic.title,
-        subcategory: sub.category || "Core Concepts",
-        slug: sub.slug,
-        difficulty: "Medium",
-        hasVisualizer: false,
-        shortDescription: sub.description || `In-depth analysis, step-by-step breakdown, and Java implementation of ${sub.title}.`,
-        problemStatement: `Understand the mechanics, invariants, and algorithmic execution behind ${sub.title}. Analyze how computational resources are utilized.`,
-        realWorldApplication: "Core computer science infrastructure, database query execution, memory management, algorithmic pipelines.",
-        prerequisites: ["Basic data structure operations", "Time complexity analysis"],
-        stepByStepExplanation: [
-          `Initialize pointer states and data boundaries for ${sub.title}.`,
-          "Evaluate candidate elements or invariant conditions sequentially.",
-          "Execute algorithmic transformation or comparison.",
-          "Update references or pointers toward the termination criteria.",
-          "Return the resulting state or element index."
-        ],
-        pseudocode: `function solve(input):
-    state = initialize(input)
-    while not terminated(state):
-        step(state)
-    return state.result`,
-        javaImplementation: `public class ${sub.title.replace(/[^a-zA-Z0-9]/g, "")} {
-    public static void execute() {
-        System.out.println("Executing ${sub.title}...");
-    }
-
-    public static void main(String[] args) {
-        execute();
-    }
-}`,
-        jsImplementation: `function execute() {\n  console.log("Executing ${sub.title}...");\n}`,
-        javaExplanation: `Standard Java implementation following optimal clean code conventions for ${sub.title}.`,
-        timeComplexity: {
-          best: "O(1)",
-          average: "O(n)",
-          worst: "O(n)",
-          note: "Linear or sublinear runtime depending on branch factors."
-        },
-        spaceComplexity: {
-          value: "O(1) / O(n)",
-          note: "Constant auxiliary memory for iterative solutions."
-        },
-        advantages: ["Predictable efficiency", "Well-studied formal properties"],
-        limitations: ["Depends on input ordering and cache constraints"],
-        edgeCases: ["Empty input collections", "Boundary limits"],
-        relatedAlgorithms: ["binary-search", "linear-search"],
-        practiceProblems: [
-          { title: `${sub.title} Practice Problem`, difficulty: "Medium", platform: "LeetCode", link: "https://leetcode.com/problemset/all/" }
-        ]
-      };
-    }
-  }
 
   if (!algo) {
     notFound();
@@ -210,21 +154,35 @@ export default function AlgorithmDetailPage() {
   const prevAlgo = currentIndex > 0 ? allCategoryAlgos[currentIndex - 1] : null;
   const nextAlgo = currentIndex < allCategoryAlgos.length - 1 ? allCategoryAlgos[currentIndex + 1] : null;
 
-  // Curated LeetCode problems
-  const leetCodeProblems = CURATED_LEETCODE_MAP[algo.id] || [
-    { title: `Search & Explore: ${algo.title}`, difficulty: algo.difficulty || "Medium", link: "https://leetcode.com/problemset/all/" }
-  ];
+  // Practice problems: prefer lesson-specific rich problems, fallback to CURATED_LEETCODE_MAP
+  const practiceProblems =
+    algo.practiceProblems && algo.practiceProblems.length > 0
+      ? algo.practiceProblems
+      : CURATED_LEETCODE_MAP[algo.id] || [
+          {
+            title: `Search & Explore: ${algo.title}`,
+            difficulty: algo.difficulty || "Medium",
+            link: "https://leetcode.com/problemset/all/"
+          }
+        ];
 
-  // Concept keyword tags
-  const conceptTags = [
-    algo.title,
-    algo.subcategory,
-    algo.categoryTitle,
-    "Arrays.sort()",
-    "HashMap.put()",
-    "Two Pointers",
-    "Sliding Window"
-  ].filter(Boolean);
+  // Lesson-specific concept tags ONLY (never inject unrelated global tags)
+  const conceptTags = (
+    algo.conceptTags || [algo.title, algo.subcategory, algo.categoryTitle]
+  ).filter(Boolean);
+
+  // Resolve related algorithms
+  const relatedLinks = (algo.relatedAlgorithms || [])
+    .map((rel) => {
+      if (typeof rel === "string") {
+        const target = ALGORITHMS[rel];
+        return target
+          ? { slug: target.slug, category: target.category, title: target.title }
+          : null;
+      }
+      return rel;
+    })
+    .filter(Boolean);
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -241,7 +199,7 @@ export default function AlgorithmDetailPage() {
         <span className="text-lavender-700 dark:text-lavender-300 font-semibold">{algo.title}</span>
       </nav>
 
-      {/* 1. Header with Title & Bookmark Button */}
+      {/* Header with Title & Bookmark Button */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-lavender-200/60 dark:border-lavender-900/40">
         <div>
           <div className="flex items-center gap-2.5 mb-2">
@@ -265,25 +223,25 @@ export default function AlgorithmDetailPage() {
             {algo.title}
           </h1>
 
-          {/* 2. Short Introduction */}
+          {/* 1. Definition */}
           <p className="mt-3 text-base text-ink-muted dark:text-zinc-300 max-w-3xl leading-relaxed font-sans">
-            {algo.shortDescription}
+            {algo.definition || algo.shortDescription}
           </p>
 
-          {/* Clickable Concept Keywords List */}
+          {/* Concept Keywords List (lesson-relevant only) */}
           <div className="mt-4 pt-3 border-t border-lavender-100 dark:border-zinc-800">
             <ConceptKeywordsList tags={conceptTags} />
           </div>
         </div>
 
-        {/* Action button */}
+        {/* Bookmark button */}
         <div className="flex items-center gap-3 self-start md:self-center">
           <button
             onClick={toggleBookmark}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-mono transition shadow-xs cursor-pointer ${
               isBookmarked
                 ? "bg-lavender-100 dark:bg-lavender-900/60 border-lavender-400 text-lavender-700 dark:text-lavender-200"
-                : "bg-white dark:bg-[#1E1B2E] border-lavender-200 dark:border-zinc-800 text-ink-muted dark:text-zinc-300 hover:text-lavender-600"
+                : "bg-white dark:bg-[#152E2A] border-lavender-200 dark:border-zinc-800 text-ink-muted dark:text-zinc-300 hover:text-lavender-600"
             }`}
           >
             <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-current" : ""}`} />
@@ -293,33 +251,12 @@ export default function AlgorithmDetailPage() {
       </div>
 
       {/* Main Content Sections */}
-      <div className="mt-8 space-y-12">
-        {/* 3 & 4: Problem Statement & Real-World Application */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 shadow-xs">
-            <h3 className="font-mono text-xs uppercase text-lavender-700 dark:text-lavender-300 font-bold mb-2 flex items-center gap-2">
-              <BookOpen className="w-4 h-4" /> 3. Problem Statement
-            </h3>
-            <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
-              {algo.problemStatement}
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 shadow-xs">
-            <h3 className="font-mono text-xs uppercase text-emerald-600 dark:text-emerald-400 font-bold mb-2 flex items-center gap-2">
-              <Lightbulb className="w-4 h-4" /> 4. Real-World Applications
-            </h3>
-            <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
-              {algo.realWorldApplication}
-            </p>
-          </div>
-        </div>
-
-        {/* 5. Prerequisites */}
-        {algo.prerequisites && (
+      <div className="mt-8 space-y-10">
+        {/* Prerequisites */}
+        {algo.prerequisites && algo.prerequisites.length > 0 && (
           <div className="p-4 rounded-2xl bg-cream-dark/40 dark:bg-zinc-800/60 border border-lavender-200/50 dark:border-zinc-700 text-xs font-mono">
             <span className="text-ink-muted dark:text-zinc-400 font-bold uppercase mr-2">
-              5. Prerequisites:
+              Prerequisites:
             </span>
             <span className="text-ink dark:text-zinc-200">
               {algo.prerequisites.join(" • ")}
@@ -327,12 +264,113 @@ export default function AlgorithmDetailPage() {
           </div>
         )}
 
-        {/* 7. Interactive Visualization Section - Rendered only if topic has visualizer */}
+        {/* Section 1 & 2: Problem Statement, Real-World Applications & Why Do We Need It */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-xs">
+            <h2 className="font-mono text-xs uppercase text-lavender-700 dark:text-lavender-300 font-bold mb-2 flex items-center gap-2">
+              <BookOpen className="w-4 h-4" /> 1. Problem Statement
+            </h2>
+            <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+              {algo.problemStatement}
+            </p>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-xs">
+            <h2 className="font-mono text-xs uppercase text-emerald-600 dark:text-emerald-400 font-bold mb-2 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4" /> Real-World Applications
+            </h2>
+            <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+              {algo.realWorldApplication}
+            </p>
+          </div>
+        </div>
+
+        {/* Section 2: Why Do We Need It? */}
+        {algo.whyNeeded && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
+              2. Why Do We Need It?
+            </h2>
+            {typeof algo.whyNeeded === "string" ? (
+              <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+                {algo.whyNeeded}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm font-sans">
+                {algo.whyNeeded.problem && (
+                  <div className="p-4 rounded-2xl bg-cream/50 dark:bg-zinc-900/40 border border-lavender-200/50 dark:border-zinc-800">
+                    <span className="font-mono text-[11px] font-bold uppercase text-lavender-700 dark:text-lavender-300 block mb-1">
+                      Problem It Solves
+                    </span>
+                    <p className="text-ink dark:text-zinc-200 leading-relaxed">{algo.whyNeeded.problem}</p>
+                  </div>
+                )}
+                {algo.whyNeeded.whyIntroduced && (
+                  <div className="p-4 rounded-2xl bg-cream/50 dark:bg-zinc-900/40 border border-lavender-200/50 dark:border-zinc-800">
+                    <span className="font-mono text-[11px] font-bold uppercase text-lavender-700 dark:text-lavender-300 block mb-1">
+                      Why It Was Introduced
+                    </span>
+                    <p className="text-ink dark:text-zinc-200 leading-relaxed">{algo.whyNeeded.whyIntroduced}</p>
+                  </div>
+                )}
+                {algo.whyNeeded.whenToUse && (
+                  <div className="p-4 rounded-2xl bg-cream/50 dark:bg-zinc-900/40 border border-lavender-200/50 dark:border-zinc-800">
+                    <span className="font-mono text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400 block mb-1">
+                      When Should We Use It
+                    </span>
+                    <p className="text-ink dark:text-zinc-200 leading-relaxed">{algo.whyNeeded.whenToUse}</p>
+                  </div>
+                )}
+                {algo.whyNeeded.alternatives && (
+                  <div className="p-4 rounded-2xl bg-cream/50 dark:bg-zinc-900/40 border border-lavender-200/50 dark:border-zinc-800">
+                    <span className="font-mono text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400 block mb-1">
+                      Alternatives
+                    </span>
+                    <p className="text-ink dark:text-zinc-200 leading-relaxed">{algo.whyNeeded.alternatives}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Section 3: Intuition */}
+        {algo.intuition && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-3 flex items-center gap-2">
+              <Compass className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
+              3. Intuition &amp; Mental Model
+            </h2>
+            {typeof algo.intuition === "string" ? (
+              <p className="text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+                {algo.intuition}
+              </p>
+            ) : (
+              <div className="space-y-3 text-sm font-sans text-ink dark:text-zinc-200">
+                {algo.intuition.analogy && (
+                  <p className="leading-relaxed">{algo.intuition.analogy}</p>
+                )}
+                {algo.intuition.keyInsight && (
+                  <div className="p-3.5 rounded-2xl bg-lavender-50/70 dark:bg-lavender-950/30 border border-lavender-200 dark:border-lavender-800 text-xs sm:text-sm">
+                    <span className="font-mono font-bold text-lavender-700 dark:text-lavender-300 mr-2">
+                      Key Insight:
+                    </span>
+                    {algo.intuition.keyInsight}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Interactive Visualizer (if available) */}
         {algo.hasVisualizer && (
           <div>
             <div className="flex items-center gap-2 mb-3">
+              <PlaySquare className="w-4 h-4 text-lavender-600 dark:text-lavender-300" />
               <span className="text-xs font-mono uppercase text-lavender-700 dark:text-lavender-300 font-bold">
-                7. Interactive Visualizer
+                Interactive Execution Visualizer
               </span>
             </div>
             <AlgorithmVisualizerHub
@@ -342,16 +380,61 @@ export default function AlgorithmDetailPage() {
           </div>
         )}
 
-        {/* 6. Step-by-Step Explanation */}
+        {/* Section 4: Visual Dry Run */}
+        {algo.dryRun && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-2">
+              4. Visual Dry Run (Step-by-Step Trace)
+            </h2>
+            {algo.dryRun.input && (
+              <div className="mb-4 p-3 rounded-xl bg-cream-dark/50 dark:bg-zinc-900 border border-lavender-200/60 dark:border-zinc-800 font-mono text-xs text-ink dark:text-zinc-200">
+                <span className="font-bold text-lavender-700 dark:text-lavender-300 mr-2">Input:</span>
+                {algo.dryRun.input}
+              </div>
+            )}
+            <div className="space-y-2.5">
+              {algo.dryRun.steps?.map((s, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-2xl bg-cream/40 dark:bg-zinc-900/40 border border-lavender-200/50 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-3"
+                >
+                  <span className="px-2.5 py-1 rounded-lg bg-lavender-100 dark:bg-lavender-900/50 text-lavender-700 dark:text-lavender-300 font-mono text-xs font-bold shrink-0 self-start">
+                    {s.step || `Step ${idx + 1}`}
+                  </span>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    {s.state && (
+                      <div className="font-mono text-xs text-ink dark:text-zinc-100 bg-white dark:bg-zinc-800 px-2.5 py-1 rounded-lg border border-lavender-200/50 dark:border-zinc-700 overflow-x-auto">
+                        {s.state}
+                      </div>
+                    )}
+                    {s.note && (
+                      <p className="text-xs font-sans text-ink-muted dark:text-zinc-300 leading-relaxed">
+                        {s.note}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {algo.dryRun.finalOutput && (
+              <div className="mt-4 p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+                <span className="font-bold mr-2">Final Output:</span>
+                {algo.dryRun.finalOutput}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Section 5: Algorithm Steps & Pseudocode */}
         <div>
           <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4">
-            6. Step-by-Step Algorithmic Process
+            5. Algorithm &amp; Pseudocode
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {algo.stepByStepExplanation.map((step, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+            {algo.stepByStepExplanation?.map((step, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 flex items-start gap-3 shadow-xs"
+                className="p-4 rounded-2xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 flex items-start gap-3 shadow-xs"
               >
                 <div className="w-6 h-6 rounded-lg bg-lavender-100 dark:bg-lavender-900/40 text-lavender-700 dark:text-lavender-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 border border-lavender-200 dark:border-lavender-800">
                   {idx + 1}
@@ -362,40 +445,48 @@ export default function AlgorithmDetailPage() {
               </div>
             ))}
           </div>
-        </div>
 
-        {/* 8. Pseudocode Section */}
-        {algo.pseudocode && (
-          <div>
-            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4">
-              8. Pseudocode Specification
-            </h2>
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+          {algo.invariants && algo.invariants.length > 0 && (
+            <div className="mb-5 p-4 rounded-2xl bg-lavender-50/60 dark:bg-lavender-950/30 border border-lavender-200 dark:border-lavender-800">
+              <span className="font-mono text-xs font-bold uppercase text-lavender-700 dark:text-lavender-300 block mb-1.5">
+                Key Invariants
+              </span>
+              <ul className="space-y-1 text-xs font-sans text-ink dark:text-zinc-200">
+                {algo.invariants.map((inv, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="text-lavender-600 font-bold">•</span>
+                    <span>{inv}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {algo.pseudocode && (
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+              <span className="font-mono text-[11px] font-bold uppercase text-ink-muted dark:text-zinc-400 block mb-2">
+                Pseudocode
+              </span>
               <pre className="font-mono text-xs text-ink dark:text-zinc-200 leading-relaxed overflow-x-auto whitespace-pre">
                 {algo.pseudocode}
               </pre>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* 9 & 10. Implementation Code */}
+        {/* Section 6: Java Implementation */}
         <div>
           <div className="flex items-center gap-2 mb-4">
             <h2 className="font-display text-xl font-bold text-ink dark:text-white">
-              9. Implementation Code
+              6. Java Implementation
             </h2>
             <span className="text-xs font-mono text-ink-muted dark:text-zinc-400">
-              (Java & JavaScript)
+              (Primary Language)
             </span>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-mono font-bold text-lavender-700 dark:text-lavender-300 uppercase">
-                  Java Production Implementation
-                </span>
-              </div>
               <CodeBlock code={algo.javaImplementation} language="java" title={`${algo.title}.java`} />
 
               {/* Sample Input & Expected Output */}
@@ -426,29 +517,28 @@ export default function AlgorithmDetailPage() {
 
               {/* Step-by-Step Code Explanation */}
               {algo.codeExplanation && (
-                <div className="mt-4 p-5 rounded-2xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800">
-                  <h4 className="text-xs font-mono font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-2 flex items-center gap-2">
+                <div className="mt-4 p-5 rounded-2xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800">
+                  <h3 className="text-xs font-mono font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-2 flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5" />
-                    How the Implementation Works
-                  </h4>
-                  <div className="text-xs font-sans text-ink dark:text-zinc-300 whitespace-pre-line leading-relaxed">
+                    How the Code Works
+                  </h3>
+                  <div className="text-xs sm:text-sm font-sans text-ink dark:text-zinc-300 whitespace-pre-line leading-relaxed">
                     {algo.codeExplanation}
                   </div>
                 </div>
               )}
 
-              {/* Edge Cases Handled */}
-              {algo.edgeCases && algo.edgeCases.length > 0 && (
-                <div className="mt-4 p-5 rounded-2xl bg-white dark:bg-[#1E1B2E] border border-amber-200/60 dark:border-amber-900/30">
-                  <h4 className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    Edge Cases Handled
-                  </h4>
+              {/* Java Syntax Notes */}
+              {algo.syntaxNotes && algo.syntaxNotes.length > 0 && (
+                <div className="mt-4 p-5 rounded-2xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800">
+                  <h3 className="text-xs font-mono font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-2">
+                    Java-Specific Syntax Notes
+                  </h3>
                   <ul className="space-y-1.5 text-xs font-sans text-ink dark:text-zinc-300">
-                    {algo.edgeCases.map((ec, idx) => (
+                    {algo.syntaxNotes.map((note, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-amber-500 font-bold">•</span>
-                        <span>{ec}</span>
+                        <span className="text-lavender-600 font-bold">•</span>
+                        <span>{note}</span>
                       </li>
                     ))}
                   </ul>
@@ -469,44 +559,93 @@ export default function AlgorithmDetailPage() {
           </div>
         </div>
 
-        {/* 11 & 12. Complexity Analysis */}
+        {/* Section 7: Complexity Analysis */}
         <div>
           <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4">
-            11. Asymptotic Complexity Analysis
+            7. Complexity Analysis
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Time Complexity */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
               <div className="flex items-center gap-2 text-lavender-700 dark:text-lavender-300 font-mono text-xs font-bold uppercase mb-4">
                 <Clock className="w-4 h-4" /> Time Complexity
               </div>
-              <div className="space-y-2.5 font-mono text-xs">
-                <div className="flex justify-between items-center py-1 border-b border-lavender-100 dark:border-zinc-800">
-                  <span className="text-ink-muted dark:text-zinc-400">Best Case:</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{algo.timeComplexity.best}</span>
+              <div className="space-y-3 font-mono text-xs">
+                <div className="py-1.5 border-b border-lavender-100 dark:border-zinc-800">
+                  <div className="flex justify-between items-center">
+                    <span className="text-ink-muted dark:text-zinc-400">Best Case:</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{algo.timeComplexity.best}</span>
+                  </div>
+                  {algo.timeComplexity.bestReason && (
+                    <p className="text-[11px] font-sans text-ink-muted dark:text-zinc-400 mt-1">
+                      {algo.timeComplexity.bestReason}
+                    </p>
+                  )}
                 </div>
-                <div className="flex justify-between items-center py-1 border-b border-lavender-100 dark:border-zinc-800">
-                  <span className="text-ink-muted dark:text-zinc-400">Average Case:</span>
-                  <span className="font-bold text-lavender-700 dark:text-lavender-300">{algo.timeComplexity.average}</span>
+                <div className="py-1.5 border-b border-lavender-100 dark:border-zinc-800">
+                  <div className="flex justify-between items-center">
+                    <span className="text-ink-muted dark:text-zinc-400">Average Case:</span>
+                    <span className="font-bold text-lavender-700 dark:text-lavender-300">{algo.timeComplexity.average}</span>
+                  </div>
+                  {algo.timeComplexity.averageReason && (
+                    <p className="text-[11px] font-sans text-ink-muted dark:text-zinc-400 mt-1">
+                      {algo.timeComplexity.averageReason}
+                    </p>
+                  )}
                 </div>
-                <div className="flex justify-between items-center py-1">
-                  <span className="text-ink-muted dark:text-zinc-400">Worst Case:</span>
-                  <span className="font-bold text-rose-600 dark:text-rose-400">{algo.timeComplexity.worst}</span>
+                <div className="py-1.5">
+                  <div className="flex justify-between items-center">
+                    <span className="text-ink-muted dark:text-zinc-400">Worst Case:</span>
+                    <span className="font-bold text-rose-600 dark:text-rose-400">{algo.timeComplexity.worst}</span>
+                  </div>
+                  {algo.timeComplexity.worstReason && (
+                    <p className="text-[11px] font-sans text-ink-muted dark:text-zinc-400 mt-1">
+                      {algo.timeComplexity.worstReason}
+                    </p>
+                  )}
                 </div>
               </div>
-              <p className="mt-4 text-xs text-ink-muted dark:text-zinc-400 font-sans leading-relaxed">
-                {algo.timeComplexity.note}
-              </p>
+              {algo.timeComplexity.note && (
+                <p className="mt-4 text-xs text-ink-muted dark:text-zinc-400 font-sans leading-relaxed border-t border-lavender-100 dark:border-zinc-800 pt-3">
+                  {algo.timeComplexity.note}
+                </p>
+              )}
             </div>
 
             {/* Space Complexity */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold uppercase mb-4">
                 <HardDrive className="w-4 h-4" /> Space Complexity
               </div>
-              <div className="text-2xl font-bold font-mono text-ink dark:text-white mb-2">
+              <div className="text-2xl font-bold font-mono text-ink dark:text-white mb-3">
                 {algo.spaceComplexity.value}
               </div>
+
+              {(algo.spaceComplexity.inputSpace ||
+                algo.spaceComplexity.auxiliarySpace ||
+                algo.spaceComplexity.recursionStack) && (
+                <div className="space-y-2 mb-3 text-xs font-mono border-t border-b border-lavender-100 dark:border-zinc-800 py-3">
+                  {algo.spaceComplexity.inputSpace && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-ink-muted dark:text-zinc-400">Input Space:</span>
+                      <span className="text-ink dark:text-zinc-200 text-right">{algo.spaceComplexity.inputSpace}</span>
+                    </div>
+                  )}
+                  {algo.spaceComplexity.auxiliarySpace && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-ink-muted dark:text-zinc-400">Auxiliary Space:</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold text-right">{algo.spaceComplexity.auxiliarySpace}</span>
+                    </div>
+                  )}
+                  {algo.spaceComplexity.recursionStack && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-ink-muted dark:text-zinc-400">Recursion Stack:</span>
+                      <span className="text-lavender-700 dark:text-lavender-300 text-right">{algo.spaceComplexity.recursionStack}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <p className="text-xs text-ink-muted dark:text-zinc-400 font-sans leading-relaxed">
                 {algo.spaceComplexity.note}
               </p>
@@ -514,88 +653,165 @@ export default function AlgorithmDetailPage() {
           </div>
         </div>
 
-        {/* 13. Advantages & Limitations */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
-            <h3 className="font-display text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" /> 12. Key Advantages
-            </h3>
-            <ul className="space-y-2 text-xs text-ink dark:text-zinc-200 font-sans">
-              {algo.advantages?.map((adv, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="text-emerald-500 font-bold">✓</span>
-                  <span>{adv}</span>
+        {/* Section 8: Edge Cases */}
+        {algo.edgeCases && algo.edgeCases.length > 0 && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-amber-200/60 dark:border-amber-900/30 shadow-xs">
+            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-3 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              8. Edge Cases
+            </h2>
+            <ul className="space-y-2 text-xs sm:text-sm font-sans text-ink dark:text-zinc-300">
+              {algo.edgeCases.map((ec, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="text-amber-500 font-bold mt-0.5">•</span>
+                  {typeof ec === "string" ? (
+                    <span>{ec}</span>
+                  ) : (
+                    <span>
+                      <strong className="text-ink dark:text-white">{ec.case}:</strong> {ec.handling}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
+        )}
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
-            <h3 className="font-display text-sm font-bold text-rose-600 dark:text-rose-400 mb-3 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4" /> 13. Limitations & Trade-offs
-            </h3>
-            <ul className="space-y-2 text-xs text-ink dark:text-zinc-200 font-sans">
-              {algo.limitations?.map((lim, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="text-rose-500 font-bold">•</span>
-                  <span>{lim}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        {/* Section 9: When to Use It & Advantages/Limitations */}
+        <div>
+          <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+            <ListChecks className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
+            9. When to Use It
+          </h2>
 
-        {/* 16. Curated LeetCode Practice Problems */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display text-base font-bold text-ink dark:text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-lavender-500" />
-              <span>16. Curated LeetCode Practice Problems</span>
-            </h3>
-            <span className="text-xs font-mono text-ink-muted dark:text-zinc-400">
-              Verified Problem Numbers
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {leetCodeProblems.map((prob, idx) => (
-              <a
-                key={idx}
-                href={prob.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-cream/40 dark:bg-zinc-900/40 hover:bg-lavender-50/60 dark:hover:bg-lavender-950/30 border border-lavender-200/60 dark:border-zinc-800 hover:border-lavender-400 dark:hover:border-lavender-600 transition group"
-              >
-                <div className="min-w-0 pr-2">
-                  <span className="font-sans font-semibold text-xs text-ink dark:text-zinc-200 group-hover:text-lavender-700 dark:group-hover:text-lavender-300 block truncate">
-                    {prob.title}
+          {algo.whenToUse && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+              {algo.whenToUse.suitable && (
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#152E2A] border border-emerald-200/60 dark:border-emerald-900/40">
+                  <span className="font-mono text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 block mb-1.5">
+                    Useful When
                   </span>
-                  <span className="text-[10px] font-mono text-ink-muted dark:text-zinc-500 flex items-center gap-1 mt-0.5">
-                    LeetCode <ExternalLink className="w-2.5 h-2.5" />
-                  </span>
+                  <p className="text-xs font-sans text-ink dark:text-zinc-200 leading-relaxed">
+                    {algo.whenToUse.suitable}
+                  </p>
                 </div>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase shrink-0 ${
-                    prob.difficulty === "Easy"
-                      ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200"
-                      : prob.difficulty === "Medium"
-                      ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200"
-                      : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200"
-                  }`}
-                >
-                  {prob.difficulty}
-                </span>
-              </a>
-            ))}
+              )}
+              {algo.whenToUse.notSuitable && (
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#152E2A] border border-rose-200/60 dark:border-rose-900/40">
+                  <span className="font-mono text-xs font-bold uppercase text-rose-600 dark:text-rose-400 block mb-1.5">
+                    Not Suitable When
+                  </span>
+                  <p className="text-xs font-sans text-ink dark:text-zinc-200 leading-relaxed">
+                    {algo.whenToUse.notSuitable}
+                  </p>
+                </div>
+              )}
+              {algo.whenToUse.alternatives && (
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800">
+                  <span className="font-mono text-xs font-bold uppercase text-lavender-700 dark:text-lavender-300 block mb-1.5">
+                    Alternatives
+                  </span>
+                  <p className="text-xs font-sans text-ink dark:text-zinc-200 leading-relaxed">
+                    {algo.whenToUse.alternatives}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+              <h3 className="font-display text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4" /> Key Advantages
+              </h3>
+              <ul className="space-y-2 text-xs text-ink dark:text-zinc-200 font-sans">
+                {algo.advantages?.map((adv, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-emerald-500 font-bold">✓</span>
+                    <span>{adv}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+              <h3 className="font-display text-sm font-bold text-rose-600 dark:text-rose-400 mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" /> Limitations &amp; Trade-offs
+              </h3>
+              <ul className="space-y-2 text-xs text-ink dark:text-zinc-200 font-sans">
+                {algo.limitations?.map((lim, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-rose-500 font-bold">•</span>
+                    <span>{lim}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
+
+        {/* Section 10: Common Mistakes */}
+        {algo.commonMistakes && algo.commonMistakes.length > 0 && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-rose-200/60 dark:border-rose-900/30 shadow-xs">
+            <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-rose-500" />
+              10. Common Beginner Mistakes
+            </h2>
+            <div className="space-y-3">
+              {algo.commonMistakes.map((cm, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-2xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/30 text-xs sm:text-sm font-sans"
+                >
+                  {typeof cm === "string" ? (
+                    <p className="text-ink dark:text-zinc-200">{cm}</p>
+                  ) : (
+                    <div className="space-y-1">
+                      <p className="font-semibold text-rose-700 dark:text-rose-300">
+                        Mistake: {cm.mistake}
+                      </p>
+                      <p className="text-ink dark:text-zinc-300">
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">How to avoid:</span>{" "}
+                        {cm.fix}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Section 11: Practice Problems (Progressive Reveal) */}
+        <LessonPracticeSection problems={practiceProblems} />
+
+        {/* Related Concepts Navigation */}
+        {relatedLinks.length > 0 && (
+          <div className="p-5 rounded-3xl bg-cream-dark/40 dark:bg-zinc-900/40 border border-lavender-200/60 dark:border-zinc-800">
+            <h3 className="font-mono text-xs font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-3 flex items-center gap-2">
+              <GitBranch className="w-4 h-4" /> Related Concepts &amp; Next Steps
+            </h3>
+            <div className="flex flex-wrap gap-2.5">
+              {relatedLinks.map((rel, idx) => (
+                <Link
+                  key={idx}
+                  href={`/${rel.category}/${rel.slug}`}
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#152E2A] border border-lavender-200/70 dark:border-zinc-700 hover:border-lavender-400 text-xs font-mono font-semibold text-ink dark:text-zinc-200 hover:text-lavender-700 dark:hover:text-lavender-300 transition flex items-center gap-1.5"
+                >
+                  <span>{rel.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Previous & Next Navigation */}
-        <div className="pt-8 border-t border-lavender-200/50 dark:border-zinc-800 flex items-center justify-between">
+        <div className="pt-8 border-t border-lavender-200/50 dark:border-zinc-800 flex items-center justify-between gap-4">
           {prevAlgo ? (
             <Link
               href={`/${category}/${prevAlgo.slug}`}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#1E1B2E] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
             >
               <ArrowLeft className="w-4 h-4 text-lavender-500" /> Prev: {prevAlgo.title}
             </Link>
@@ -606,7 +822,7 @@ export default function AlgorithmDetailPage() {
           {nextAlgo ? (
             <Link
               href={`/${category}/${nextAlgo.slug}`}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#1E1B2E] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
             >
               Next: {nextAlgo.title} <ArrowRight className="w-4 h-4 text-lavender-500" />
             </Link>

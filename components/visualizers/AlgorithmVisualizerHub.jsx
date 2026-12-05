@@ -64,8 +64,9 @@ export default function AlgorithmVisualizerHub({
       .map((x) => parseInt(x.trim(), 10))
       .filter((x) => !isNaN(x));
 
-    const safeArr = parsedArray.length > 0 ? parsedArray : [20, 15, 35, 10, 45, 5];
-    const target = parseInt(targetInput, 10) || 35;
+    const safeArr = parsedArray.length > 0 ? parsedArray.slice(0, 14) : [20, 15, 35, 10, 45, 5];
+    const parsedTarget = parseInt(targetInput, 10);
+    const target = Number.isNaN(parsedTarget) ? 35 : parsedTarget;
 
     switch (algorithmId) {
       case "linear-search":

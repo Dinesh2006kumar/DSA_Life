@@ -28,7 +28,7 @@ export default function VisualizerShell({
   const speedOptions = [0.5, 1, 1.5, 2];
 
   return (
-    <div className="w-full rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200">
+    <div className="w-full rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200">
       {/* Top Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/40 dark:bg-zinc-800/60">
         <div>
@@ -80,15 +80,22 @@ export default function VisualizerShell({
       </div>
 
       {/* Step Explanation Banner */}
-      <div className="px-6 py-4 border-t border-lavender-200/50 dark:border-zinc-800 bg-white dark:bg-[#1E1B2E]">
+      <div className="px-6 py-4 border-t border-lavender-200/50 dark:border-zinc-800 bg-white dark:bg-[#152E2A]">
         <div className="flex items-start gap-3">
           <div className="p-1.5 rounded-lg bg-lavender-100 dark:bg-lavender-900/50 text-lavender-700 dark:text-lavender-300 mt-0.5 border border-lavender-200 dark:border-lavender-800">
             <Info className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-bold font-display text-ink dark:text-white">
-              {currentStep?.title || "Ready to execute"}
-            </h4>
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-sm font-bold font-display text-ink dark:text-white">
+                {currentStep?.title || "Ready to execute"}
+              </h4>
+              {totalSteps > 1 && currentStepIndex === totalSteps - 1 && (
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  Final State
+                </span>
+              )}
+            </div>
             <p className="text-xs text-ink-muted dark:text-zinc-300 mt-0.5 leading-relaxed font-sans">
               {currentStep?.explanation || "Press Play or use Next Step to follow each algorithm state transition."}
             </p>

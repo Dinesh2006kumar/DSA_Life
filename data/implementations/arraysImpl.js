@@ -88,17 +88,42 @@ export const ARRAYS_IMPLEMENTATIONS = {
     slug: "binary-search",
     difficulty: "Easy",
     hasVisualizer: true,
-    shortDescription: "Optimal divide-and-conquer search algorithm halving the search interval on sorted data in logarithmic O(log n) time.",
-    problemStatement: "Given a sorted array of distinct integers `nums` and an integer `target`, return the index of `target` if present, or -1 otherwise.",
-    realWorldApplication: "Database B-tree index traversal, git bisect commit debugging, standard library lookups (`Arrays.binarySearch`).",
-    prerequisites: ["Sorted array invariant", "Integer division"],
+    conceptTags: ["Binary Search", "Divide & Conquer", "Sorted Array", "Logarithmic Time O(log n)", "Overflow-Safe Midpoint"],
+    shortDescription: "A fast searching technique that repeatedly cuts a sorted search space in half by comparing the middle element with the target.",
+    problemStatement: "Given a sorted array of integers `nums` (ascending order) and an integer `target`, return the index of `target` if it exists in `nums`, or `-1` otherwise. When duplicates exist, standard binary search returns any matching index, whereas Lower Bound / Upper Bound variants find the first or last occurrence.",
+    realWorldApplication: "Database B-tree index lookups, git bisect commit debugging, dictionary word lookup, and Java's `Arrays.binarySearch()`.",
+    prerequisites: ["Array indexing", "Sorted order invariant", "Integer division"],
+    whyNeeded: {
+      problem: "Linear search checks elements one by one, taking up to 1,000,000 comparisons for a million-element array.",
+      whyIntroduced: "When data is already sorted, checking the middle element tells us immediately which half cannot possibly contain the target, eliminating 50% of candidates per step.",
+      whenToUse: "Whenever the array is sorted (or a monotonic condition holds over an answer range) and you need O(log n) lookups.",
+      alternatives: "Linear Search (O(n), works on unsorted data) or HashSet/HashMap (O(1) average lookup, but uses O(n) extra memory and loses order)."
+    },
+    intuition: {
+      analogy: "Imagine looking up the word 'Mango' in a 1,000-page dictionary. You don't read from page 1. You open near the middle (page 500, letter 'M'/'N'), see if 'Mango' comes before or after, and immediately discard the entire irrelevant half.",
+      keyInsight: "Because the array is sorted, `nums[mid] < target` guarantees every element at indices `0..mid` is also smaller than `target`, so we safely jump `low = mid + 1`."
+    },
+    dryRun: {
+      input: "nums = [8, 10, 13, 14, 29, 37, 42], target = 37",
+      steps: [
+        { step: "Init", state: "low = 0, high = 6 | Search range: [8, 10, 13, 14, 29, 37, 42]", note: "Full sorted array is active." },
+        { step: "Step 1", state: "mid = 0 + (6 - 0) / 2 = 3 | nums[3] = 14 < 37", note: "14 is smaller than 37, so indices 0..3 cannot hold 37. Set low = mid + 1 = 4." },
+        { step: "Step 2", state: "low = 4, high = 6, mid = 4 + (6 - 4) / 2 = 5 | nums[5] = 37 == 37", note: "Midpoint matches target! Return index 5 immediately." }
+      ],
+      finalOutput: "5 (found in 2 comparisons instead of 6 with Linear Search)"
+    },
     stepByStepExplanation: [
-      "Initialize pointers low = 0 and high = nums.length - 1.",
-      "While low <= high, compute mid = low + (high - low) / 2.",
-      "If nums[mid] == target, return mid.",
-      "If nums[mid] < target, discard left half: low = mid + 1.",
-      "If nums[mid] > target, discard right half: high = mid - 1.",
-      "If low > high, return -1."
+      "Verify the array is sorted. Initialize `low = 0` and `high = nums.length - 1`.",
+      "Loop while `low <= high` (closed interval `[low, high]` still has at least one element).",
+      "Compute `mid = low + (high - low) / 2` to avoid 32-bit integer overflow.",
+      "If `nums[mid] == target`, return `mid`.",
+      "If `nums[mid] < target`, the target can only be to the right, so set `low = mid + 1`.",
+      "If `nums[mid] > target`, the target can only be to the left, so set `high = mid - 1`.",
+      "If the loop exits (`low > high`), the search space is empty; return `-1`."
+    ],
+    invariants: [
+      "If `target` exists in `nums`, it is always within the closed interval `[low, high]`.",
+      "Every index `< low` has value `< target` (or was already checked); every index `> high` has value `> target`."
     ],
     pseudocode: `function binarySearch(nums, target):
     low = 0, high = nums.length - 1
@@ -111,7 +136,9 @@ export const ARRAYS_IMPLEMENTATIONS = {
         else:
             high = mid - 1
     return -1`,
-    javaImplementation: `public class BinarySearch {
+    javaImplementation: `import java.util.Arrays;
+
+public class BinarySearch {
     public static int search(int[] nums, int target) {
         if (nums == null || nums.length == 0) return -1;
 
@@ -119,18 +146,18 @@ export const ARRAYS_IMPLEMENTATIONS = {
         int high = nums.length - 1;
 
         while (low <= high) {
-            // Prevent integer overflow bug compared to (low + high) / 2
+            // Overflow-safe midpoint: avoids (low + high) exceeding Integer.MAX_VALUE
             int mid = low + (high - low) / 2;
 
             if (nums[mid] == target) {
                 return mid; // Target found
             } else if (nums[mid] < target) {
-                low = mid + 1; // Search right half
+                low = mid + 1; // Discard left half including mid
             } else {
-                high = mid - 1; // Search left half
+                high = mid - 1; // Discard right half including mid
             }
         }
-        return -1; // Target not found
+        return -1; // Search space exhausted
     }
 
     public static void main(String[] args) {
@@ -138,41 +165,149 @@ export const ARRAYS_IMPLEMENTATIONS = {
         int target = 37;
 
         int result = search(sortedNums, target);
-        System.out.println("Sorted Array: " + java.util.Arrays.toString(sortedNums));
+        System.out.println("Sorted Array: " + Arrays.toString(sortedNums));
         System.out.println("Target: " + target);
         System.out.println("Result Index: " + result);
     }
 }`,
     sampleInput: "nums = [8, 10, 13, 14, 29, 37, 42], target = 37",
     expectedOutput: "Sorted Array: [8, 10, 13, 14, 29, 37, 42]\nTarget: 37\nResult Index: 5",
-    codeExplanation: "1. Uses `int mid = low + (high - low) / 2` to prevent 32-bit signed integer overflow when `low + high > Integer.MAX_VALUE`.\n2. In each iteration, half of the search interval is pruned based on the sorted invariant.",
+    codeExplanation: "1. `low <= high` ensures even a 1-element interval (`low == high`) is checked before concluding absence.\n2. `low + (high - low) / 2` computes the exact floor midpoint without risking signed 32-bit overflow.\n3. Each branch strictly shrinks the interval by at least 1 element (`mid + 1` or `mid - 1`), guaranteeing termination.",
+    syntaxNotes: [
+      "`nums.length` is a field on Java arrays (no parentheses, unlike `String.length()`).",
+      "Integer division `/` in Java truncates toward zero, so `(high - low) / 2` automatically gives the floor.",
+      "`Integer.MAX_VALUE` is `2,147,483,647`; `low + high` can overflow on huge arrays, whereas `low + (high - low) / 2` cannot."
+    ],
     timeComplexity: {
-      best: "O(1) - Midpoint matches on first check.",
-      average: "O(log n) - Search space halved every step.",
-      worst: "O(log n) - When target is at leaf or absent.",
-      note: "Only ~20 comparisons needed for 1,000,000 elements."
+      best: "O(1)",
+      bestReason: "Target happens to sit at the initial midpoint `mid` on the very first comparison.",
+      average: "O(log n)",
+      averageReason: "Each comparison halves the remaining search space: `n -> n/2 -> n/4 -> ... -> 1`, taking at most `floor(log2(n)) + 1` steps.",
+      worst: "O(log n)",
+      worstReason: "Target is at a leaf of the binary decision tree or absent from the array (~20 steps for 1,000,000 items).",
+      note: "Logarithmic scaling makes Binary Search dramatically faster than O(n) Linear Search for large sorted datasets."
     },
     spaceComplexity: {
       value: "O(1)",
-      note: "Iterative implementation uses constant auxiliary space."
+      inputSpace: "O(n) for the input array `nums`",
+      auxiliarySpace: "O(1) — only three `int` variables (`low`, `high`, `mid`)",
+      recursionStack: "O(1) iterative (note: a recursive implementation would use O(log n) call stack frames)",
+      note: "Iterative Binary Search is preferred over recursive in production Java to avoid O(log n) stack overhead."
+    },
+    whenToUse: {
+      suitable: "Sorted arrays, monotonic predicate functions (Binary Search on Answer), and finding boundaries (Lower/Upper Bound, First/Last occurrence).",
+      notSuitable: "Unsorted data (sorting first costs O(n log n), slower than one O(n) linear scan) or Linked Lists (no O(1) random indexing).",
+      alternatives: "Linear Search for small or unsorted arrays; HashMap/HashSet when O(1) unsorted lookups are needed repeatedly."
     },
     advantages: [
-      "Extremely fast logarithmic performance.",
-      "Standard pattern for optimization over monotonic functions."
+      "O(log n) worst-case lookup with zero extra memory.",
+      "Extends cleanly to Lower Bound, Upper Bound, and Binary Search on Answer."
     ],
     limitations: [
-      "Strictly requires input data to be sorted.",
-      "Requires random access memory (inefficient on linked lists)."
+      "Strictly requires sorted or monotonic structure.",
+      "Standard version returns any matching index when duplicates exist; use Lower/Upper Bound for first/last occurrence."
     ],
     edgeCases: [
-      "Target smaller than nums[0] or greater than nums[n-1].",
-      "Single-element array.",
-      "Array with duplicates (standard binary search returns any valid match)."
+      { case: "Empty or null array", handling: "Return -1 immediately before accessing `nums[0]`." },
+      { case: "Single-element array", handling: "`low = 0, high = 0`; `low <= high` checks index 0." },
+      { case: "Duplicate values", handling: "Standard binary search stops at the first match it hits (not necessarily the leftmost). Use Lower Bound (`high = mid` or record answer and continue left) to find the first occurrence." },
+      { case: "Target out of bounds (`< nums[0]` or `> nums[n-1]`)", handling: "Loop shrinks until `low > high` and returns -1 cleanly." },
+      { case: "Large indices overflow", handling: "Use `low + (high - low) / 2` instead of `(low + high) / 2`." }
     ],
+    commonMistakes: [
+      { mistake: "Writing `while (low < high)` when returning inside the loop.", fix: "When `low == high`, that final element won't be checked! Use `while (low <= high)` for closed-interval `[low, high]` search." },
+      { mistake: "Writing `low = mid` or `high = mid` with `while (low <= high)`.", fix: "That causes an infinite loop when `low == high == mid`! Always move past `mid` (`low = mid + 1`, `high = mid - 1`) in standard search." },
+      { mistake: "Using `(low + high) / 2`.", fix: "Use `low + (high - low) / 2` to prevent integer overflow." }
+    ],
+    relatedAlgorithms: ["lower-upper-bound", "binary-search-answer", "linear-search"],
     practiceProblems: [
-      { title: "704. Binary Search", difficulty: "Easy", link: "https://leetcode.com/problems/binary-search/" },
-      { title: "33. Search in Rotated Sorted Array", difficulty: "Medium", link: "https://leetcode.com/problems/search-in-rotated-sorted-array/" },
-      { title: "34. Find First and Last Position of Element in Sorted Array", difficulty: "Medium", link: "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" }
+      {
+        title: "704. Binary Search",
+        difficulty: "Easy",
+        pattern: "Standard Binary Search",
+        link: "https://leetcode.com/problems/binary-search/",
+        statement: "Given an array of integers `nums` sorted in ascending order and an integer `target`, return the index of `target` if it exists, otherwise return `-1`.",
+        constraints: ["1 <= nums.length <= 10^4", "All integers in nums are unique", "nums is sorted in ascending order"],
+        hints: ["Maintain closed interval [low, high].", "Compare nums[mid] with target and discard the half that cannot contain target."],
+        bruteForce: "Scan every element from index 0 to n-1 in O(n) time.",
+        optimized: "Use standard iterative Binary Search with overflow-safe midpoint `low + (high - low) / 2`.",
+        complexity: "Time: O(log n) | Space: O(1)",
+        javaSolution: `class Solution {
+    public int search(int[] nums, int target) {
+        int low = 0, high = nums.length - 1;
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[mid] < target) low = mid + 1;
+            else high = mid - 1;
+        }
+        return -1;
+    }
+}`
+      },
+      {
+        title: "34. Find First and Last Position of Element in Sorted Array",
+        difficulty: "Medium",
+        pattern: "Lower & Upper Bound",
+        link: "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+        statement: "Given a sorted array with possible duplicates and a target, find the starting and ending index of `target`. Return `[-1, -1]` if not found.",
+        constraints: ["0 <= nums.length <= 10^5", "Must run in O(log n) time"],
+        hints: ["Run two binary searches: one biased left (when nums[mid] == target, record mid and search high = mid - 1) and one biased right (low = mid + 1)."],
+        bruteForce: "Linear scan from both ends in O(n) time.",
+        optimized: "Two modified binary searches: findFirst and findLast.",
+        complexity: "Time: O(log n) | Space: O(1)",
+        javaSolution: `class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        return new int[] { findBound(nums, target, true), findBound(nums, target, false) };
+    }
+    private int findBound(int[] nums, int target, boolean first) {
+        int low = 0, high = nums.length - 1, ans = -1;
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            if (nums[mid] == target) {
+                ans = mid;
+                if (first) high = mid - 1;
+                else low = mid + 1;
+            } else if (nums[mid] < target) low = mid + 1;
+            else high = mid - 1;
+        }
+        return ans;
+    }
+}`
+      },
+      {
+        title: "4. Median of Two Sorted Arrays",
+        difficulty: "Hard",
+        pattern: "Binary Search on Partition",
+        link: "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+        statement: "Given two sorted arrays `nums1` and `nums2` of size m and n respectively, return the median of the two sorted arrays in O(log(min(m, n))) time.",
+        constraints: ["0 <= m, n <= 1000", "1 <= m + n <= 2000"],
+        hints: ["Binary search how many elements to take from the smaller array so that left halves together equal half the total length."],
+        bruteForce: "Merge both arrays in O(m + n) time and pick the middle element(s).",
+        optimized: "Binary search the partition index in the smaller array, verifying `maxLeft1 <= minRight2 && maxLeft2 <= minRight1`.",
+        complexity: "Time: O(log(min(m, n))) | Space: O(1)",
+        javaSolution: `class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        if (nums1.length > nums2.length) return findMedianSortedArrays(nums2, nums1);
+        int m = nums1.length, n = nums2.length;
+        int low = 0, high = m;
+        while (low <= high) {
+            int i = low + (high - low) / 2;
+            int j = (m + n + 1) / 2 - i;
+            int maxL1 = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
+            int minR1 = (i == m) ? Integer.MAX_VALUE : nums1[i];
+            int maxL2 = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
+            int minR2 = (j == n) ? Integer.MAX_VALUE : nums2[j];
+            if (maxL1 <= minR2 && maxL2 <= minR1) {
+                if ((m + n) % 2 == 0) return (Math.max(maxL1, maxL2) + Math.min(minR1, minR2)) / 2.0;
+                return Math.max(maxL1, maxL2);
+            } else if (maxL1 > minR2) high = i - 1;
+            else low = i + 1;
+        }
+        return 0.0;
+    }
+}`
+      }
     ]
   },
 
@@ -837,62 +972,92 @@ export const ARRAYS_IMPLEMENTATIONS = {
     slug: "merge-sort",
     difficulty: "Medium",
     hasVisualizer: true,
-    shortDescription: "Divide-and-conquer sorting algorithm recursively splitting the array into halves and merging sorted subsegments in guaranteed O(n log n) time.",
-    problemStatement: "Implement Merge Sort in Java to sort an integer array in ascending order with guaranteed O(n log n) stability.",
-    realWorldApplication: "External sorting of multi-terabyte files on disk, sorting linked lists, Java Object sorting (TimSort based on Merge Sort).",
-    prerequisites: ["Recursion Basics", "Two Pointers merging"],
+    conceptTags: ["Merge Sort", "Divide & Conquer", "Stable Sort", "O(n log n) Guaranteed", "Auxiliary Buffer"],
+    shortDescription: "A stable divide-and-conquer sorting algorithm that splits an array in half recursively until single elements remain, then merges sorted halves back together in O(n log n) time.",
+    problemStatement: "Given an unsorted integer array `nums`, sort it in ascending order using Merge Sort so that worst-case runtime is strictly guaranteed to be O(n log n) and equal elements preserve their relative order (stability).",
+    realWorldApplication: "External sorting of massive datasets on disk, sorting Linked Lists in O(1) extra space, and Java's `Arrays.sort(Object[])` (TimSort).",
+    prerequisites: ["Recursion Basics", "Merging two sorted arrays"],
+    whyNeeded: {
+      problem: "Simple sorts like Bubble, Selection, and Insertion Sort degrade to O(n²) on large or reverse-sorted arrays, and Quick Sort can degrade to O(n²) on adversarial pivots.",
+      whyIntroduced: "Divide and conquer guarantees balanced splits of size n/2 every time, ensuring log2(n) recursion depth and predictable O(n log n) performance regardless of input order.",
+      whenToUse: "When you need guaranteed O(n log n) worst-case time, stability (preserving order of equal keys), or when sorting Linked Lists / external disk files.",
+      alternatives: "Quick Sort (faster in-place cache locality on arrays, O(log n) stack space, but unstable and O(n²) worst case) or Heap Sort (O(1) space, unstable)."
+    },
+    intuition: {
+      analogy: "Imagine sorting a messy deck of cards by handing half to a friend, who hands half to another friend, until everyone holds just 1 card (a single card is already sorted!). Then pairs of friends merge their two sorted piles by always picking the smaller top card.",
+      keyInsight: "Merging two *already sorted* arrays of total size k takes only O(k) linear time with two pointers. Splitting in half creates only log2(n) levels, so total work is n × log2(n)."
+    },
+    dryRun: {
+      input: "arr = [38, 27, 43, 3]",
+      steps: [
+        { step: "Split 1", state: "[38, 27, 43, 3]  ->  [38, 27]  and  [43, 3]", note: "mid = 1. Divide array into left [0..1] and right [2..3]." },
+        { step: "Split 2", state: "[38, 27] -> [38], [27]  |  [43, 3] -> [43], [3]", note: "Base case reached (length == 1): single-element subarrays are trivially sorted." },
+        { step: "Merge Left", state: "merge([38], [27])  ->  [27, 38]", note: "Compare 38 and 27: pick 27, then 38." },
+        { step: "Merge Right", state: "merge([43], [3])   ->  [3, 43]", note: "Compare 43 and 3: pick 3, then 43." },
+        { step: "Merge Root", state: "merge([27, 38], [3, 43])  ->  i=0(27), j=0(3) -> pick 3 -> pick 27 -> pick 38 -> pick 43", note: "Two-pointer merge compares front elements of both sorted halves in O(4) time." }
+      ],
+      finalOutput: "[3, 27, 38, 43]"
+    },
     stepByStepExplanation: [
-      "Base case: If subarray length <= 1, it is already sorted.",
-      "Divide: Compute mid = low + (high - low) / 2.",
-      "Conquer: Recursively mergeSort left half [low...mid] and right half [mid+1...high].",
-      "Combine: Merge the two sorted halves into a temporary buffer and copy back."
+      "Base Case: If `low >= high`, the subarray has 0 or 1 element and is already sorted — return immediately.",
+      "Divide: Compute midpoint `mid = low + (high - low) / 2`.",
+      "Conquer: Recursively sort the left half `[low..mid]` and right half `[mid + 1..high]`.",
+      "Combine (Merge): Copy `[low..high]` into a pre-allocated `temp` buffer, then use two pointers `i = low` and `j = mid + 1` to write the smaller element back into `nums[k++]`.",
+      "Copy any leftover elements from the left half (leftover right-half elements are already in their final positions)."
     ],
-    pseudocode: `function mergeSort(arr, low, high):
-    if low < high:
-        mid = (low + high) / 2
-        mergeSort(arr, low, mid)
-        mergeSort(arr, mid + 1, high)
-        merge(arr, low, mid, high)`,
-    javaImplementation: `public class MergeSort {
+    invariants: [
+      "Before `merge(nums, temp, low, mid, high)` runs, `nums[low..mid]` and `nums[mid+1..high]` are each individually sorted.",
+      "Using `temp[i] <= temp[j]` (less-than-or-equal) picks from the left half on ties, preserving stability."
+    ],
+    pseudocode: `function mergeSort(arr, temp, low, high):
+    if low >= high:
+        return
+    mid = low + (high - low) / 2
+    mergeSort(arr, temp, low, mid)
+    mergeSort(arr, temp, mid + 1, high)
+    merge(arr, temp, low, mid, high)`,
+    javaImplementation: `import java.util.Arrays;
+
+public class MergeSort {
     public static void sort(int[] nums) {
         if (nums == null || nums.length <= 1) return;
+        // Allocate temp buffer ONCE to avoid repeated heap allocations during recursion
         int[] temp = new int[nums.length];
         mergeSort(nums, temp, 0, nums.length - 1);
     }
 
     private static void mergeSort(int[] nums, int[] temp, int low, int high) {
-        if (low >= high) return; // Base case
+        if (low >= high) return; // Base case: 1 element is already sorted
 
         int mid = low + (high - low) / 2;
 
-        // Recursively sort left and right halves
-        mergeSort(nums, temp, low, mid);
-        mergeSort(nums, temp, mid + 1, high);
+        mergeSort(nums, temp, low, mid);       // Sort left half
+        mergeSort(nums, temp, mid + 1, high);  // Sort right half
 
-        // Merge two sorted halves
+        // Optimization: skip merge if already in order
+        if (nums[mid] <= nums[mid + 1]) return;
+
         merge(nums, temp, low, mid, high);
     }
 
     private static void merge(int[] nums, int[] temp, int low, int mid, int high) {
-        // Copy segment to temporary buffer
         for (int k = low; k <= high; k++) {
             temp[k] = nums[k];
         }
 
-        int i = low;      // Pointer for left half
-        int j = mid + 1;  // Pointer for right half
-        int k = low;      // Destination index in original array
+        int i = low;      // Left half pointer
+        int j = mid + 1;  // Right half pointer
+        int k = low;      // Write pointer in nums
 
         while (i <= mid && j <= high) {
-            // <= ensures stability (preserves original order of equal elements)
-            if (temp[i] <= temp[j]) {
+            if (temp[i] <= temp[j]) { // <= preserves stability
                 nums[k++] = temp[i++];
             } else {
                 nums[k++] = temp[j++];
             }
         }
 
-        // Copy remaining elements of left half (right half elements already in place)
+        // Only left-half leftovers need copying; right-half leftovers are already in place
         while (i <= mid) {
             nums[k++] = temp[i++];
         }
@@ -900,23 +1065,38 @@ export const ARRAYS_IMPLEMENTATIONS = {
 
     public static void main(String[] args) {
         int[] arr = {38, 27, 43, 3, 9, 82, 10};
-        System.out.println("Original: " + java.util.Arrays.toString(arr));
+        System.out.println("Original: " + Arrays.toString(arr));
         sort(arr);
-        System.out.println("Sorted:   " + java.util.Arrays.toString(arr));
+        System.out.println("Sorted:   " + Arrays.toString(arr));
     }
 }`,
     sampleInput: "arr = [38, 27, 43, 3, 9, 82, 10]",
     expectedOutput: "Original: [38, 27, 43, 3, 9, 82, 10]\nSorted:   [3, 9, 10, 27, 38, 43, 82]",
-    codeExplanation: "1. Recursively divides array log2(n) times.\n2. At each recursion level, merges n total elements in linear O(n) time.\n3. Using `temp[i] <= temp[j]` guarantees stability.",
+    codeExplanation: "1. Pre-allocating `int[] temp = new int[nums.length]` once in `sort()` avoids creating O(n log n) tiny garbage arrays.\n2. `if (nums[mid] <= nums[mid + 1]) return;` skips merging when the two halves are already ordered.\n3. `temp[i] <= temp[j]` guarantees stability for equal values.",
+    syntaxNotes: [
+      "`new int[nums.length]` allocates a contiguous primitive array on the JVM heap.",
+      "`nums[k++] = temp[i++]` assigns the value first, then increments both `k` and `i`."
+    ],
     timeComplexity: {
-      best: "O(n log n) - Guaranteed.",
-      average: "O(n log n) - Guaranteed.",
-      worst: "O(n log n) - Guaranteed in all cases.",
-      note: "Tree depth is log2(n) and work at each level is n."
+      best: "O(n log n) (or O(n) with early-exit check)",
+      bestReason: "Even on sorted input, standard Merge Sort splits log2(n) levels; with `nums[mid] <= nums[mid+1]`, merges are skipped in O(n).",
+      average: "O(n log n)",
+      averageReason: "Recurrence T(n) = 2T(n/2) + O(n). There are log2(n) recursion levels, and merging across all subarrays at each level touches n elements.",
+      worst: "O(n log n)",
+      worstReason: "Every split is strictly balanced (n/2), so there is no degenerate O(n²) input.",
+      note: "By the Master Theorem (a=2, b=2, f(n)=n), T(n) = Θ(n log n)."
     },
     spaceComplexity: {
       value: "O(n)",
-      note: "Requires auxiliary buffer array of size n to merge halves."
+      inputSpace: "O(n) for `nums`",
+      auxiliarySpace: "O(n) for the temporary merge buffer `temp`",
+      recursionStack: "O(log n) active call stack frames at maximum recursion depth",
+      note: "Total extra memory is O(n) + O(log n) = O(n)."
+    },
+    whenToUse: {
+      suitable: "When guaranteed O(n log n) worst-case runtime or stability is required, or when sorting Linked Lists / external disk streams.",
+      notSuitable: "Memory-constrained environments where O(n) extra buffer cannot be spared.",
+      alternatives: "Quick Sort (in-place O(log n) stack, faster cache performance) or Insertion Sort (faster for tiny arrays n < 16)."
     },
     advantages: [
       "Guaranteed O(n log n) worst-case runtime (no pathological inputs).",
@@ -928,12 +1108,83 @@ export const ARRAYS_IMPLEMENTATIONS = {
       "Not strictly in-place."
     ],
     edgeCases: [
-      "Empty or single element array.",
-      "Array with all identical elements."
+      { case: "Empty or single-element array", handling: "Early guard `nums == null || nums.length <= 1` returns immediately." },
+      { case: "Already sorted / reverse-sorted array", handling: "Still runs in O(n log n) worst case without degrading to O(n²)." },
+      { case: "Duplicate elements", handling: "`temp[i] <= temp[j]` keeps equal elements in their original relative order." }
     ],
+    commonMistakes: [
+      { mistake: "Allocating `new int[...]` inside every `merge()` call.", fix: "Allocate one `temp` array of size `n` before calling `mergeSort` to reduce GC pressure." },
+      { mistake: "Using `<` instead of `<=` during merge.", fix: "Using `<` breaks stability when `temp[i] == temp[j]`." }
+    ],
+    relatedAlgorithms: ["quick-sort", "insertion-sort", "two-pointers"],
     practiceProblems: [
-      { title: "912. Sort an Array", difficulty: "Medium", link: "https://leetcode.com/problems/sort-an-array/" },
-      { title: "148. Sort List", difficulty: "Medium", link: "https://leetcode.com/problems/sort-list/" }
+      {
+        title: "912. Sort an Array",
+        difficulty: "Medium",
+        pattern: "Merge Sort / Divide & Conquer",
+        link: "https://leetcode.com/problems/sort-an-array/",
+        statement: "Given an array of integers `nums`, sort the array in ascending order without using built-in sort functions in O(n log n) time.",
+        constraints: ["1 <= nums.length <= 5 * 10^4", "-5 * 10^4 <= nums[i] <= 5 * 10^4"],
+        hints: ["Quick Sort can hit O(n²) on adversarial test cases; Merge Sort guarantees O(n log n)."],
+        bruteForce: "Insertion or Selection Sort in O(n²) time (TLE).",
+        optimized: "Top-down Merge Sort with a single pre-allocated temp array.",
+        complexity: "Time: O(n log n) | Space: O(n)",
+        javaSolution: `class Solution {
+    public int[] sortArray(int[] nums) {
+        int[] temp = new int[nums.length];
+        mergeSort(nums, temp, 0, nums.length - 1);
+        return nums;
+    }
+    private void mergeSort(int[] nums, int[] temp, int low, int high) {
+        if (low >= high) return;
+        int mid = low + (high - low) / 2;
+        mergeSort(nums, temp, low, mid);
+        mergeSort(nums, temp, mid + 1, high);
+        if (nums[mid] <= nums[mid + 1]) return;
+        for (int k = low; k <= high; k++) temp[k] = nums[k];
+        int i = low, j = mid + 1, k = low;
+        while (i <= mid && j <= high) {
+            nums[k++] = (temp[i] <= temp[j]) ? temp[i++] : temp[j++];
+        }
+        while (i <= mid) nums[k++] = temp[i++];
+    }
+}`
+      },
+      {
+        title: "148. Sort List",
+        difficulty: "Medium",
+        pattern: "Merge Sort on Linked List",
+        link: "https://leetcode.com/problems/sort-list/",
+        statement: "Given the `head` of a linked list, return the list after sorting it in ascending order in O(n log n) time.",
+        constraints: ["0 <= n <= 5 * 10^4"],
+        hints: ["Find the middle node using slow/fast pointers, split the list, sort both halves, and merge."],
+        bruteForce: "Copy values into an array, sort, and rewrite list in O(n) space.",
+        optimized: "Top-down Merge Sort directly on ListNodes.",
+        complexity: "Time: O(n log n) | Space: O(log n) recursion stack",
+        javaSolution: `class Solution {
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+        ListNode slow = head, fast = head.next;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode mid = slow.next;
+        slow.next = null;
+        return merge(sortList(head), sortList(mid));
+    }
+    private ListNode merge(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        while (a != null && b != null) {
+            if (a.val <= b.val) { cur.next = a; a = a.next; }
+            else { cur.next = b; b = b.next; }
+            cur = cur.next;
+        }
+        cur.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}`
+      }
     ]
   },
 

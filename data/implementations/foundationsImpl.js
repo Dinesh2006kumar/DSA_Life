@@ -153,53 +153,77 @@ class DataManager:
     categoryTitle: "DSA Foundations",
     subcategory: "Foundations",
     slug: "time-complexity",
-    difficulty: "Beginner",
+    difficulty: "Easy",
     hasVisualizer: false,
-    shortDescription: "Understanding algorithmic execution time: counting primitive instructions, comparing growth rates, and distinguishing best, average, and worst-case runtimes.",
-    problemStatement: "Given an integer array, demonstrate operation counting across three algorithmic growth classes: constant time O(1), linear time O(n), and quadratic time O(n^2), highlighting how execution steps scale as input size N increases.",
-    realWorldApplication: "Benchmarking microservices latency, ensuring SLA guarantees in web APIs, preventing catastrophic algorithmic slowdowns in financial exchanges.",
-    prerequisites: ["Intro to DSA", "Loops and nested loops"],
+    conceptTags: ["Time Complexity", "Operation Counting", "Growth Rates", "Asymptotic Analysis"],
+    shortDescription: "Time complexity measures how the number of primitive operations an algorithm executes grows as the input size n increases—independent of CPU speed or programming language.",
+    problemStatement: "Given an integer array of size n, count primitive operations across three fundamental runtime classes—O(1) constant, O(n) linear, and O(n²) quadratic—and understand why growth rate matters far more than wall-clock milliseconds.",
+    realWorldApplication: "Predicting whether an API endpoint or sorting job will finish in milliseconds or time out when user data grows from 1,000 to 1,000,000 records.",
+    prerequisites: ["Introduction to DSA", "Loops and nested loops"],
+    whyNeeded: {
+      problem: "Measuring runtime in seconds depends on your laptop's CPU, background apps, and compiler optimizations—making fair comparisons impossible.",
+      whyIntroduced: "Counting primitive operations as a function of input size n gives a hardware-independent mathematical model of scalability.",
+      whenToUse: "Before writing or shipping any algorithm, estimate its worst-case operation count against typical limits (~10^8 simple ops/second).",
+      alternatives: "Wall-clock benchmarking (JMH in Java), which measures constant factors for a specific machine after implementation."
+    },
+    intuition: {
+      analogy: "Suppose you want to send a 10 GB file to a friend across town. Sending it over the internet scales linearly with file size (twice the data = twice the time). Driving a USB stick in your car takes 20 minutes whether the USB holds 1 MB or 1 TB—that's O(1) constant time with respect to file size!",
+      keyInsight: "Time complexity is NOT about how many seconds a program takes on one small input; it is about the *shape of the curve* as n grows huge."
+    },
+    dryRun: {
+      input: "n = 5 vs n = 1,000",
+      steps: [
+        { step: "O(1) Direct Access", state: "arr[0] -> 1 op for n=5 | 1 op for n=1,000", note: "Array index calculation is a single memory offset regardless of n." },
+        { step: "O(n) Single Loop", state: "for i in 0..n-1 -> 5 ops for n=5 | 1,000 ops for n=1,000", note: "Doubling n doubles the work." },
+        { step: "O(n²) Nested Pairs", state: "for i..n-1 { for j=i+1..n-1 } -> 10 ops for n=5 | 499,500 ops for n=1,000", note: "n*(n-1)/2 pairs: multiplying n by 200 multiplies work by ~40,000!" }
+      ],
+      finalOutput: "At n = 10^5: O(1) = 1 op, O(n) = 10^5 ops (~1 ms), O(n²) ≈ 5×10^9 ops (times out!)"
+    },
     stepByStepExplanation: [
-      "Count elementary operations: assignments, arithmetic operations, comparisons, and array indexing.",
-      "Observe that constant time O(1) requires a fixed number of operations regardless of array size.",
-      "Observe that linear time O(n) performs a loop executing k * n operations.",
-      "Observe that quadratic time O(n^2) contains nested loops producing n * (n - 1) / 2 comparisons."
+      "Identify the input size parameter(s), usually `n` (array length, string length, or graph vertices V + edges E).",
+      "Count primitive operations (array reads, arithmetic, comparisons) inside loops and recursive calls.",
+      "Express total operations as a function f(n), e.g., `3n² + 5n + 2`.",
+      "Keep only the dominant highest-order term and drop constant coefficients (`3n² + 5n + 2` -> `O(n²)`).",
+      "Analyze Best Case (most favorable input), Average Case (typical input), and Worst Case (adversarial input—our primary guarantee)."
     ],
-    pseudocode: `function constantOperation(arr):
-    return arr[0]  // 1 operation -> O(1)
+    pseudocode: `// O(1) Constant Time
+function getFirst(arr):
+    return arr[0]
 
-function linearOperation(arr):
+// O(n) Linear Time
+function countTarget(arr, target):
     count = 0
     for x in arr:
-        count = count + 1  // n operations -> O(n)
+        if x == target: count++
     return count
 
-function quadraticOperation(arr):
+// O(n^2) Quadratic Time
+function countPairs(arr):
     pairs = 0
-    for i from 0 to n-1:
-        for j from i+1 to n-1:
-            pairs = pairs + 1  // n*(n-1)/2 operations -> O(n^2)
+    for i = 0 to n - 1:
+        for j = i + 1 to n - 1:
+            pairs++
     return pairs`,
     javaImplementation: `public class TimeComplexityAnalysis {
-    // 1. O(1) - Constant Time
+    // 1. O(1) - Constant Time: 1 operation regardless of array length
     public static int getFirstElement(int[] nums) {
         if (nums == null || nums.length == 0) return -1;
-        return nums[0]; // Exactly 1 memory access instruction
+        return nums[0];
     }
 
-    // 2. O(n) - Linear Time
+    // 2. O(n) - Linear Time: visits each element once
     public static int countOccurrences(int[] nums, int target) {
         int operations = 0;
         int count = 0;
         for (int i = 0; i < nums.length; i++) {
-            operations++; // Counts each loop iteration
+            operations++;
             if (nums[i] == target) count++;
         }
-        System.out.println("  [O(n) Scan] Input size: " + nums.length + " | Loop operations executed: " + operations);
+        System.out.println("  [O(n) Scan] N=" + nums.length + " -> ops=" + operations);
         return count;
     }
 
-    // 3. O(n^2) - Quadratic Time
+    // 3. O(n^2) - Quadratic Time: checks all n*(n-1)/2 unordered pairs
     public static int countAllPairs(int[] nums) {
         int comparisons = 0;
         for (int i = 0; i < nums.length; i++) {
@@ -207,7 +231,7 @@ function quadraticOperation(arr):
                 comparisons++;
             }
         }
-        System.out.println("  [O(n^2) Nested] Input size: " + nums.length + " | Pair comparisons executed: " + comparisons);
+        System.out.println("  [O(n^2) Nested] N=" + nums.length + " -> ops=" + comparisons);
         return comparisons;
     }
 
@@ -216,43 +240,61 @@ function quadraticOperation(arr):
         int[] medium = new int[20];
         for (int i = 0; i < 20; i++) medium[i] = i;
 
-        System.out.println("=== Time Complexity Scaling Comparison ===");
-        
-        System.out.println("\nTesting Small Array (N = 5):");
+        System.out.println("=== Time Complexity Scaling ===");
         getFirstElement(small);
         countOccurrences(small, 3);
         countAllPairs(small);
 
-        System.out.println("\nTesting Medium Array (N = 20):");
         getFirstElement(medium);
         countOccurrences(medium, 10);
         countAllPairs(medium);
     }
 }`,
-    sampleInput: "Arrays with N = 5 and N = 20",
-    expectedOutput: "=== Time Complexity Scaling Comparison ===\n\nTesting Small Array (N = 5):\n  [O(n) Scan] Input size: 5 | Loop operations executed: 5\n  [O(n^2) Nested] Input size: 5 | Pair comparisons executed: 10\n\nTesting Medium Array (N = 20):\n  [O(n) Scan] Input size: 20 | Loop operations executed: 20\n  [O(n^2) Nested] Input size: 20 | Pair comparisons executed: 190",
-    codeExplanation: "1. `getFirstElement` executes in exactly O(1) time regardless of whether N is 5 or 10,000,000.\n2. `countOccurrences` scales strictly linear: 5 ops for N=5, 20 ops for N=20.\n3. `countAllPairs` demonstrates quadratic growth: jumping from 10 comparisons at N=5 to 190 comparisons at N=20 (approaching n^2/2).",
+    sampleInput: "small (N = 5) and medium (N = 20)",
+    expectedOutput: "=== Time Complexity Scaling ===\n  [O(n) Scan] N=5 -> ops=5\n  [O(n^2) Nested] N=5 -> ops=10\n  [O(n) Scan] N=20 -> ops=20\n  [O(n^2) Nested] N=20 -> ops=190",
+    codeExplanation: "1. `getFirstElement` performs 1 array read whether `nums.length` is 5 or 5,000,000.\n2. `countOccurrences` executes `n` loop iterations.\n3. `countAllPairs` executes `n * (n - 1) / 2` comparisons, which simplifies to O(n²) because `n²/2` dominates `-n/2` and the `1/2` constant is dropped.",
+    syntaxNotes: [
+      "Sequential loops add: two separate `for` loops of length `n` give `O(n + n) = O(n)`, NOT `O(n²)`.",
+      "Watch out for hidden O(n) operations inside loops—such as `String` concatenation (`s += ch` in Java copies the whole string, turning a single loop into O(n²))."
+    ],
     timeComplexity: {
-      best: "O(1) - Constant time.",
-      average: "O(n) - Linear time.",
-      worst: "O(n^2) - Quadratic time.",
-      note: "Polynomial growth curves diverge drastically as input size expands."
+      best: "O(1) for getFirstElement",
+      bestReason: "Direct index access requires 1 step regardless of n.",
+      average: "O(n) for countOccurrences",
+      averageReason: "A single loop over n elements performs proportional to n steps.",
+      worst: "O(n²) for countAllPairs",
+      worstReason: "Nested loops over i and j > i perform n(n-1)/2 comparisons.",
+      note: "Time complexity always describes operation count growth as a function of input size, never memory usage."
     },
     spaceComplexity: {
       value: "O(1)",
-      note: "Only scalar loop counter variables allocated on execution stack."
+      inputSpace: "O(n) for the input array `nums`",
+      auxiliarySpace: "O(1) — only scalar `int` counters (`operations`, `count`, `comparisons`, `i`, `j`)",
+      recursionStack: "O(1) (all three methods are iterative)",
+      note: "Counting operations uses constant extra memory."
+    },
+    whenToUse: {
+      suitable: "Evaluating any algorithm's scalability before coding or during interviews.",
+      notSuitable: "Comparing two algorithms with the exact same Big O when constant factors and CPU cache locality decide the winner for small inputs.",
+      alternatives: "Microbenchmarking (JMH) when tuning low-level constant factors."
     },
     advantages: [
-      "Mathematical foundation for objectively comparing code efficiency without hardware bias.",
-      "Enables predicting whether an algorithm will run within typical 1.0s CPU time limits (~10^8 operations)."
+      "Hardware-independent comparison of algorithmic scalability.",
+      "Predicts whether code will pass competitive programming / production latency budgets."
     ],
     limitations: [
-      "Ignores constant factors and CPU cache line hierarchies for very small N."
+      "Drops constant factors (e.g., `1000n` vs `2n` are both O(n), though 500x apart in practice)."
     ],
     edgeCases: [
-      "Null or 0-length arrays.",
-      "Large N where n^2 causes CPU timeout (> 10^5 elements)."
+      { case: "Null or empty array", handling: "Guard `nums == null || nums.length == 0` before indexing `nums[0]`." },
+      { case: "Integer overflow in `comparisons`", handling: "For `n > 65,536`, `n*(n-1)/2` exceeds `Integer.MAX_VALUE`; use `long` for large pair counts." }
     ],
+    commonMistakes: [
+      { mistake: "Confusing time complexity with space complexity (e.g., thinking fewer lines of code means lower time complexity).", fix: "Count how many times statements execute at runtime, not how many lines of source code exist." },
+      { mistake: "Assuming two back-to-back loops are O(n²).", fix: "Sequential loops add (`n + n = 2n -> O(n)`). Only *nested* loops multiply (`n * n = O(n²)`)." },
+      { mistake: "Ignoring hidden linear calls inside a loop (like `list.contains()` or `s += char`).", fix: "Multiply the loop count by the worst-case cost of every method called inside it." }
+    ],
+    relatedAlgorithms: ["space-complexity", "big-o-notation", "recursion-basics"],
     practiceProblems: [
       { title: "217. Contains Duplicate", difficulty: "Easy", link: "https://leetcode.com/problems/contains-duplicate/" },
       { title: "1. Two Sum", difficulty: "Easy", link: "https://leetcode.com/problems/two-sum/" }
@@ -266,37 +308,58 @@ function quadraticOperation(arr):
     categoryTitle: "DSA Foundations",
     subcategory: "Foundations",
     slug: "space-complexity",
-    difficulty: "Beginner",
+    difficulty: "Easy",
     hasVisualizer: false,
-    shortDescription: "Analyzing memory consumption: distinguishing input memory from auxiliary heap allocations and recursive call stack activation records.",
-    problemStatement: "Demonstrate auxiliary space complexity in Java by comparing an in-place array reversal (O(1) auxiliary space) against a buffer array duplication (O(n) auxiliary space) and recursive call stack depth (O(n) stack frames).",
-    realWorldApplication: "Embedded systems programming, mobile app development with strict memory quotas, preventing OutOfMemoryError in big data JVM pipelines.",
+    conceptTags: ["Space Complexity", "Auxiliary Space", "Input Space", "Call Stack", "JVM Heap"],
+    shortDescription: "Space complexity measures the total memory an algorithm uses relative to input size n, split into Input Space (the given data) and Auxiliary Space (extra heap allocations + recursion call stack).",
+    problemStatement: "Compare three ways to process an array of size n: in-place reversal using O(1) auxiliary space, buffered reversal allocating O(n) extra heap space, and a recursive function consuming O(n) call stack frames.",
+    realWorldApplication: "Preventing `OutOfMemoryError` and `StackOverflowError` on JVM servers, mobile apps, and embedded devices with tight RAM budgets.",
     prerequisites: ["Time Complexity", "Stack vs Heap memory in Java"],
+    whyNeeded: {
+      problem: "Two algorithms can both run in O(n) time, yet one uses 12 bytes of extra RAM while the other allocates gigabytes of temporary objects or crashes the call stack.",
+      whyIntroduced: "Distinguishing Input Space from Auxiliary Space (extra memory) lets engineers trade memory for speed intentionally.",
+      whenToUse: "Whenever designing in-place algorithms, memoization tables, or recursive functions on large inputs.",
+      alternatives: "Iterative loops instead of deep recursion to reduce O(n) stack space to O(1)."
+    },
+    intuition: {
+      analogy: "Think of rearranging books on a bookshelf. In-place O(1) auxiliary space is swapping two books at a time with your hands—you don't need an extra table. Buffered O(n) auxiliary space is buying a second empty bookshelf, copying the books over in reverse order, and throwing away the old shelf.",
+      keyInsight: "Total Space = Input Space + Auxiliary Space. In interviews and DSA, 'Space Complexity' almost always refers to **Auxiliary Space** (including the recursion call stack), unless Input Space is explicitly mentioned."
+    },
+    dryRun: {
+      input: "nums = [10, 20, 30, 40, 50] (n = 5)",
+      steps: [
+        { step: "Input Space", state: "nums occupies 5 ints (20 bytes payload) -> O(n) input space", note: "This memory already exists before our method is called." },
+        { step: "In-Place Reverse", state: "left=0, right=4, temp -> 3 int variables -> O(1) auxiliary space", note: "Swaps elements directly inside `nums`; zero heap arrays allocated." },
+        { step: "Buffered Reverse", state: "buffer = new int[5] -> 5 extra ints on JVM Heap -> O(n) auxiliary space", note: "Extra memory grows linearly with n." },
+        { step: "Recursive Print(5)", state: "Stack: [print(5) -> print(4) -> print(3) -> print(2) -> print(1) -> print(0)]", note: "6 active stack frames live simultaneously -> O(n) call stack space." }
+      ],
+      finalOutput: "All three run in O(n) time, but Auxiliary Space is O(1) vs O(n) heap vs O(n) stack."
+    },
     stepByStepExplanation: [
-      "Distinguish Total Space = Input Space + Auxiliary Space.",
-      "In-place algorithms modify input directly using constant O(1) extra variables.",
-      "Buffer-based algorithms allocate new arrays or objects on the JVM Heap taking O(n) space.",
-      "Recursive calls push activation frames onto the JVM Call Stack taking O(depth) memory."
+      "Separate **Input Space** (memory holding the inputs passed in) from **Auxiliary Space** (extra memory your algorithm allocates).",
+      "Count extra heap allocations (`new int[n]`, `HashMap`, `ArrayList`) created during execution.",
+      "Count the **maximum simultaneous depth of the recursion call stack**—each active call stores local variables and a return address.",
+      "Express Auxiliary Space in Big O as `O(heap allocations + max recursion depth)`."
     ],
-    pseudocode: `function inPlaceReverse(arr):
+    pseudocode: `// O(1) Auxiliary Space
+function reverseInPlace(arr):
     left = 0, right = n - 1
     while left < right:
         swap(arr[left], arr[right])
-        left++, right--  // O(1) auxiliary space
+        left++, right--
 
-function bufferedReverse(arr):
-    copy = new array of size n  // O(n) auxiliary space
-    for i from 0 to n-1:
-        copy[i] = arr[n - 1 - i]
-    return copy`,
+// O(n) Auxiliary Heap Space
+function reverseWithBuffer(arr):
+    buffer = new array of size n
+    for i = 0 to n - 1:
+        buffer[i] = arr[n - 1 - i]
+    return buffer`,
     javaImplementation: `import java.util.Arrays;
 
 public class SpaceComplexityDemo {
-    // Approach 1: O(1) Auxiliary Space (In-Place Two-Pointers)
+    // 1. O(1) Auxiliary Space (In-Place)
     public static void reverseInPlace(int[] nums) {
-        int left = 0;
-        int right = nums.length - 1;
-        // Only 3 local integer variables allocated on the stack (left, right, temp)
+        int left = 0, right = nums.length - 1;
         while (left < right) {
             int temp = nums[left];
             nums[left] = nums[right];
@@ -306,10 +369,9 @@ public class SpaceComplexityDemo {
         }
     }
 
-    // Approach 2: O(n) Auxiliary Space (Heap Array Duplication)
+    // 2. O(n) Auxiliary Space (Extra Heap Array)
     public static int[] reverseWithBuffer(int[] nums) {
         int n = nums.length;
-        // Allocates a brand new int[n] on JVM Heap memory
         int[] buffer = new int[n];
         for (int i = 0; i < n; i++) {
             buffer[i] = nums[n - 1 - i];
@@ -317,57 +379,68 @@ public class SpaceComplexityDemo {
         return buffer;
     }
 
-    // Approach 3: O(n) Auxiliary Call Stack Space (Recursion)
+    // 3. O(n) Call Stack Space (Recursion)
     public static void printRecursive(int n) {
         if (n <= 0) return;
-        // Each recursive invocation creates a new Stack Frame containing parameters and return address
         printRecursive(n - 1);
         System.out.print(n + " ");
     }
 
     public static void main(String[] args) {
         int[] original = {10, 20, 30, 40, 50};
-
-        System.out.println("Original Array: " + Arrays.toString(original));
-
-        // Testing O(n) heap allocation
-        int[] duplicated = reverseWithBuffer(original);
-        System.out.println("Reversed using O(n) Heap Buffer: " + Arrays.toString(duplicated));
-
-        // Testing O(1) in-place mutation
+        System.out.println("Original: " + Arrays.toString(original));
+        System.out.println("Buffered O(n): " + Arrays.toString(reverseWithBuffer(original)));
         reverseInPlace(original);
-        System.out.println("Reversed using O(1) In-Place: " + Arrays.toString(original));
-
-        System.out.print("Recursive Stack Execution O(n frames): ");
+        System.out.println("In-Place O(1): " + Arrays.toString(original));
+        System.out.print("Recursive O(n) stack: ");
         printRecursive(5);
         System.out.println();
     }
 }`,
-    sampleInput: "Array = [10, 20, 30, 40, 50]; Recursive N = 5",
-    expectedOutput: "Original Array: [10, 20, 30, 40, 50]\nReversed using O(n) Heap Buffer: [50, 40, 30, 20, 10]\nReversed using O(1) In-Place: [50, 40, 30, 20, 10]\nRecursive Stack Execution O(n frames): 1 2 3 4 5 ",
-    codeExplanation: "1. `reverseInPlace` uses strictly O(1) auxiliary space because it swaps pointers directly within the input memory.\n2. `reverseWithBuffer` requests 4 * N additional bytes from the JVM heap, requiring garbage collection overhead.\n3. `printRecursive` demonstrates implicit stack memory: depth of 5 pushes 5 activation frames onto the JVM call stack.",
+    sampleInput: "original = [10, 20, 30, 40, 50], recursive n = 5",
+    expectedOutput: "Original: [10, 20, 30, 40, 50]\nBuffered O(n): [50, 40, 30, 20, 10]\nIn-Place O(1): [50, 40, 30, 20, 10]\nRecursive O(n) stack: 1 2 3 4 5 ",
+    codeExplanation: "1. `reverseInPlace` only allocates `left`, `right`, and `temp` (O(1) auxiliary space) while reusing the input array.\n2. `reverseWithBuffer` allocates a new `int[n]` on the JVM Heap (O(n) auxiliary space).\n3. `printRecursive(n)` does not allocate arrays, yet still uses O(n) auxiliary space because `n` stack frames exist simultaneously on the JVM Call Stack.",
+    syntaxNotes: [
+      "Primitive local variables (`int`, `boolean`) live on the thread stack frame; objects and arrays (`new int[n]`) live on the JVM Heap.",
+      "Passing an array `nums` to a Java method passes its *reference* (8 bytes), not a copy of the array."
+    ],
     timeComplexity: {
-      best: "O(n) - Single pass through all elements.",
-      average: "O(n) - All three techniques take linear time.",
-      worst: "O(n) - Linear time.",
-      note: "Both O(1) space and O(n) space reverse solutions share identical O(n) time complexity."
+      best: "O(n)",
+      bestReason: "All three methods touch each of the n elements once.",
+      average: "O(n)",
+      averageReason: "Linear pass through n elements.",
+      worst: "O(n)",
+      worstReason: "Linear pass through n elements.",
+      note: "All three approaches share O(n) time complexity while differing in Auxiliary Space."
     },
     spaceComplexity: {
-      value: "O(1) in-place vs O(n) buffer",
-      note: "In-place memory optimization eliminates JVM heap allocation pressure."
+      value: "O(1) in-place vs O(n) buffer/stack",
+      inputSpace: "O(n) for the input array `nums`",
+      auxiliarySpace: "O(1) for `reverseInPlace`; O(n) heap array for `reverseWithBuffer`",
+      recursionStack: "O(1) for iterative methods; O(n) call stack frames for `printRecursive(n)`",
+      note: "Total Space = Input Space + Auxiliary Space. Recursion stack counts toward Auxiliary Space!"
+    },
+    whenToUse: {
+      suitable: "Use O(1) in-place algorithms when mutating input is allowed and memory is tight; use O(n) buffers when input immutability is required.",
+      notSuitable: "Deep recursion (n > 10,000) in Java without converting to an iterative loop, as the JVM default stack size (~1 MB) can throw `StackOverflowError`.",
+      alternatives: "Iterative loops with explicit variables or heap-allocated `ArrayDeque`."
     },
     advantages: [
-      "In-place O(1) space algorithms run with maximum cache friendliness and zero GC pressure.",
-      "Understanding stack frames prevents StackOverflowError in recursive systems."
+      "In-place O(1) auxiliary space reduces GC overhead and improves CPU cache locality.",
+      "Clear separation of Input vs Auxiliary vs Stack space prevents interview misunderstandings."
     ],
     limitations: [
-      "In-place modification alters the original input array (side-effect)."
+      "In-place algorithms mutate the caller's array."
     ],
     edgeCases: [
-      "Empty array: 0 allocations.",
-      "Single-element array: left == right without swapping.",
-      "Deep recursion exceeding JVM stack limit (-Xss)."
+      { case: "Empty or single-element array", handling: "`left < right` is false immediately; 0 swaps performed." },
+      { case: "Deep recursion (`n = 100,000`)", handling: "Can trigger `StackOverflowError` in Java even though O(n) heap arrays of size 100,000 fit easily." }
     ],
+    commonMistakes: [
+      { mistake: "Forgetting that recursion uses stack memory (claiming recursive DFS or Merge Sort uses O(1) space).", fix: "Always add the maximum recursion depth to Auxiliary Space (e.g., O(h) for tree recursion, O(log n) for Merge Sort)." },
+      { mistake: "Assuming a loop that creates and discards a single `int temp` n times uses O(n) space.", fix: "The same stack slot is reused each iteration, so it is O(1) space!" }
+    ],
+    relatedAlgorithms: ["time-complexity", "recursion-basics", "iteration-vs-recursion"],
     practiceProblems: [
       { title: "344. Reverse String", difficulty: "Easy", link: "https://leetcode.com/problems/reverse-string/" },
       { title: "283. Move Zeroes", difficulty: "Easy", link: "https://leetcode.com/problems/move-zeroes/" }

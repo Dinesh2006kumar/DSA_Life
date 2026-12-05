@@ -10,6 +10,7 @@ import { GRAPHS_IMPLEMENTATIONS } from "./implementations/graphsImpl.js";
 import { RECURSION_BACKTRACKING_IMPLEMENTATIONS } from "./implementations/recursionBacktrackingImpl.js";
 import { GREEDY_IMPLEMENTATIONS } from "./implementations/greedyImpl.js";
 import { DP_IMPLEMENTATIONS } from "./implementations/dpImpl.js";
+import { ROADMAP_SUPPLEMENT_IMPL } from "./implementations/roadmapSupplementImpl.js";
 
 export const ALGORITHMS = {
   ...FOUNDATIONS_IMPLEMENTATIONS,
@@ -23,6 +24,7 @@ export const ALGORITHMS = {
   ...RECURSION_BACKTRACKING_IMPLEMENTATIONS,
   ...GREEDY_IMPLEMENTATIONS,
   ...DP_IMPLEMENTATIONS,
+  ...ROADMAP_SUPPLEMENT_IMPL,
 };
 
 export default ALGORITHMS;

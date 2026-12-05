@@ -1,4 +1,6 @@
-export const PRACTICE_PROBLEMS = [
+import { EXTRA_PRACTICE_PROBLEMS } from "./practiceProblemsExtra.js";
+
+const BASE_PRACTICE_PROBLEMS = [
   {
     id: "p1",
     title: "Two Sum",
@@ -290,4 +292,9 @@ class Solution {
     }
 }`
   }
+];
+
+export const PRACTICE_PROBLEMS = [
+  ...BASE_PRACTICE_PROBLEMS,
+  ...EXTRA_PRACTICE_PROBLEMS,
 ];

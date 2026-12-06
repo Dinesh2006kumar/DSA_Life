@@ -273,121 +273,134 @@ public class FractionalKnapsack {
     difficulty: "Medium",
     hasVisualizer: false,
     shortDescription: "Determining whether the final array index can be reached and calculating the minimum number of jumps using greedy horizon expansion.",
-    problemStatement: "Given an integer array nums where each element represents the maximum jump length at that position: 1. Determine if you are able to reach the last index (Jump Game I). 2. Find the minimum number of jumps to reach the last index (Jump Game II).",
+    problemStatement: "Given an integer array `nums` where `nums[i]` is the maximum jump length from index `i`: (1) Jump Game I asks *whether* you can reach the last index (`boolean`: `true`/`false`). (2) Jump Game II asks for the *minimum number of jumps* to reach the last index (`int`), returning `0` if `nums.length <= 1` and `-1` if the last index is unreachable.",
     realWorldApplication: "Fuel tank refueling stops on highway routes, wireless mesh router multi-hop relay selection, and packet transmission window optimization.",
     prerequisites: ["Greedy choice property", "Array indexing", "Window interval tracking"],
     stepByStepExplanation: [
-      "Jump Game I (Can Reach?):",
-      "Maintain a variable `maxReach = 0` indicating the furthest index reachable so far.",
-      "Iterate through index i from 0 to N-1:",
-      "If `i > maxReach`, the current position is unreachable! Return false immediately.",
-      "Update `maxReach = max(maxReach, i + nums[i])`.",
-      "If `maxReach >= N - 1`, return true.",
-      "Jump Game II (Min Jumps):",
-      "Maintain `jumps`, `currEnd` (the boundary reached with current jump count), and `farthest`.",
-      "Iterate up to N - 2: update `farthest = max(farthest, i + nums[i])`.",
-      "When i reaches `currEnd`, we must make another jump: increment `jumps++` and update `currEnd = farthest`."
+      "Jump Game I (`canJump` — Reachability): answers YES/NO.",
+      "Maintain `maxReach = 0`. For each index `i`, if `i > maxReach`, return `false`; otherwise update `maxReach = max(maxReach, i + nums[i])`. If `maxReach >= n - 1`, return `true`.",
+      "Jump Game II (`minJumps` — Minimum Jumps): answers the minimum jump count (or `-1` if unreachable).",
+      "If `nums == null || nums.length <= 1`, return `0` (already at the destination).",
+      "Maintain `jumps = 0`, `currentJumpEnd = 0`, and `farthest = 0` while scanning `i` from `0` to `n - 2`.",
+      "Update `farthest = max(farthest, i + nums[i])`.",
+      "When `i == currentJumpEnd`, we have exhausted the current jump window: if `farthest <= currentJumpEnd`, the boundary cannot advance any further, so return `-1` (unreachable). Otherwise increment `jumps++` and set `currentJumpEnd = farthest`."
     ],
     pseudocode: `function canJump(nums):
+    if length(nums) <= 1: return true
     maxReach = 0
     for i from 0 to length(nums) - 1:
         if i > maxReach: return false
         maxReach = max(maxReach, i + nums[i])
+        if maxReach >= length(nums) - 1: return true
     return true
 
 function minJumps(nums):
+    if length(nums) <= 1: return 0
     jumps = 0, currEnd = 0, farthest = 0
     for i from 0 to length(nums) - 2:
         farthest = max(farthest, i + nums[i])
         if i == currEnd:
+            if farthest <= currEnd:
+                return -1  // Stuck: cannot advance past current boundary
             jumps++
             currEnd = farthest
-    return jumps`,
-    javaImplementation: `public class JumpGame {
-    // 1. Jump Game I: Can reach the last index? - O(n) Time, O(1) Space
+            if currEnd >= length(nums) - 1:
+                break
+    return currEnd >= length(nums) - 1 ? jumps : -1`,
+    javaImplementation: `import java.util.Arrays;
+
+public class JumpGame {
+    // 1. Jump Game I: Can we reach the last index? (Boolean reachability) - O(n) Time, O(1) Space
     public static boolean canJump(int[] nums) {
+        if (nums == null || nums.length <= 1) return true;
+
         int maxReach = 0;
-
         for (int i = 0; i < nums.length; i++) {
-            // If current index is beyond the maximum reach possible, we are trapped
             if (i > maxReach) {
-                return false;
+                return false; // Trapped before reaching index i
             }
-
             maxReach = Math.max(maxReach, i + nums[i]);
-
-            // Early exit optimization
             if (maxReach >= nums.length - 1) {
                 return true;
             }
         }
-
         return true;
     }
 
-    // 2. Jump Game II: Minimum jumps required to reach last index - O(n) Time, O(1) Space
+    // 2. Jump Game II: Minimum jumps to reach last index (-1 if unreachable) - O(n) Time, O(1) Space
     public static int minJumps(int[] nums) {
-        if (nums.length <= 1) return 0;
+        if (nums == null || nums.length <= 1) return 0;
 
         int jumps = 0;
         int currentJumpEnd = 0;
         int farthest = 0;
 
-        // Note: loop terminates at nums.length - 1 because we don't need to jump from the target
         for (int i = 0; i < nums.length - 1; i++) {
             farthest = Math.max(farthest, i + nums[i]);
 
-            // If we have reached the end of the current jump boundary
+            // Reached the boundary of the current jump window
             if (i == currentJumpEnd) {
+                // If farthest cannot extend past currentJumpEnd, destination is unreachable
+                if (farthest <= currentJumpEnd) {
+                    return -1;
+                }
                 jumps++;
                 currentJumpEnd = farthest;
 
-                // Optimization: if farthest already covers last index
                 if (currentJumpEnd >= nums.length - 1) {
-                    break;
+                    return jumps;
                 }
             }
         }
 
-        return jumps;
+        return currentJumpEnd >= nums.length - 1 ? jumps : -1;
     }
 
     public static void main(String[] args) {
-        int[] test1 = {2, 3, 1, 1, 4};
-        System.out.println("Array: [2, 3, 1, 1, 4]");
-        System.out.println("Can reach end: " + canJump(test1));
-        System.out.println("Minimum jumps: " + minJumps(test1)); // Index 0 -> Index 1 -> Index 4 (2 jumps)
+        int[][] tests = {
+            {},                 // 0 jumps (empty)
+            {0},                // 0 jumps (single element)
+            {2, 3, 1, 1, 4},    // 2 jumps (0 -> 1 -> 4)
+            {3, 2, 1, 0, 4},    // -1 (unreachable, trapped at index 3)
+            {2, 0, 0},          // 1 jump (0 -> 2)
+            {1, 1, 1, 1},       // 3 jumps (0 -> 1 -> 2 -> 3)
+            {0, 2}              // -1 (unreachable from index 0)
+        };
 
-        System.out.println();
-        int[] test2 = {3, 2, 1, 0, 4};
-        System.out.println("Array: [3, 2, 1, 0, 4]");
-        System.out.println("Can reach end: " + canJump(test2)); // Trapped at index 3 with 0 jump length
+        for (int[] test : tests) {
+            System.out.println(
+                Arrays.toString(test) +
+                " -> canJump: " + canJump(test) +
+                ", minJumps: " + minJumps(test)
+            );
+        }
     }
 }`,
-    sampleInput: "Test 1: [2, 3, 1, 1, 4]; Test 2: [3, 2, 1, 0, 4]",
-    expectedOutput: "Array: [2, 3, 1, 1, 4]\nCan reach end: true\nMinimum jumps: 2\n\nArray: [3, 2, 1, 0, 4]\nCan reach end: false",
-    codeExplanation: "1. For Test 1, from index 0 we can reach index 1 or 2. Index 1 allows jumping up to 1 + 3 = 4 (the target). Total jumps = 2.\n2. For Test 2, all elements before index 3 can at best reach index 3 (nums[0] = 3 reaches 3; nums[1] = 2 reaches 3). At index 3, jump length is 0, blocking further progress.\n3. The algorithm runs in single pass O(n) without DP table allocation.",
+    sampleInput: "[] | [0] | [2, 3, 1, 1, 4] | [3, 2, 1, 0, 4] | [2, 0, 0] | [1, 1, 1, 1] | [0, 2]",
+    expectedOutput: "[] -> canJump: true, minJumps: 0\n[0] -> canJump: true, minJumps: 0\n[2, 3, 1, 1, 4] -> canJump: true, minJumps: 2\n[3, 2, 1, 0, 4] -> canJump: false, minJumps: -1\n[2, 0, 0] -> canJump: true, minJumps: 1\n[1, 1, 1, 1] -> canJump: true, minJumps: 3\n[0, 2] -> canJump: false, minJumps: -1",
+    codeExplanation: "1. Jump Game I vs Jump Game II: Jump Game I only checks whether the end is reachable (`true`/`false`), whereas Jump Game II finds the minimum number of jumps (or `-1` if unreachable).\n2. Previously, `minJumps` could return a positive number on `[3, 2, 1, 0, 4]` because it incremented `jumps` at `i == currentJumpEnd` without checking if `farthest` actually moved forward.\n3. Checking `if (farthest <= currentJumpEnd) return -1;` guarantees `canJump(nums) == false` and `minJumps(nums) == -1` always agree.",
     timeComplexity: {
-      best: "O(1) - When first element can reach target directly.",
+      best: "O(1) - When first element reaches target directly or array has <= 1 element.",
       average: "O(n) - Single forward pass.",
       worst: "O(n) - Iterates through array once.",
       note: "Eliminates the naive O(n^2) DP approach."
     },
     spaceComplexity: {
       value: "O(1)",
-      note: "Only constant variables maintained (farthest, jumps, currEnd)."
+      note: "Only constant variables maintained (farthest, jumps, currentJumpEnd)."
     },
     advantages: [
       "Optimal O(n) runtime and O(1) space.",
-      "Early termination whenever maxReach reaches the end of the array.",
-      "Clean greedy horizon mechanics."
+      "Early termination whenever currentJumpEnd reaches the end of the array.",
+      "Logically consistent between reachability (canJump) and minimum jumps (minJumps)."
     ],
     limitations: [
       "Assumes forward jumps only (no backward steps)."
     ],
     edgeCases: [
-      "Single element array [0]: already at target; can reach true, min jumps = 0.",
-      "Zeros in array correctly handled without infinite loops."
+      "Empty array `[]` or single-element array `[0]`: already at destination -> `canJump = true`, `minJumps = 0`.",
+      "Unreachable destination like `[3, 2, 1, 0, 4]` or `[0, 2]`: boundary cannot advance -> `canJump = false`, `minJumps = -1`.",
+      "Trailing zeros that are jumped over like `[2, 0, 0]`: `canJump = true`, `minJumps = 1`."
     ],
     practiceProblems: [
       { title: "55. Jump Game", difficulty: "Medium", link: "https://leetcode.com/problems/jump-game/" },

@@ -1251,36 +1251,55 @@ public class MergeSort {
     }
 
     public static void main(String[] args) {
-        int[] arr = {10, 80, 30, 90, 40, 50, 70};
-        System.out.println("Original: " + java.util.Arrays.toString(arr));
-        sort(arr);
-        System.out.println("Sorted:   " + java.util.Arrays.toString(arr));
+        int[][] testCases = {
+            {},                             // Empty array
+            {42},                           // Single-element array
+            {1, 2, 3, 4, 5},                // Already sorted (worst-case O(n) stack with last-element pivot)
+            {5, 4, 3, 2, 1},                // Reverse-sorted (worst-case O(n) stack with last-element pivot)
+            {4, 2, 4, 1, 4, 2},             // Duplicates
+            {10, 80, 30, 90, 40, 50, 70}    // Random input
+        };
+
+        for (int[] test : testCases) {
+            int[] arr = java.util.Arrays.copyOf(test, test.length);
+            System.out.print("Input: " + java.util.Arrays.toString(test));
+            sort(arr);
+            System.out.println(" -> Sorted: " + java.util.Arrays.toString(arr));
+        }
     }
 }`,
-    sampleInput: "arr = [10, 80, 30, 90, 40, 50, 70]",
-    expectedOutput: "Original: [10, 80, 30, 90, 40, 50, 70]\nSorted:   [10, 30, 40, 50, 70, 80, 90]",
-    codeExplanation: "1. `partition` moves all elements <= pivot to the left side using pointer `i`.\n2. In-place swapping requires 0 auxiliary heap allocation.\n3. Excellent CPU cache locality makes QuickSort faster in practice than Merge Sort.",
+    sampleInput: "[] | [42] | [1, 2, 3, 4, 5] | [5, 4, 3, 2, 1] | [4, 2, 4, 1, 4, 2] | [10, 80, 30, 90, 40, 50, 70]",
+    expectedOutput: "Input: [] -> Sorted: []\nInput: [42] -> Sorted: [42]\nInput: [1, 2, 3, 4, 5] -> Sorted: [1, 2, 3, 4, 5]\nInput: [5, 4, 3, 2, 1] -> Sorted: [1, 2, 3, 4, 5]\nInput: [4, 2, 4, 1, 4, 2] -> Sorted: [1, 2, 2, 4, 4, 4]\nInput: [10, 80, 30, 90, 40, 50, 70] -> Sorted: [10, 30, 40, 50, 70, 80, 90]",
+    codeExplanation: "1. `partition` uses Lomuto partitioning with `nums[high]` as the pivot, moving elements `<= pivot` to the left using pointer `i`.\n2. In-place swapping uses O(1) auxiliary heap memory (no temporary arrays).\n3. Because `nums[high]` is always picked as pivot, already-sorted or reverse-sorted inputs produce unbalanced `(n-1, 0)` splits and `O(n)` recursion-stack depth. Randomized pivot selection reduces the likelihood of unbalanced partitions for ordinary inputs, but with Lomuto partitioning using `<= pivot`, an all-equal array can still produce `O(n^2)` time and `O(n)` recursion depth; three-way partitioning is a better approach for handling many duplicate values.",
     timeComplexity: {
-      best: "O(n log n) - Balanced partitions.",
-      average: "O(n log n) - Standard random input.",
-      worst: "O(n^2) - Pathological pivot selection on already-sorted array.",
-      note: "Randomizing pivot selection avoids worst-case O(n^2)."
+      best: "O(n log n)",
+      bestReason: "Every pivot splits the subarray into two nearly equal halves (`n/2` each), giving `log2(n)` recursion levels with `O(n)` work per level.",
+      average: "O(n log n)",
+      averageReason: "On random inputs, expected partition splits stay balanced on average across `O(log n)` levels.",
+      worst: "O(n^2)",
+      worstReason: "With last-element Lomuto pivot, already-sorted, reverse-sorted, or all-equal inputs split into `(n-1)` and `0` elements every step.",
+      note: "Randomized pivot selection reduces the likelihood of highly unbalanced partitions for ordinary inputs, but with Lomuto `<= pivot`, all-equal arrays still degrade to O(n^2) time; three-way partitioning handles many duplicates cleanly."
     },
     spaceComplexity: {
-      value: "O(log n) stack memory",
-      note: "Auxiliary space is limited to recursive call stack depth."
+      value: "O(log n) avg / O(n) worst stack",
+      inputSpace: "O(n) for the input array `nums`",
+      auxiliarySpace: "O(1) heap/array space — sorting happens strictly in-place via swaps",
+      recursionStack: "Best & Average: O(log n) frames (balanced splits). Worst Case: O(n) frames (unbalanced splits on sorted/reverse-sorted input with last-element pivot).",
+      note: "Do not confuse auxiliary array space (O(1)) with call-stack space: Quick Sort allocates zero extra arrays, but its recursion stack grows to O(log n) when balanced and O(n) in the worst case. The standard technique to bound stack depth to O(log n) is to recursively process the smaller partition and iteratively process the larger partition in a loop (since Java does not guarantee tail-call optimization)."
     },
     advantages: [
-      "In-place sorting with zero auxiliary buffer arrays.",
+      "In-place sorting with O(1) auxiliary array/heap allocation.",
       "Extremely fast in real-world benchmarks due to sequential cache line locality."
     ],
     limitations: [
-      "Worst-case O(n^2) without randomized or median-of-three pivot.",
-      "Unstable sort."
+      "Worst-case O(n^2) time and O(n) recursion stack depth on sorted/reverse-sorted inputs when picking the last element as pivot.",
+      "Randomized pivot selection reduces the likelihood of unbalanced splits on ordinary inputs, but Lomuto partitioning with `<= pivot` still degrades to O(n^2) time and O(n) depth on all-equal arrays (use three-way partitioning for many duplicates).",
+      "Unstable sort (equal elements may change relative order)."
     ],
     edgeCases: [
-      "Already sorted array (choose randomized pivot).",
-      "Array with identical keys (use 3-way partition)."
+      { case: "Empty or single-element array (`[]`, `[42]`)", handling: "Early guard `nums == null || nums.length <= 1` returns immediately in O(1)." },
+      { case: "Already sorted or reverse-sorted array", handling: "Produces unbalanced `(n-1, 0)` partitions with last-element pivot, causing O(n) recursion stack depth." },
+      { case: "Array with duplicate values", handling: "All elements `<= pivot` move left; if all values are equal, Lomuto still produces O(n) depth (3-way partitioning handles all-equal inputs in O(n) time)." }
     ],
     practiceProblems: [
       { title: "912. Sort an Array", difficulty: "Medium", link: "https://leetcode.com/problems/sort-an-array/" },

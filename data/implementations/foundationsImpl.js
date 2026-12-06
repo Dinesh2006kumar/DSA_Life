@@ -171,47 +171,56 @@ class DataManager:
       keyInsight: "Time complexity is NOT about how many seconds a program takes on one small input; it is about the *shape of the curve* as n grows huge."
     },
     dryRun: {
-      input: "n = 5 vs n = 1,000",
+      input: "Part A: Scaling classes (n=5 vs n=20) | Part B: Linear Search on [10, 20, 30, 40, 50] (n=5)",
       steps: [
-        { step: "O(1) Direct Access", state: "arr[0] -> 1 op for n=5 | 1 op for n=1,000", note: "Array index calculation is a single memory offset regardless of n." },
-        { step: "O(n) Single Loop", state: "for i in 0..n-1 -> 5 ops for n=5 | 1,000 ops for n=1,000", note: "Doubling n doubles the work." },
-        { step: "O(n²) Nested Pairs", state: "for i..n-1 { for j=i+1..n-1 } -> 10 ops for n=5 | 499,500 ops for n=1,000", note: "n*(n-1)/2 pairs: multiplying n by 200 multiplies work by ~40,000!" }
+        { step: "Class 1: O(1) Constant", state: "getFirstElement(nums) -> 1 op for n=5 | 1 op for n=20", note: "Input size n does not change the operation count." },
+        { step: "Class 2: O(n) Linear", state: "countOccurrences(nums, target) -> 5 ops for n=5 | 20 ops for n=20", note: "Doubling input size doubles the work." },
+        { step: "Class 3: O(n²) Quadratic", state: "countAllPairs(nums) -> 10 ops for n=5 | 190 ops for n=20", note: "Nested loops check n*(n-1)/2 pairs." },
+        { step: "Linear Search (Best Case)", state: "target = 10 (at index 0) -> 1 comparison", note: "Same algorithm, same size n=5, favorable input arrangement -> O(1)." },
+        { step: "Linear Search (Average Case)", state: "Assuming target is equally likely at indices 0..4 -> (1+2+3+4+5)/5 = 3 comparisons", note: "Expected (n+1)/2 comparisons -> O(n)." },
+        { step: "Linear Search (Worst Case)", state: "target = 50 (last) or 99 (absent) -> 5 comparisons", note: "Unfavorable input arrangement -> n comparisons -> O(n)." }
       ],
-      finalOutput: "At n = 10^5: O(1) = 1 op, O(n) = 10^5 ops (~1 ms), O(n²) ≈ 5×10^9 ops (times out!)"
+      finalOutput: "Growth classes compare DIFFERENT algorithms as n grows; Best/Average/Worst compare ONE algorithm across DIFFERENT input arrangements for a fixed n."
     },
     stepByStepExplanation: [
       "Identify the input size parameter(s), usually `n` (array length, string length, or graph vertices V + edges E).",
-      "Count primitive operations (array reads, arithmetic, comparisons) inside loops and recursive calls.",
-      "Express total operations as a function f(n), e.g., `3n² + 5n + 2`.",
-      "Keep only the dominant highest-order term and drop constant coefficients (`3n² + 5n + 2` -> `O(n²)`).",
-      "Analyze Best Case (most favorable input), Average Case (typical input), and Worst Case (adversarial input—our primary guarantee)."
+      "Compare different complexity classes as `n` grows: Constant `O(1)` (`getFirstElement`), Linear `O(n)` (`countOccurrences`), and Quadratic `O(n²)` (`countAllPairs`).",
+      "Understand **Input Size vs. Input Arrangement**: Complexity classes describe how work scales with *input size* `n`. Best, Average, and Worst cases describe how **one single algorithm** behaves under different *arrangements* of an input of size `n`.",
+      "Trace `linearSearch(nums, target)`: Best Case is `O(1)` (target at index 0), Worst Case is `O(n)` (target at last index or absent), and Average Case is `O(n)` under the explicit assumption that the target is equally likely to appear at any index `0..n-1` (`(n+1)/2` comparisons on average)."
     ],
-    pseudocode: `// O(1) Constant Time
-function getFirst(arr):
+    pseudocode: `// --- Part A: Three Separate Complexity Classes ---
+function getFirstElement(arr):      // Constant Example: O(1)
     return arr[0]
 
-// O(n) Linear Time
-function countTarget(arr, target):
+function countOccurrences(arr, x):  // Linear Example: O(n)
     count = 0
-    for x in arr:
-        if x == target: count++
+    for val in arr:
+        if val == x: count++
     return count
 
-// O(n^2) Quadratic Time
-function countPairs(arr):
+function countAllPairs(arr):        // Quadratic Example: O(n^2)
     pairs = 0
     for i = 0 to n - 1:
         for j = i + 1 to n - 1:
             pairs++
-    return pairs`,
+    return pairs
+
+// --- Part B: One Algorithm (Linear Search) Across Best / Average / Worst Cases ---
+function linearSearch(arr, target):
+    for i = 0 to n - 1:
+        if arr[i] == target:
+            return i  // Best: i=0 -> O(1) | Avg (uniform): ~(n+1)/2 -> O(n) | Worst: i=n-1 or absent -> O(n)
+    return -1`,
     javaImplementation: `public class TimeComplexityAnalysis {
-    // 1. O(1) - Constant Time: 1 operation regardless of array length
+    // --- PART A: Three Separate Algorithms Demonstrating Complexity Classes ---
+
+    // 1. Constant Time Example: O(1) — 1 operation regardless of array size n
     public static int getFirstElement(int[] nums) {
         if (nums == null || nums.length == 0) return -1;
         return nums[0];
     }
 
-    // 2. O(n) - Linear Time: visits each element once
+    // 2. Linear Time Example: O(n) — visits every element once
     public static int countOccurrences(int[] nums, int target) {
         int operations = 0;
         int count = 0;
@@ -219,11 +228,11 @@ function countPairs(arr):
             operations++;
             if (nums[i] == target) count++;
         }
-        System.out.println("  [O(n) Scan] N=" + nums.length + " -> ops=" + operations);
+        System.out.println("  [Linear O(n)] N=" + nums.length + " -> ops=" + operations);
         return count;
     }
 
-    // 3. O(n^2) - Quadratic Time: checks all n*(n-1)/2 unordered pairs
+    // 3. Quadratic Time Example: O(n^2) — checks all n*(n-1)/2 pairs
     public static int countAllPairs(int[] nums) {
         int comparisons = 0;
         for (int i = 0; i < nums.length; i++) {
@@ -231,8 +240,23 @@ function countPairs(arr):
                 comparisons++;
             }
         }
-        System.out.println("  [O(n^2) Nested] N=" + nums.length + " -> ops=" + comparisons);
+        System.out.println("  [Quadratic O(n^2)] N=" + nums.length + " -> ops=" + comparisons);
         return comparisons;
+    }
+
+    // --- PART B: One Algorithm Showing Best, Average, and Worst Cases ---
+    // Input arrangement (where target is located) determines the case for a fixed size n.
+    public static int linearSearch(int[] nums, int target) {
+        int comparisons = 0;
+        for (int i = 0; i < nums.length; i++) {
+            comparisons++;
+            if (nums[i] == target) {
+                System.out.println("  [LinearSearch] Found " + target + " at index " + i + " in " + comparisons + " comparison(s)");
+                return i;
+            }
+        }
+        System.out.println("  [LinearSearch] " + target + " not found after " + comparisons + " comparisons");
+        return -1;
     }
 
     public static void main(String[] args) {
@@ -240,31 +264,37 @@ function countPairs(arr):
         int[] medium = new int[20];
         for (int i = 0; i < 20; i++) medium[i] = i;
 
-        System.out.println("=== Time Complexity Scaling ===");
-        getFirstElement(small);
+        System.out.println("=== Part A: Complexity Classes (Input Size Scaling) ===");
+        System.out.println("  [Constant O(1)] First element (N=5): " + getFirstElement(small));
         countOccurrences(small, 3);
         countAllPairs(small);
-
-        getFirstElement(medium);
+        System.out.println("  [Constant O(1)] First element (N=20): " + getFirstElement(medium));
         countOccurrences(medium, 10);
         countAllPairs(medium);
+
+        System.out.println("\\n=== Part B: Linear Search Best / Average / Worst (N=5) ===");
+        int[] arr = {10, 20, 30, 40, 50};
+        linearSearch(arr, 10); // Best case: first position -> 1 comparison, O(1)
+        linearSearch(arr, 30); // Middle position (illustrative of average ~ (n+1)/2), O(n)
+        linearSearch(arr, 50); // Worst case (present): last position -> n comparisons, O(n)
+        linearSearch(arr, 99); // Worst case (absent): scans all n elements -> n comparisons, O(n)
     }
 }`,
-    sampleInput: "small (N = 5) and medium (N = 20)",
-    expectedOutput: "=== Time Complexity Scaling ===\n  [O(n) Scan] N=5 -> ops=5\n  [O(n^2) Nested] N=5 -> ops=10\n  [O(n) Scan] N=20 -> ops=20\n  [O(n^2) Nested] N=20 -> ops=190",
-    codeExplanation: "1. `getFirstElement` performs 1 array read whether `nums.length` is 5 or 5,000,000.\n2. `countOccurrences` executes `n` loop iterations.\n3. `countAllPairs` executes `n * (n - 1) / 2` comparisons, which simplifies to O(n²) because `n²/2` dominates `-n/2` and the `1/2` constant is dropped.",
+    sampleInput: "Part A: N = 5 and N = 20 | Part B: arr = [10, 20, 30, 40, 50], targets = 10, 30, 50, 99",
+    expectedOutput: "=== Part A: Complexity Classes (Input Size Scaling) ===\n  [Constant O(1)] First element (N=5): 1\n  [Linear O(n)] N=5 -> ops=5\n  [Quadratic O(n^2)] N=5 -> ops=10\n  [Constant O(1)] First element (N=20): 0\n  [Linear O(n)] N=20 -> ops=20\n  [Quadratic O(n^2)] N=20 -> ops=190\n\n=== Part B: Linear Search Best / Average / Worst (N=5) ===\n  [LinearSearch] Found 10 at index 0 in 1 comparison(s)\n  [LinearSearch] Found 30 at index 2 in 3 comparison(s)\n  [LinearSearch] Found 50 at index 4 in 5 comparison(s)\n  [LinearSearch] 99 not found after 5 comparisons",
+    codeExplanation: "1. Part A (`getFirstElement`, `countOccurrences`, `countAllPairs`) shows three *different* algorithms whose operation counts scale as `O(1)`, `O(n)`, and `O(n²)` with input size `n`.\n2. Part B (`linearSearch`) shows how *one* algorithm can have different runtimes for the same input size `n` depending on input arrangement: 1 comparison when `target` is first (Best Case, `O(1)`), `n` comparisons when `target` is last or absent (Worst Case, `O(n)`), and `(n+1)/2` comparisons on average (`O(n)`) assuming the target is present and equally likely to be at any index.",
     syntaxNotes: [
       "Sequential loops add: two separate `for` loops of length `n` give `O(n + n) = O(n)`, NOT `O(n²)`.",
       "Watch out for hidden O(n) operations inside loops—such as `String` concatenation (`s += ch` in Java copies the whole string, turning a single loop into O(n²))."
     ],
     timeComplexity: {
-      best: "O(1) for getFirstElement",
-      bestReason: "Direct index access requires 1 step regardless of n.",
-      average: "O(n) for countOccurrences",
-      averageReason: "A single loop over n elements performs proportional to n steps.",
-      worst: "O(n²) for countAllPairs",
-      worstReason: "Nested loops over i and j > i perform n(n-1)/2 comparisons.",
-      note: "Time complexity always describes operation count growth as a function of input size, never memory usage."
+      best: "O(1) for Linear Search",
+      bestReason: "Target is at index 0, so Linear Search finishes in 1 comparison regardless of n.",
+      average: "O(n) for Linear Search",
+      averageReason: "Assuming the target is present and equally likely to be at any index `0..n-1`, expected comparisons = `(1 + 2 + ... + n) / n = (n + 1) / 2`, which simplifies to O(n).",
+      worst: "O(n) for Linear Search",
+      worstReason: "Target is at the last index `n - 1` or not in the array at all, requiring all `n` comparisons. (By contrast, Part A's separate `countAllPairs` algorithm is O(n²) in all cases.)",
+      note: "Best, Average, and Worst cases always describe ONE algorithm across different input arrangements—never three unrelated algorithms. Part A's three methods (`O(1)`, `O(n)`, `O(n²)`) are separate complexity-class examples."
     },
     spaceComplexity: {
       value: "O(1)",

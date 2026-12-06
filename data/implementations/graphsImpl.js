@@ -451,82 +451,100 @@ public class GraphDFS {
     realWorldApplication: "GPS road navigation systems (Google Maps, Waze), packet routing protocols (OSPF - Open Shortest Path First), robotic motion path planning, and telecommunication network delay minimization.",
     prerequisites: ["Min-Priority Queue / Binary Heap", "Graph Adjacency List with edge weights", "Greedy choice property"],
     stepByStepExplanation: [
-      "Create distance array `dist[]` initialized to infinity (Integer.MAX_VALUE), with `dist[source] = 0`.",
-      "Insert pair `(0, source)` into a min-priority queue ordered by current accumulated distance.",
-      "While priority queue is not empty: extract node `u` with minimum distance.",
-      "If extracted distance is greater than `dist[u]`, skip it (stale entry).",
-      "For each edge `(u, v, weight)`: perform Relaxation: if `dist[u] + weight < dist[v]`, update `dist[v] = dist[u] + weight` and push `(dist[v], v)` into priority queue.",
-      "Repeat until priority queue is empty. Output the `dist` array."
+      "Validate inputs (`vertices > 0`, valid `source`, and non-negative edge weights).",
+      "Create `long[] dist` initialized to `Long.MAX_VALUE` (representing unreachable/infinity), with `dist[source] = 0L`.",
+      "Insert pair `(0L, source)` into a min-priority queue ordered by `long` accumulated distance.",
+      "While priority queue is not empty: extract node `u` with minimum distance `d`.",
+      "If `d > dist[u]`, skip it (stale entry optimization).",
+      "For each edge `(u, v, weight)`: promote `weight` to `long` (`long nextDist = dist[u] + (long) weight;`) to prevent 32-bit `int` overflow. If `nextDist < dist[v]`, update `dist[v] = nextDist` and push `(nextDist, v)` into the priority queue.",
+      "Repeat until priority queue is empty. Any vertex with `dist[i] == Long.MAX_VALUE` is unreachable."
     ],
     pseudocode: `function Dijkstra(graph, source, V):
-    dist = array of infinity
+    dist = long array of size V filled with +INFINITY (Long.MAX_VALUE)
     dist[source] = 0
-    pq = PriorityQueue()
-    pq.insert(0, source)
+    pq = MinPriorityQueue()
+    pq.insert((0, source))
     while pq is not empty:
         (d, u) = pq.extractMin()
         if d > dist[u]: continue
         for (v, weight) in graph.neighbors(u):
-            if dist[u] + weight < dist[v]:
-                dist[v] = dist[u] + weight
-                pq.insert(dist[v], v)
+            if weight < 0: throw Error("Negative weight not allowed")
+            nextDist = dist[u] + long(weight)
+            if nextDist < dist[v]:
+                dist[v] = nextDist
+                pq.insert((dist[v], v))
     return dist`,
     javaImplementation: `import java.util.*;
 
 public class DijkstrasAlgorithm {
-    // Edge representation with target vertex and weight
+    // Edge representation with target vertex and non-negative int weight
     public static class Edge {
         int target;
         int weight;
 
         public Edge(int target, int weight) {
+            if (weight < 0) {
+                throw new IllegalArgumentException("Dijkstra requires non-negative edge weights: " + weight);
+            }
             this.target = target;
             this.weight = weight;
         }
     }
 
-    // Node representation for PriorityQueue
+    // Node representation for PriorityQueue using long distance to prevent int overflow
     public static class NodeDistance implements Comparable<NodeDistance> {
         int node;
-        int distance;
+        long distance;
 
-        public NodeDistance(int node, int distance) {
+        public NodeDistance(int node, long distance) {
             this.node = node;
             this.distance = distance;
         }
 
         @Override
         public int compareTo(NodeDistance other) {
-            return Integer.compare(this.distance, other.distance);
+            return Long.compare(this.distance, other.distance);
         }
     }
 
-    public static int[] dijkstra(int vertices, List<List<Edge>> adj, int source) {
-        int[] dist = new int[vertices];
-        Arrays.fill(dist, Integer.MAX_VALUE);
+    public static long[] dijkstra(int vertices, List<List<Edge>> adj, int source) {
+        if (vertices <= 0 || adj == null || adj.size() != vertices) {
+            throw new IllegalArgumentException("Invalid graph dimensions");
+        }
+        if (source < 0 || source >= vertices) {
+            throw new IllegalArgumentException("Invalid source vertex: " + source);
+        }
+
+        long[] dist = new long[vertices];
+        Arrays.fill(dist, Long.MAX_VALUE);
 
         PriorityQueue<NodeDistance> pq = new PriorityQueue<>();
 
         // Distance to source is 0
-        dist[source] = 0;
-        pq.offer(new NodeDistance(source, 0));
+        dist[source] = 0L;
+        pq.offer(new NodeDistance(source, 0L));
 
         while (!pq.isEmpty()) {
             NodeDistance current = pq.poll();
             int u = current.node;
-            int d = current.distance;
+            long d = current.distance;
 
-            // Stale entry optimization
+            // Stale entry optimization: skip outdated queue entries
             if (d > dist[u]) continue;
 
             for (Edge edge : adj.get(u)) {
                 int v = edge.target;
-                int weight = edge.weight;
+                if (edge.weight < 0) {
+                    throw new IllegalArgumentException("Negative edge weight detected: " + edge.weight);
+                }
+
+                // Promote int weight to long before adding to prevent 32-bit integer overflow
+                long nextDist = dist[u] + (long) edge.weight;
 
                 // Relaxation step
-                if (dist[u] + weight < dist[v]) {
-                    dist[v] = dist[u] + weight;
-                    pq.offer(new NodeDistance(v, dist[v]));
+                if (nextDist < dist[v]) {
+                    dist[v] = nextDist;
+                    pq.offer(new NodeDistance(v, nextDist));
                 }
             }
         }
@@ -534,48 +552,68 @@ public class DijkstrasAlgorithm {
         return dist;
     }
 
-    public static void main(String[] args) {
-        int V = 5;
-        List<List<Edge>> adj = new ArrayList<>(V);
-        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
-
-        // Directed Weighted Graph:
-        // 0 -> 1 (w: 4), 0 -> 2 (w: 1)
-        // 2 -> 1 (w: 2), 1 -> 3 (w: 1)
-        // 2 -> 3 (w: 5), 3 -> 4 (w: 3)
-        adj.get(0).add(new Edge(1, 4));
-        adj.get(0).add(new Edge(2, 1));
-        adj.get(2).add(new Edge(1, 2));
-        adj.get(1).add(new Edge(3, 1));
-        adj.get(2).add(new Edge(3, 5));
-        adj.get(3).add(new Edge(4, 3));
-
-        int source = 0;
-        int[] distances = dijkstra(V, adj, source);
-
-        System.out.println("Dijkstra Shortest Paths from Source Vertex " + source + ":");
-        for (int i = 0; i < V; i++) {
-            System.out.println("Distance to Node " + i + " = " +
-                (distances[i] == Integer.MAX_VALUE ? "Infinity" : distances[i]));
+    private static void printDistances(String label, long[] dist) {
+        System.out.println("=== " + label + " ===");
+        for (int i = 0; i < dist.length; i++) {
+            System.out.println("  Node " + i + " -> " +
+                (dist[i] == Long.MAX_VALUE ? "UNREACHABLE" : dist[i]));
         }
     }
+
+    public static void main(String[] args) {
+        // 1. Sample graph (also tests path improvement: 0->1 is 4, improved via 0->2->1 = 3)
+        int V1 = 5;
+        List<List<Edge>> g1 = new ArrayList<>();
+        for (int i = 0; i < V1; i++) g1.add(new ArrayList<>());
+        g1.get(0).add(new Edge(1, 4));
+        g1.get(0).add(new Edge(2, 1));
+        g1.get(2).add(new Edge(1, 2));
+        g1.get(1).add(new Edge(3, 1));
+        g1.get(2).add(new Edge(3, 5));
+        g1.get(3).add(new Edge(4, 3));
+        printDistances("Sample Graph (Path Improvement)", dijkstra(V1, g1, 0));
+
+        // 2. Disconnected graph (Node 2 unreachable)
+        int V2 = 3;
+        List<List<Edge>> g2 = new ArrayList<>();
+        for (int i = 0; i < V2; i++) g2.add(new ArrayList<>());
+        g2.get(0).add(new Edge(1, 5));
+        printDistances("Disconnected Graph", dijkstra(V2, g2, 0));
+
+        // 3. Zero-weight edges
+        int V3 = 3;
+        List<List<Edge>> g3 = new ArrayList<>();
+        for (int i = 0; i < V3; i++) g3.add(new ArrayList<>());
+        g3.get(0).add(new Edge(1, 0));
+        g3.get(1).add(new Edge(2, 0));
+        printDistances("Zero-Weight Edges", dijkstra(V3, g3, 0));
+
+        // 4 & 5. Large edge weights & multiple additions exceeding Integer.MAX_VALUE (2,147,483,647)
+        int V4 = 3;
+        List<List<Edge>> g4 = new ArrayList<>();
+        for (int i = 0; i < V4; i++) g4.add(new ArrayList<>());
+        g4.get(0).add(new Edge(1, 2_000_000_000));
+        g4.get(1).add(new Edge(2, 2_000_000_000));
+        // Node 2 distance = 4,000,000,000 (would overflow 32-bit int and become negative!)
+        printDistances("Large Weights (No Overflow)", dijkstra(V4, g4, 0));
+    }
 }`,
-    sampleInput: "V = 5 vertices. Source = 0. Weighted edges: (0->1: 4), (0->2: 1), (2->1: 2), (1->3: 1), (2->3: 5), (3->4: 3)",
-    expectedOutput: "Dijkstra Shortest Paths from Source Vertex 0:\nDistance to Node 0 = 0\nDistance to Node 1 = 3\nDistance to Node 2 = 1\nDistance to Node 3 = 4\nDistance to Node 4 = 7",
-    codeExplanation: "1. Notice path to Node 1: Direct edge is weight 4, but path 0 -> 2 -> 1 has total weight 1 + 2 = 3. Dijkstra's greedy relaxation discovers this optimal route.\n2. Java's `PriorityQueue` allows extracting the minimum unfinalized node in O(log V) time.\n3. The condition `d > dist[u]` skips outdated duplicate heap entries, avoiding expensive manual decrease-key operations.\n4. Edge weights must be non-negative; negative weights break the greedy optimality invariant.",
+    sampleInput: "Sample Graph (V=5, source=0) + Disconnected + Zero-Weight + Large Weights (2,000,000,000 + 2,000,000,000)",
+    expectedOutput: "=== Sample Graph (Path Improvement) ===\n  Node 0 -> 0\n  Node 1 -> 3\n  Node 2 -> 1\n  Node 3 -> 4\n  Node 4 -> 7\n=== Disconnected Graph ===\n  Node 0 -> 0\n  Node 1 -> 5\n  Node 2 -> UNREACHABLE\n=== Zero-Weight Edges ===\n  Node 0 -> 0\n  Node 1 -> 0\n  Node 2 -> 0\n=== Large Weights (No Overflow) ===\n  Node 0 -> 0\n  Node 1 -> 2000000000\n  Node 2 -> 4000000000",
+    codeExplanation: "1. Path improvement: Node 1 is initially discovered via `0 -> 1` with distance 4, then improved via `0 -> 2 -> 1` with distance `1 + 2 = 3`.\n2. Overflow safety: `dist[]` and `NodeDistance.distance` use `long` (`Long.MAX_VALUE` as unreachable sentinel), and `(long) edge.weight` prevents 32-bit `int` wrap-around when summing large weights like `2,000,000,000 + 2,000,000,000 = 4,000,000,000`.\n3. Stale entry optimization: `if (d > dist[u]) continue;` skips outdated heap entries in O(1).\n4. Non-negative weights are enforced because negative weights violate Dijkstra's greedy optimality.",
     timeComplexity: {
-      best: "O((V + E) log V) - With binary min-heap priority queue.",
-      average: "O((V + E) log V) - Standard optimal implementation.",
-      worst: "O((V + E) log V) - Highly efficient on sparse graphs.",
-      note: "Using Fibonacci Heap achieves theoretical O(E + V log V), but binary heap is faster in practice."
+      best: "O((V + E) log V)",
+      average: "O((V + E) log V)",
+      worst: "O((V + E) log V)",
+      note: "With binary min-heap PriorityQueue; each edge can trigger at most one heap insertion."
     },
     spaceComplexity: {
       value: "O(V + E)",
-      note: "PriorityQueue holds at most E entries; distance array takes O(V)."
+      note: "PriorityQueue holds at most E entries; `long[] dist` takes O(V)."
     },
     advantages: [
       "Optimal shortest path for non-negative weighted graphs.",
-      "Scales cleanly to graphs with millions of road intersections.",
+      "Safe against 32-bit signed integer overflow via `long` distances.",
       "Can terminate early when destination node is popped from the priority queue."
     ],
     limitations: [
@@ -583,9 +621,10 @@ public class DijkstrasAlgorithm {
       "Cannot detect negative weight cycles."
     ],
     edgeCases: [
-      "Unreachable nodes remain at Integer.MAX_VALUE without overflow issues.",
-      "Zero-weight edges handled safely.",
-      "Multiple alternative paths with identical cumulative distance."
+      "Unreachable vertices remain at `Long.MAX_VALUE` (printed as UNREACHABLE).",
+      "Large edge weights whose sum exceeds `Integer.MAX_VALUE` (2,147,483,647) stay positive and exact using `long`.",
+      "Zero-weight edges are handled safely without infinite loops.",
+      "Invalid `vertices`, `source`, or negative edge weights throw `IllegalArgumentException`."
     ],
     practiceProblems: [
       { title: "743. Network Delay Time", difficulty: "Medium", link: "https://leetcode.com/problems/network-delay-time/" },

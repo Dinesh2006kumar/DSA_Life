@@ -146,12 +146,20 @@ export default function AlgorithmVisualizerHub({
       case "longest-common-subsequence":
         return generateLCSSteps("ABCDE", "ACE");
       default:
-        return generateBinarySearchSteps(safeArr, target);
+        return null;
     }
   }, [algorithmId, arrayInput, targetInput, treeTraversal, graphAlgorithm, reloadTrigger]);
 
-  const playback = usePlayback(steps, 1);
+  const playback = usePlayback(steps || [], 1);
   const currentStep = playback.currentStep;
+
+  if (!steps) {
+    return (
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 text-center text-xs font-mono text-ink-muted dark:text-zinc-400">
+        Interactive step visualizer is not available for <span className="font-bold text-ink dark:text-white">{algorithmId}</span>.
+      </div>
+    );
+  }
 
   const handleRandomize = () => {
     const randomVals = Array.from({ length: 7 }, () => Math.floor(Math.random() * 85) + 10);

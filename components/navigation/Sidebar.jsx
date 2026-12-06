@@ -19,22 +19,33 @@ import {
   RotateCcw,
   Zap,
   Cpu,
-  BookOpen
+  BookOpen,
+  Search,
+  ArrowUpDown,
+  TreePine,
+  Repeat,
+  Binary
 } from "lucide-react";
 
 const ICON_MAP = {
   Compass,
   LayoutGrid,
+  Search,
+  ArrowUpDown,
   Type,
   Link2,
   Layers,
   ListOrdered,
   Hash,
   GitFork,
+  TreePine,
+  BookOpen,
   Network,
+  Repeat,
   RotateCcw,
   Zap,
-  Cpu
+  Cpu,
+  Binary
 };
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -63,7 +74,7 @@ export default function Sidebar({ isOpen, onClose }) {
           Curriculum Index
         </span>
         <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-lavender-100 dark:bg-lavender-900/40 text-lavender-700 dark:text-lavender-200 border border-lavender-200 dark:border-lavender-800">
-          15 Categories
+          {DSA_TOPICS.length} Categories
         </span>
       </div>
 

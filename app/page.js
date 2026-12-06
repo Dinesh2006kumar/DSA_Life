@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { DSA_TOPICS } from "@/data/topics";
 import {
   Search,
   ArrowRight,
@@ -20,161 +21,42 @@ import {
   Cpu,
   Binary,
   TreePine,
-  ScanLine,
-  Pointer,
   Repeat,
   BookOpen
 } from "lucide-react";
 
-const HOMEPAGE_TOPICS = [
-  {
-    id: "foundations",
-    title: "DSA Foundations",
-    description: "Time complexity, space complexity, Big O notation.",
-    icon: Compass,
-    href: "/foundations",
-  },
-  {
-    id: "arrays",
-    title: "Arrays",
-    description: "Traversal, insertion, deletion, and array techniques.",
-    icon: LayoutGrid,
-    href: "/arrays",
-  },
-  {
-    id: "strings",
-    title: "Strings",
-    description: "Pattern matching, manipulation, and string algorithms.",
-    icon: Type,
-    href: "/strings",
-  },
-  {
-    id: "searching",
-    title: "Searching",
-    description: "Linear search, binary search, and search patterns.",
-    icon: Search,
-    href: "/arrays/binary-search",
-  },
-  {
-    id: "sorting",
-    title: "Sorting",
-    description: "Bubble, selection, insertion, merge, and quick sort.",
-    icon: ArrowUpDown,
-    href: "/arrays/sorting-algorithms",
-  },
-  {
-    id: "linked-lists",
-    title: "Linked Lists",
-    description: "Singly, doubly linked lists, and pointer operations.",
-    icon: Link2,
-    href: "/linked-lists",
-  },
-  {
-    id: "stacks",
-    title: "Stacks",
-    description: "LIFO operations, balanced parentheses, monotonic stack.",
-    icon: Layers,
-    href: "/stacks",
-  },
-  {
-    id: "queues",
-    title: "Queues",
-    description: "FIFO operations, circular queues, priority queues.",
-    icon: ListOrdered,
-    href: "/queues",
-  },
-  {
-    id: "hashing",
-    title: "Hashing",
-    description: "Hash tables, collision handling, hash maps.",
-    icon: Hash,
-    href: "/hashing",
-  },
-  {
-    id: "recursion",
-    title: "Recursion",
-    description: "Recursive thinking, call stack, base and recursive cases.",
-    icon: Repeat,
-    href: "/recursion-backtracking",
-  },
-  {
-    id: "backtracking",
-    title: "Backtracking",
-    description: "N-Queens, permutations, subsets, and constraint solving.",
-    icon: RotateCcw,
-    href: "/recursion-backtracking",
-  },
-  {
-    id: "trees",
-    title: "Trees",
-    description: "Binary trees, BST, traversals, and tree algorithms.",
-    icon: GitFork,
-    href: "/trees",
-  },
-  {
-    id: "graphs",
-    title: "Graphs",
-    description: "BFS, DFS, shortest paths, and graph representations.",
-    icon: Network,
-    href: "/graphs",
-  },
-  {
-    id: "greedy",
-    title: "Greedy Algorithms",
-    description: "Optimal substructure, interval scheduling, activity selection.",
-    icon: Zap,
-    href: "/greedy",
-  },
-  {
-    id: "dp",
-    title: "Dynamic Programming",
-    description: "Memoization, tabulation, knapsack, LCS, and more.",
-    icon: Cpu,
-    href: "/dynamic-programming",
-  },
-  {
-    id: "heaps",
-    title: "Heaps",
-    description: "Min-heap, max-heap, priority queue, heap sort.",
-    icon: TreePine,
-    href: "/trees",
-  },
-  {
-    id: "tries",
-    title: "Tries",
-    description: "Prefix trees, autocomplete, and word search.",
-    icon: BookOpen,
-    href: "/trees",
-  },
-  {
-    id: "bit-manipulation",
-    title: "Bit Manipulation",
-    description: "Bitwise operators, bit masking, XOR tricks.",
-    icon: Binary,
-    href: "/foundations",
-  },
-  {
-    id: "sliding-window",
-    title: "Sliding Window",
-    description: "Fixed and variable window techniques for subarrays.",
-    icon: ScanLine,
-    href: "/arrays/sliding-window",
-  },
-  {
-    id: "two-pointers",
-    title: "Two Pointers",
-    description: "Converging and diverging pointer patterns.",
-    icon: Pointer,
-    href: "/arrays/two-pointers",
-  },
-];
+const ICON_MAP = {
+  Compass,
+  LayoutGrid,
+  Search,
+  ArrowUpDown,
+  Type,
+  Link2,
+  Layers,
+  ListOrdered,
+  Hash,
+  GitFork,
+  TreePine,
+  BookOpen,
+  Network,
+  Repeat,
+  RotateCcw,
+  Zap,
+  Cpu,
+  Binary
+};
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredTopics = HOMEPAGE_TOPICS.filter((topic) =>
-    topic.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredTopics = DSA_TOPICS.filter((topic) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      topic.title.toLowerCase().includes(q) ||
+      topic.description.toLowerCase().includes(q) ||
+      topic.subtopics?.some((s) => s.title.toLowerCase().includes(q))
+    );
+  });
 
   return (
     <div className="flex flex-col w-full bg-cream dark:bg-[var(--background)] transition-colors min-h-[80vh]">
@@ -182,7 +64,7 @@ export default function HomePage() {
       <section className="pt-12 pb-6 md:pt-16 md:pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center">
         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink dark:text-white">
           Explore Data Structures{" "}
-          <span className="text-lavender-700 dark:text-lavender-300">&</span>{" "}
+          <span className="text-lavender-700 dark:text-lavender-300">&amp;</span>{" "}
           Algorithms
         </h1>
         <p className="mt-3 text-sm sm:text-base text-ink-muted dark:text-[var(--text-secondary)] max-w-xl mx-auto font-sans">
@@ -198,13 +80,13 @@ export default function HomePage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter topics..."
+            placeholder="Filter topics or subtopics..."
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[var(--surface)] text-ink dark:text-white text-sm font-sans border border-lavender-200 dark:border-[var(--border)] focus:outline-none focus:border-lavender-500 dark:focus:border-lavender-300 focus:ring-2 focus:ring-lavender-200/40 dark:focus:ring-lavender-800/30 transition placeholder:text-ink-muted dark:placeholder:text-[var(--text-muted)]"
           />
         </div>
       </section>
 
-      {/* Topics Grid */}
+      {/* Topics Grid (18 Canonical Categories) */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
         {filteredTopics.length === 0 ? (
           <div className="text-center py-16">
@@ -215,11 +97,11 @@ export default function HomePage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {filteredTopics.map((topic) => {
-              const Icon = topic.icon;
+              const Icon = ICON_MAP[topic.icon] || LayoutGrid;
               return (
                 <Link
                   key={topic.id}
-                  href={topic.href}
+                  href={`/${topic.slug}`}
                   className="group interactive-card p-5 rounded-2xl bg-white dark:bg-[var(--surface)] border border-lavender-200/60 dark:border-[var(--border)] hover:border-lavender-400 dark:hover:border-lavender-500 shadow-soft hover:shadow-card flex flex-col justify-between"
                 >
                   <div>
@@ -227,13 +109,16 @@ export default function HomePage() {
                       <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-lavender-100 dark:bg-lavender-900/50 text-lavender-700 dark:text-lavender-300 transition-transform duration-200 group-hover:scale-110">
                         <Icon className="w-4.5 h-4.5" />
                       </div>
+                      <span className="text-[11px] font-mono text-ink-muted dark:text-[var(--text-muted)]">
+                        {topic.subtopics?.length || 0} lessons
+                      </span>
                     </div>
 
                     <h3 className="text-sm font-bold font-sans text-ink dark:text-white group-hover:text-lavender-700 dark:group-hover:text-lavender-300 transition-colors">
                       {topic.title}
                     </h3>
 
-                    <p className="text-xs text-ink-muted dark:text-[var(--text-secondary)] mt-1.5 leading-relaxed font-sans">
+                    <p className="text-xs text-ink-muted dark:text-[var(--text-secondary)] mt-1.5 leading-relaxed font-sans line-clamp-2">
                       {topic.description}
                     </p>
                   </div>

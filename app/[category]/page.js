@@ -7,7 +7,10 @@ import {
   PlaySquare,
   BookOpen,
   ChevronRight,
-  Sparkles
+  Lightbulb,
+  Compass,
+  GitBranch,
+  Target
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -24,9 +27,9 @@ export default function CategoryOverviewPage({ params }) {
     notFound();
   }
 
-  const categoryAlgos = Object.values(ALGORITHMS).filter(
-    (a) => a.category === topic.id || a.category === topic.slug
-  );
+  const categoryAlgos = (topic.subtopics || [])
+    .map((sub) => ALGORITHMS[sub.slug])
+    .filter(Boolean);
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -43,14 +46,14 @@ export default function CategoryOverviewPage({ params }) {
         <span className="text-lavender-700 dark:text-lavender-300 font-semibold">{topic.title}</span>
       </nav>
 
-      {/* Header Banner */}
-      <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm mb-12">
+      {/* Header Banner: Introduction & Definition */}
+      <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm mb-8">
         <div className="flex items-center gap-3 mb-3">
           <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-lavender-100 dark:bg-lavender-900/40 text-lavender-700 dark:text-lavender-200 border border-lavender-200 dark:border-lavender-800">
             Module {topic.number}
           </span>
           <span className="text-xs font-mono text-ink-muted dark:text-zinc-400">
-            {topic.subtopics?.length || 0} Core Topics
+            {topic.subtopics?.length || 0} Lessons
           </span>
         </div>
 
@@ -61,46 +64,115 @@ export default function CategoryOverviewPage({ params }) {
         <p className="mt-3 text-sm sm:text-base text-ink-muted dark:text-zinc-300 max-w-3xl leading-relaxed font-sans">
           {topic.description}
         </p>
+
+        {topic.prerequisites && topic.prerequisites.length > 0 && (
+          <div className="mt-5 pt-4 border-t border-lavender-100 dark:border-zinc-800 flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span className="font-bold uppercase text-ink-muted dark:text-zinc-400">Prerequisites:</span>
+            {topic.prerequisites.map((pre, i) => (
+              <span
+                key={i}
+                className="px-2.5 py-0.5 rounded-lg bg-cream dark:bg-zinc-800 text-ink dark:text-zinc-200 border border-lavender-200/60 dark:border-zinc-700"
+              >
+                {pre}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Algorithms with Visualizers Section */}
+      {/* Category Overview Grid: Importance, Applications, Core Intuition & Learning Roadmap */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        {topic.importance && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-mono text-xs font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-2 flex items-center gap-2">
+              <Target className="w-4 h-4" /> Why It Matters
+            </h2>
+            <p className="text-xs sm:text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+              {topic.importance}
+            </p>
+            {topic.applications && (
+              <p className="mt-3 pt-3 border-t border-lavender-100 dark:border-zinc-800 text-xs text-ink-muted dark:text-zinc-400 font-sans">
+                <strong className="text-ink dark:text-zinc-200">Applications:</strong> {topic.applications}
+              </p>
+            )}
+          </div>
+        )}
+
+        {topic.coreIntuition && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-mono text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4" /> Core Intuition
+            </h2>
+            <p className="text-xs sm:text-sm text-ink dark:text-zinc-200 leading-relaxed font-sans">
+              {topic.coreIntuition}
+            </p>
+          </div>
+        )}
+
+        {topic.learningRoadmap && topic.learningRoadmap.length > 0 && (
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 shadow-xs">
+            <h2 className="font-mono text-xs font-bold uppercase text-lavender-700 dark:text-lavender-300 mb-3 flex items-center gap-2">
+              <GitBranch className="w-4 h-4" /> Learning Sequence
+            </h2>
+            <ol className="space-y-1.5 text-xs font-mono text-ink dark:text-zinc-200">
+              {topic.learningRoadmap.map((step, idx) => (
+                <li key={idx} className="flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-md bg-lavender-100 dark:bg-lavender-900/50 text-lavender-700 dark:text-lavender-300 flex items-center justify-center font-bold text-[10px] shrink-0">
+                    {idx + 1}
+                  </span>
+                  <span className="truncate font-sans">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+
+      {/* Dedicated Subtopic Lessons */}
       {categoryAlgos.length > 0 && (
         <div className="mb-14">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-display text-xl font-bold text-ink dark:text-white flex items-center gap-2">
-                <PlaySquare className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
-                <span>Interactive Algorithm Deep-Dives</span>
+                <BookOpen className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
+                <span>Subtopic Lessons ({categoryAlgos.length})</span>
               </h2>
               <p className="text-xs text-ink-muted dark:text-zinc-400 mt-1 font-sans">
-                Explore comprehensive theory, step-by-step interactive animations, and Java implementations.
+                Open any lesson below for step-by-step intuition, dry runs, Java code, complexity analysis, and practice problems.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categoryAlgos.map((algo) => (
+            {categoryAlgos.map((algo, idx) => (
               <Link
                 key={algo.id}
                 href={`/${category}/${algo.slug}`}
-                className="p-6 rounded-3xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 hover:border-lavender-400 dark:hover:border-lavender-600 transition flex flex-col justify-between group shadow-xs hover:shadow-md hover:-translate-y-0.5"
+                className="p-6 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 hover:border-lavender-400 dark:hover:border-lavender-600 transition flex flex-col justify-between group shadow-xs hover:shadow-md hover:-translate-y-0.5"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-cream dark:bg-zinc-800 text-ink-muted dark:text-zinc-300 border border-lavender-200/50 dark:border-zinc-700">
-                      {algo.subcategory}
+                      {String(idx + 1).padStart(2, "0")} • {algo.subcategory}
                     </span>
-                    <span
-                      className={`text-[10px] font-mono font-bold uppercase ${
-                        algo.difficulty === "Easy"
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : algo.difficulty === "Medium"
-                          ? "text-amber-600 dark:text-amber-400"
-                          : "text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {algo.difficulty}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {algo.hasVisualizer && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-lavender-100 dark:bg-lavender-900/40 text-lavender-700 dark:text-lavender-300 flex items-center gap-1">
+                          <PlaySquare className="w-2.5 h-2.5" /> Vis
+                        </span>
+                      )}
+                      <span
+                        className={`text-[10px] font-mono font-bold uppercase ${
+                          algo.difficulty === "Easy"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : algo.difficulty === "Medium"
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }`}
+                      >
+                        {algo.difficulty}
+                      </span>
+                    </div>
                   </div>
 
                   <h3 className="font-display text-lg font-bold text-ink dark:text-white group-hover:text-lavender-700 dark:group-hover:text-lavender-300 transition-colors">
@@ -113,11 +185,11 @@ export default function CategoryOverviewPage({ params }) {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-lavender-100 dark:border-zinc-800 flex items-center justify-between text-xs font-mono">
-                  <span className="text-ink-muted dark:text-zinc-400">
-                    Time: {algo.timeComplexity.average}
+                  <span className="text-ink-muted dark:text-zinc-400 truncate pr-2">
+                    Time: {algo.timeComplexity?.average || "O(n)"}
                   </span>
-                  <span className="text-lavender-700 dark:text-lavender-300 font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                    Study Algorithm <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="text-lavender-700 dark:text-lavender-300 font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-1 shrink-0">
+                    Open Lesson <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </Link>
@@ -125,39 +197,6 @@ export default function CategoryOverviewPage({ params }) {
           </div>
         </div>
       )}
-
-      {/* All Subtopics in this module */}
-      <div>
-        <h2 className="font-display text-xl font-bold text-ink dark:text-white mb-2 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-lavender-600 dark:text-lavender-300" />
-          <span>Curriculum Breakdown</span>
-        </h2>
-        <p className="text-xs text-ink-muted dark:text-zinc-400 mb-6 font-sans">
-          Topics covered in this module ranging from foundational concepts to advanced patterns.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {topic.subtopics?.map((sub, idx) => (
-            <Link
-              key={sub.id}
-              href={`/${category}/${sub.slug}`}
-              className="p-4 rounded-2xl bg-white dark:bg-[#1E1B2E] border border-lavender-200/60 dark:border-lavender-900/40 hover:border-lavender-400 dark:hover:border-lavender-600 transition flex items-start gap-3 group shadow-xs hover:shadow-sm"
-            >
-              <div className="w-8 h-8 rounded-xl bg-cream dark:bg-zinc-800 text-lavender-700 dark:text-lavender-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 border border-lavender-200/60 dark:border-zinc-700">
-                {String(idx + 1).padStart(2, "0")}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-ink dark:text-white group-hover:text-lavender-700 dark:group-hover:text-lavender-300 transition-colors truncate font-sans">
-                  {sub.title}
-                </h4>
-                <p className="text-xs text-ink-muted dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed font-sans">
-                  {sub.description || `Comprehensive concepts, step-by-step guidance, and code examples for ${sub.title}.`}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

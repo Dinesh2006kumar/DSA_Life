@@ -17,23 +17,33 @@ import {
   Cpu,
   Search,
   ArrowRight,
-  BookOpen
+  BookOpen,
+  ArrowUpDown,
+  TreePine,
+  Repeat,
+  Binary
 } from "lucide-react";
 import { DSA_TOPICS } from "@/data/topics";
 
 const ICON_MAP = {
   Compass,
   LayoutGrid,
+  Search,
+  ArrowUpDown,
   Type,
   Link2,
   Layers,
   ListOrdered,
   Hash,
   GitFork,
+  TreePine,
+  BookOpen,
   Network,
+  Repeat,
   RotateCcw,
   Zap,
-  Cpu
+  Cpu,
+  Binary
 };
 
 export default function ExplorePage() {
@@ -52,7 +62,7 @@ export default function ExplorePage() {
       {/* Header */}
       <div className="mb-10">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lavender-100 dark:bg-lavender-900/40 border border-lavender-200 dark:border-lavender-800 text-lavender-700 dark:text-lavender-200 text-xs font-mono mb-3 font-semibold">
-          <BookOpen className="w-3.5 h-3.5" /> 12 Foundational Modules
+          <BookOpen className="w-3.5 h-3.5" /> {DSA_TOPICS.length} Core Modules
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink dark:text-white tracking-tight">
           Explore DSA Curriculum

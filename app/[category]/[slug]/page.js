@@ -101,7 +101,7 @@ export default function AlgorithmDetailPage() {
   const algo = ALGORITHMS[slug];
   const currentTopic = DSA_TOPICS.find((t) => t.slug === category);
 
-  if (!algo) {
+  if (!algo || !currentTopic || algo.category !== category) {
     notFound();
   }
 

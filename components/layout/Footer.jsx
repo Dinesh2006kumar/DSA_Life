@@ -68,8 +68,8 @@ export default function Footer() {
             <h4 className="font-mono text-xs font-bold text-ink dark:text-white uppercase tracking-wider mb-3">
               Core Topics
             </h4>
-            <ul className="space-y-2 font-sans">
-              {DSA_TOPICS.slice(0, 6).map((topic) => (
+            <ul className="space-y-1.5 font-sans">
+              {DSA_TOPICS.slice(0, 9).map((topic) => (
                 <li key={topic.id}>
                   <Link
                     href={`/${topic.slug}`}
@@ -85,10 +85,10 @@ export default function Footer() {
           {/* Advanced Topics Col */}
           <div>
             <h4 className="font-mono text-xs font-bold text-ink dark:text-white uppercase tracking-wider mb-3">
-              Advanced Modules
+              More Modules
             </h4>
-            <ul className="space-y-2 font-sans">
-              {DSA_TOPICS.slice(6, 12).map((topic) => (
+            <ul className="space-y-1.5 font-sans">
+              {DSA_TOPICS.slice(9, 18).map((topic) => (
                 <li key={topic.id}>
                   <Link
                     href={`/${topic.slug}`}

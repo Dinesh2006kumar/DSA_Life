@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
+import { DSA_TOPICS } from "@/data/topics";
 import CodeBlock from "@/components/code/CodeBlock";
 import {
   Code,
@@ -28,8 +29,9 @@ export default function PracticePage() {
   const [showJavaCode, setShowJavaCode] = useState(false);
 
   const categories = useMemo(() => {
-    const set = new Set(PRACTICE_PROBLEMS.map((p) => p.category));
-    return ["all", ...Array.from(set)];
+    const present = new Set(PRACTICE_PROBLEMS.map((p) => p.category));
+    const ordered = DSA_TOPICS.map((t) => t.title).filter((title) => present.has(title));
+    return ["all", ...ordered];
   }, []);
 
   const filteredProblems = PRACTICE_PROBLEMS.filter((p) => {

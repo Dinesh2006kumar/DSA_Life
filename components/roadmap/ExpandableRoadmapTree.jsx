@@ -52,7 +52,7 @@ const ICON_MAP = {
 };
 
 export default function ExpandableRoadmapTree() {
-  // Store expanded states for the 15 main topics
+  // Store expanded states for main topics
   const [expandedTopics, setExpandedTopics] = useState({
     foundations: true // Start with foundations open by default to welcome beginners
   });
@@ -159,7 +159,7 @@ export default function ExpandableRoadmapTree() {
               Expandable DSA Learning Tree
             </h2>
             <p className="font-sans text-sm text-ink-muted dark:text-zinc-400 mt-1 max-w-2xl">
-              15 structured core topics arranged in natural pedagogical order. Expand any topic to inspect its ordered subtopics, track completed concepts, and launch directly into interactive lessons.
+              {EXPANDABLE_ROADMAP_TOPICS.length} structured core topics arranged in natural pedagogical order. Expand any topic to inspect its ordered subtopics, track completed concepts, and launch directly into interactive lessons.
             </p>
           </div>
 

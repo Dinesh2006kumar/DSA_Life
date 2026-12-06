@@ -266,6 +266,17 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
         hasVisualizer: true,
         estimatedMinutes: 60,
         difficulty: "Hard"
+      },
+      {
+        id: "rabin-karp",
+        title: "Rabin-Karp Rolling Hash",
+        order: 7,
+        slug: "rabin-karp",
+        href: "/strings/rabin-karp",
+        description: "Rolling-hash string matching in O(n+m) average time.",
+        hasVisualizer: false,
+        estimatedMinutes: 40,
+        difficulty: "Medium"
       }
     ]
   },
@@ -489,6 +500,17 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
         description: "Splice nodes in-place using dummy head pointer in O(n+m) time.",
         hasVisualizer: true,
         estimatedMinutes: 35,
+        difficulty: "Easy"
+      },
+      {
+        id: "circular-linked-list",
+        title: "Circular Linked List",
+        order: 7,
+        slug: "circular-linked-list",
+        href: "/linked-lists/circular-linked-list",
+        description: "Ring topologies where the tail node references the head.",
+        hasVisualizer: false,
+        estimatedMinutes: 25,
         difficulty: "Easy"
       }
     ]
@@ -839,6 +861,17 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
         hasVisualizer: true,
         estimatedMinutes: 45,
         difficulty: "Medium"
+      },
+      {
+        id: "avl-trees",
+        title: "Self-Balancing AVL Trees",
+        order: 5,
+        slug: "avl-trees",
+        href: "/trees/avl-trees",
+        description: "Balance factors and LL/RR/LR/RL rotations guaranteeing O(log n) height.",
+        hasVisualizer: false,
+        estimatedMinutes: 50,
+        difficulty: "Hard"
       }
     ]
   },
@@ -856,6 +889,17 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
     icon: "Network",
     accentColor: "#898AC4",
     subtopics: [
+      {
+        id: "graph-representation",
+        title: "Graph Representation",
+        order: 0,
+        slug: "graph-representation",
+        href: "/graphs/graph-representation",
+        description: "Adjacency list vs. adjacency matrix representations in Java.",
+        hasVisualizer: false,
+        estimatedMinutes: 25,
+        difficulty: "Easy"
+      },
       {
         id: "bfs-traversal",
         title: "Graph BFS (Breadth-First Search)",
@@ -950,6 +994,17 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
         difficulty: "Medium"
       },
       {
+        id: "jump-game",
+        title: "Jump Game (I & II)",
+        order: 3,
+        slug: "jump-game",
+        href: "/greedy/jump-game",
+        description: "Greedy reachability and minimum jumps with unreachable -1 detection.",
+        hasVisualizer: false,
+        estimatedMinutes: 35,
+        difficulty: "Medium"
+      },
+      {
         id: "huffman-coding",
         title: "Huffman Coding",
         order: 3,
@@ -1018,6 +1073,28 @@ export const EXPANDABLE_ROADMAP_TOPICS = [
         description: "2D DP grid matching characters between two sequences to find longest shared subsequence.",
         hasVisualizer: true,
         estimatedMinutes: 60,
+        difficulty: "Medium"
+      },
+      {
+        id: "coin-change",
+        title: "Coin Change Problem",
+        order: 5,
+        slug: "coin-change",
+        href: "/dynamic-programming/coin-change",
+        description: "Unbounded knapsack minimum-coin dynamic programming.",
+        hasVisualizer: false,
+        estimatedMinutes: 40,
+        difficulty: "Medium"
+      },
+      {
+        id: "longest-increasing-subsequence",
+        title: "Longest Increasing Subsequence (LIS)",
+        order: 6,
+        slug: "longest-increasing-subsequence",
+        href: "/dynamic-programming/longest-increasing-subsequence",
+        description: "O(n^2) DP and O(n log n) patience-sorting binary search.",
+        hasVisualizer: false,
+        estimatedMinutes: 50,
         difficulty: "Medium"
       }
     ]

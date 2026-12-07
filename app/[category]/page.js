@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DSA_TOPICS } from "@/data/topics";
 import { ALGORITHMS } from "@/data/algorithms";
+import ArraysOverviewSection from "@/components/topics/ArraysOverviewSection";
 import {
   ArrowRight,
   PlaySquare,
@@ -127,6 +128,9 @@ export default function CategoryOverviewPage({ params }) {
           </div>
         )}
       </div>
+
+      {/* Arrays-specific Operations, Key Concepts & Navigation */}
+      {category === "arrays" && <ArraysOverviewSection />}
 
       {/* Dedicated Subtopic Lessons */}
       {categoryAlgos.length > 0 && (

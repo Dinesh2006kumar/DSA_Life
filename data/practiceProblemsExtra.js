@@ -66,37 +66,6 @@ export const EXTRA_PRACTICE_PROBLEMS = [
 }`
   },
   {
-    id: "p9",
-    title: "Container With Most Water",
-    difficulty: "Medium",
-    category: "Arrays",
-    topicId: "arrays",
-    pattern: "Two Pointers",
-    prerequisites: ["Two Pointers Technique"],
-    description: "Given an integer array `height` of length n, find two lines that together with the x-axis form a container that holds the most water.",
-    examples: [
-      { input: "height = [1,8,6,2,5,4,8,3,7]", output: "49", explanation: "Lines at index 1 (height 8) and index 8 (height 7): min(8,7) * (8-1) = 49." }
-    ],
-    constraints: ["2 <= height.length <= 10^5", "0 <= height[i] <= 10^4"],
-    hints: ["Start with the widest container (left = 0, right = n - 1).", "Moving the taller line inward can only decrease or keep the same height while shrinking width, so always move the shorter line."],
-    bruteForce: "Check all pairs (i, j) in O(n²) time.",
-    solutionExplanation: "Two pointers at both ends: compute area `Math.min(height[l], height[r]) * (r - l)` and advance whichever pointer has the smaller height.",
-    timeComplexity: "O(n)",
-    spaceComplexity: "O(1)",
-    javaSolution: `class Solution {
-    public int maxArea(int[] height) {
-        int l = 0, r = height.length - 1, max = 0;
-        while (l < r) {
-            int area = Math.min(height[l], height[r]) * (r - l);
-            max = Math.max(max, area);
-            if (height[l] < height[r]) l++;
-            else r--;
-        }
-        return max;
-    }
-}`
-  },
-  {
     id: "p10",
     title: "Subarray Sum Equals K",
     difficulty: "Medium",

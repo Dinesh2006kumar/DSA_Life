@@ -28,24 +28,41 @@ export default function PracticePage() {
   const [showOptimized, setShowOptimized] = useState(false);
   const [showJavaCode, setShowJavaCode] = useState(false);
 
-  const categories = useMemo(() => {
-    const present = new Set(PRACTICE_PROBLEMS.map((p) => p.category));
-    const ordered = DSA_TOPICS.map((t) => t.title).filter((title) => present.has(title));
-    return ["all", ...ordered];
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    for (const p of PRACTICE_PROBLEMS) {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    }
+    return counts;
   }, []);
 
+  const categories = useMemo(() => {
+    const ordered = DSA_TOPICS.map((t) => t.title).filter((title) => categoryCounts[title] > 0);
+    return ["all", ...ordered];
+  }, [categoryCounts]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredProblems = PRACTICE_PROBLEMS.filter((p) => {
     const matchesDiff =
       selectedDifficulty === "all" || p.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
     const matchesCat =
       selectedCategory === "all" || p.category.toLowerCase() === selectedCategory.toLowerCase();
     const matchesQuery =
-      searchQuery === "" ||
-      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.pattern.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.category.toLowerCase().includes(searchQuery.toLowerCase());
+      normalizedQuery === "" ||
+      p.title.toLowerCase().includes(normalizedQuery) ||
+      p.pattern.toLowerCase().includes(normalizedQuery) ||
+      p.category.toLowerCase().includes(normalizedQuery);
     return matchesDiff && matchesCat && matchesQuery;
   });
+
+  const hasActiveFilters =
+    selectedDifficulty !== "all" || selectedCategory !== "all" || normalizedQuery !== "";
+
+  const resetFilters = () => {
+    setSelectedDifficulty("all");
+    setSelectedCategory("all");
+    setSearchQuery("");
+  };
 
   const openProblem = (prob) => {
     setActiveProblem(prob);
@@ -93,14 +110,25 @@ export default function PracticePage() {
         {/* Search & Difficulty Filters */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-ink-muted dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, pattern (e.g. Two Pointers, Monotonic)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] border border-lavender-200 dark:border-zinc-800 text-sm text-ink dark:text-zinc-100 placeholder-ink-muted focus:outline-none focus:border-lavender-500 font-sans shadow-xs"
+              aria-label="Search practice problems"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] border border-lavender-200 dark:border-zinc-800 text-sm text-ink dark:text-zinc-100 placeholder-ink-muted focus:outline-none focus:border-lavender-500 font-sans shadow-xs"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-muted hover:text-ink dark:hover:text-white transition cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -138,13 +166,47 @@ export default function PracticePage() {
                   : "bg-white dark:bg-[#152E2A] text-ink-muted dark:text-zinc-300 border-lavender-200/60 dark:border-zinc-800 hover:border-lavender-400"
               }`}
             >
-              {cat === "all" ? "All Topics" : cat}
+              {cat === "all" ? `All Topics (${PRACTICE_PROBLEMS.length})` : `${cat} (${categoryCounts[cat] || 0})`}
             </button>
           ))}
+        </div>
+
+        {/* Live Filtered Count & Reset */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-muted dark:text-zinc-400">
+          <span>
+            Showing <strong className="text-ink dark:text-white">{filteredProblems.length}</strong> of{" "}
+            <strong className="text-ink dark:text-white">{PRACTICE_PROBLEMS.length}</strong> problems
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-lavender-700 dark:text-lavender-300 font-semibold hover:underline cursor-pointer"
+            >
+              Reset all filters
+            </button>
+          )}
         </div>
       </div>
 
       {/* Problems List */}
+      {filteredProblems.length === 0 ? (
+        <div className="p-10 rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-zinc-800 text-center">
+          <p className="text-sm font-sans text-ink dark:text-zinc-200 font-medium">
+            No practice problems match your current filters.
+          </p>
+          <p className="text-xs text-ink-muted dark:text-zinc-400 mt-1 font-sans">
+            Try clearing the search query or switching topic/difficulty filters.
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-4 px-4 py-2 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-mono font-semibold transition cursor-pointer"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : (
       <div className="space-y-3">
         {filteredProblems.map((prob) => (
           <div
@@ -196,6 +258,7 @@ export default function PracticePage() {
           </div>
         ))}
       </div>
+      )}
 
       {/* Problem Solver Modal */}
       {activeProblem && (

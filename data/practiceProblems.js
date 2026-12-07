@@ -151,6 +151,7 @@ class Solution {
     category: "Arrays",
     topicId: "arrays",
     pattern: "Two Pointers (Converging)",
+    prerequisites: ["Two Pointers Technique"],
     description: "You are given an integer array height of length n. Find two lines that together with the x-axis form a container, such that the container contains the most water. Return the maximum amount of water a container can store.",
     examples: [
       {
@@ -169,6 +170,7 @@ class Solution {
       "The height of the water is constrained by the shorter line.",
       "To find a potentially taller container, move the pointer that points to the shorter line."
     ],
+    bruteForce: "Check all pairs (i, j) and compute (j - i) * min(height[i], height[j]) in O(n²) time.",
     solutionExplanation: "Using two pointers at opposite ends, compute the area `(right - left) * min(height[left], height[right])`. In each step, advance whichever pointer has the lower height, because keeping the shorter line cannot yield a greater area with a narrower width.",
     timeComplexity: "O(n)",
     spaceComplexity: "O(1)",

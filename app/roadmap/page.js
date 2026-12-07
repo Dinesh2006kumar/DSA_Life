@@ -33,7 +33,7 @@ export default function RoadmapPage() {
             onClick={() => setViewMode("tree")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
               viewMode === "tree"
-                ? "bg-white dark:bg-[#1E1B2E] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
+                ? "bg-white dark:bg-[#152E2A] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
                 : "text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-200"
             }`}
           >
@@ -44,7 +44,7 @@ export default function RoadmapPage() {
             onClick={() => setViewMode("graph")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
               viewMode === "graph"
-                ? "bg-white dark:bg-[#1E1B2E] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
+                ? "bg-white dark:bg-[#152E2A] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
                 : "text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-200"
             }`}
           >
@@ -55,7 +55,7 @@ export default function RoadmapPage() {
             onClick={() => setViewMode("curriculum")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
               viewMode === "curriculum"
-                ? "bg-white dark:bg-[#1E1B2E] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
+                ? "bg-white dark:bg-[#152E2A] text-lavender-700 dark:text-lavender-200 shadow-sm border border-lavender-200 dark:border-lavender-800"
                 : "text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-200"
             }`}
           >

@@ -18,6 +18,11 @@ import {
   Network,
   Target,
   Boxes,
+  TreePine,
+  Repeat,
+  Binary,
+  Zap,
+  Cpu,
   ChevronDown,
   ChevronRight,
   CheckCircle2,
@@ -48,7 +53,13 @@ const ICON_MAP = {
   GitFork,
   Network,
   Target,
-  Boxes
+  Boxes,
+  TreePine,
+  Repeat,
+  Binary,
+  Zap,
+  Cpu,
+  BookOpen
 };
 
 export default function ExpandableRoadmapTree() {
@@ -256,13 +267,15 @@ export default function ExpandableRoadmapTree() {
                 }`}
               />
 
-              {/* Parent Topic Card Header (Clickable Expandable Item) */}
-              <div
+              {/* Parent Topic Card Header (Accessible Expandable Button) */}
+              <button
+                type="button"
                 onClick={() => toggleTopic(topic.id)}
-                className={`w-full rounded-2xl border transition-all cursor-pointer p-4 sm:p-5 select-none ${
+                aria-expanded={isExpanded}
+                className={`w-full text-left rounded-2xl border transition-all cursor-pointer p-4 sm:p-5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
                   isExpanded
-                    ? "bg-white dark:bg-[#1E1B2E] border-lavender-300 dark:border-lavender-800 shadow-md ring-1 ring-lavender-200/50 dark:ring-lavender-900/20"
-                    : "bg-white/80 dark:bg-[#1E1B2E]/60 hover:bg-white dark:hover:bg-[#1E1B2E] border-lavender-200/60 dark:border-zinc-800 hover:border-lavender-300 dark:hover:border-lavender-700 shadow-sm"
+                    ? "bg-white dark:bg-[#152E2A] border-lavender-300 dark:border-lavender-800 shadow-md ring-1 ring-lavender-200/50 dark:ring-lavender-900/20"
+                    : "bg-white/80 dark:bg-[#152E2A]/60 hover:bg-white dark:hover:bg-[#152E2A] border-lavender-200/60 dark:border-zinc-800 hover:border-lavender-300 dark:hover:border-lavender-700 shadow-sm"
                 }`}
               >
                 <div className="flex items-center justify-between gap-4">
@@ -338,7 +351,7 @@ export default function ExpandableRoadmapTree() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </button>
 
               {/* Expandable Subtopics Subtree */}
               {isExpanded && (
@@ -355,16 +368,18 @@ export default function ExpandableRoadmapTree() {
                           {/* Horizontal sub-connector */}
                           <div className="absolute -left-2 sm:-left-4 top-1/2 w-2 sm:w-4 h-0.5 bg-lavender-200/80 dark:bg-lavender-900/40" />
 
-                          {/* Subtopic Card Link */}
-                          <Link
-                            href={sub.href}
+                          {/* Subtopic Card Container (Link + Completion Toggle Siblings) */}
+                          <div
                             className={`flex-1 rounded-xl p-3 sm:p-3.5 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                               isCompleted
-                                ? "bg-white/60 dark:bg-[#1E1B2E]/40 border-lavender-200/50 dark:border-zinc-800 hover:border-lavender-300 text-ink-muted dark:text-zinc-400"
-                                : "bg-white dark:bg-[#1E1B2E] border-lavender-200/80 dark:border-zinc-800 hover:border-lavender-400 dark:hover:border-lavender-600 shadow-sm hover:shadow-md"
+                                ? "bg-white/60 dark:bg-[#152E2A]/40 border-lavender-200/50 dark:border-zinc-800 hover:border-lavender-300 text-ink-muted dark:text-zinc-400"
+                                : "bg-white dark:bg-[#152E2A] border-lavender-200/80 dark:border-zinc-800 hover:border-lavender-400 dark:hover:border-lavender-600 shadow-sm hover:shadow-md"
                             }`}
                           >
-                            <div className="flex items-center gap-3 min-w-0">
+                            <Link
+                              href={sub.href}
+                              className="flex items-center gap-3 min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 rounded-lg"
+                            >
                               {/* Subtopic number pill */}
                               <span className="w-5 h-5 rounded-full bg-cream-dark dark:bg-zinc-800 text-[10px] font-mono font-bold flex items-center justify-center text-ink-muted dark:text-zinc-400 shrink-0">
                                 {sub.order}
@@ -393,7 +408,7 @@ export default function ExpandableRoadmapTree() {
                                   {sub.description}
                                 </p>
                               </div>
-                            </div>
+                            </Link>
 
                             <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
                               <span
@@ -410,9 +425,11 @@ export default function ExpandableRoadmapTree() {
 
                               {/* Toggle completion status button */}
                               <button
+                                type="button"
                                 onClick={(e) => toggleSubtopicCompleted(sub.id, e)}
                                 title={isCompleted ? "Mark incomplete" : "Mark as completed"}
-                                className={`p-1 rounded-full transition-colors cursor-pointer ${
+                                aria-label={isCompleted ? `Mark ${sub.title} incomplete` : `Mark ${sub.title} as completed`}
+                                className={`p-1 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
                                   isCompleted
                                     ? "text-emerald-500 hover:text-emerald-600"
                                     : "text-lavender-300 hover:text-lavender-500 dark:text-zinc-600 dark:hover:text-zinc-400"
@@ -425,9 +442,15 @@ export default function ExpandableRoadmapTree() {
                                 )}
                               </button>
 
-                              <ArrowRight className="w-3.5 h-3.5 text-lavender-400 opacity-0 group-hover/item:opacity-100 -translate-x-1 group-hover/item:translate-x-0 transition-all" />
+                              <Link
+                                href={sub.href}
+                                aria-label={`Open ${sub.title}`}
+                                className="text-lavender-400 opacity-70 group-hover/item:opacity-100 group-hover/item:translate-x-0.5 transition-all"
+                              >
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
                             </div>
-                          </Link>
+                          </div>
                         </div>
                       );
                     })}

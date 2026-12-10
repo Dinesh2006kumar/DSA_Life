@@ -13,12 +13,12 @@ export default function QueueVisualizer({
   return (
     <div className="flex flex-col items-center justify-center py-6 w-full max-w-2xl">
       {/* Queue Header stats */}
-      <div className="flex items-center gap-4 mb-4 text-xs font-mono text-espresso-secondary">
+      <div className="flex items-center gap-4 mb-4 text-xs font-mono text-ink-secondary dark:text-zinc-300">
         <span className="flex items-center gap-1">
-          <span className="text-[#5B754A] dark:text-sage font-bold">FRONT:</span> {items.length > 0 ? items[0] : "None"}
+          <span className="text-emerald-600 dark:text-emerald-400 font-bold">FRONT:</span> {items.length > 0 ? items[0] : "None"}
         </span>
         <span className="flex items-center gap-1">
-          <span className="text-terracotta font-bold">REAR:</span> {items.length > 0 ? items[items.length - 1] : "None"}
+          <span className="text-lavender-600 dark:text-lavender-400 font-bold">REAR:</span> {items.length > 0 ? items[items.length - 1] : "None"}
         </span>
         <span>
           Size: {items.length} / {maxCapacity}
@@ -34,9 +34,9 @@ export default function QueueVisualizer({
         </div>
 
         {/* Queue Slots Container */}
-        <div className="flex items-center gap-2 p-3 rounded-2xl border-2 border-[#E6DED3] dark:border-[#484139] bg-[#FAF7F0] dark:bg-[#211F1C] min-h-[84px] shadow-inner">
+        <div className="flex items-center gap-2 p-3 rounded-2xl border-2 border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 min-h-[84px] shadow-inner">
           {items.length === 0 ? (
-            <div className="px-12 py-3 text-espresso-muted text-xs font-mono">
+            <div className="px-12 py-3 text-ink-muted dark:text-zinc-400 text-xs font-mono">
               Queue is empty
             </div>
           ) : (
@@ -50,7 +50,7 @@ export default function QueueVisualizer({
                   {/* Top pointer badge */}
                   <div className="h-5 flex items-center">
                     {isFront && (
-                      <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-[#D8E6CE] dark:bg-[#25331E] text-sage-darkText dark:text-sage border border-[#B5CBA5]">
+                      <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
                         Front
                       </span>
                     )}
@@ -64,12 +64,12 @@ export default function QueueVisualizer({
                     exit={{ scale: 0.8, opacity: 0 }}
                     className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center font-mono font-bold text-base shadow-warm-sm ${
                       isHighlighted
-                        ? "bg-dusty text-dusty-darkText border-dusty-dark"
+                        ? "bg-amber-400 text-zinc-950 border-amber-500"
                         : isFront
-                        ? "bg-sage text-sage-darkText border-sage-dark dark:bg-[#25331E] dark:text-sage"
+                        ? "bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
                         : isRear
-                        ? "bg-terracotta text-white border-terracotta-600 shadow-citrus"
-                        : "bg-white dark:bg-[#34302B] border-[#E6DED3] dark:border-[#484139] text-espresso-primary dark:text-[#FAF7F0]"
+                        ? "bg-lavender-600 text-white border-lavender-700 shadow-md"
+                        : "bg-white dark:bg-[#152E2A] border-cream-border dark:border-zinc-700 text-ink-primary dark:text-zinc-100"
                     }`}
                   >
                     {val}
@@ -78,7 +78,7 @@ export default function QueueVisualizer({
                   {/* Bottom pointer badge */}
                   <div className="h-5 flex items-center mt-1">
                     {isRear && (
-                      <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-terracotta-100 text-terracotta-800 dark:bg-terracotta-900/30 dark:text-terracotta border border-terracotta-300">
+                      <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-lavender-100 text-lavender-800 dark:bg-lavender-950/60 dark:text-lavender-300 border border-lavender-300 dark:border-lavender-700">
                         Rear
                       </span>
                     )}
@@ -90,7 +90,7 @@ export default function QueueVisualizer({
         </div>
 
         {/* Enqueue Arrow (Enter Right) */}
-        <div className="absolute right-0 flex flex-col items-center text-terracotta">
+        <div className="absolute right-0 flex flex-col items-center text-lavender-600 dark:text-lavender-400">
           <span className="text-[10px] font-mono font-semibold">ENQUEUE</span>
           <span className="text-lg">←</span>
         </div>

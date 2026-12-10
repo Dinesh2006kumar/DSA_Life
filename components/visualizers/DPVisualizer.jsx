@@ -16,23 +16,23 @@ export default function DPVisualizer({
     <div className="flex flex-col items-center justify-center py-4 w-full max-w-2xl">
       {/* Current Formula Overlay */}
       {formula && (
-        <div className="mb-4 px-4 py-2 rounded-xl bg-white dark:bg-[#292622] border border-[#E6DED3] dark:border-[#484139] text-xs font-mono text-terracotta shadow-warm-sm">
-          <span className="text-espresso-muted">Recurrence:</span> {formula}
+        <div className="mb-4 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] border border-lavender-200 dark:border-zinc-700 text-xs font-mono text-lavender-700 dark:text-lavender-300 shadow-xs">
+          <span className="text-ink-muted dark:text-zinc-400">Recurrence:</span> {formula}
         </div>
       )}
 
       {/* DP Table Grid */}
-      <div className="overflow-x-auto max-w-full p-2 border border-[#E6DED3] dark:border-[#484139] rounded-2xl bg-white dark:bg-[#292622] shadow-warm-sm">
+      <div className="overflow-x-auto max-w-full p-2 border border-cream-border dark:border-zinc-700 rounded-2xl bg-white dark:bg-[#152E2A] shadow-sm">
         <table className="border-collapse text-xs font-mono text-center">
           <thead>
             <tr>
-              <th className="p-2 border border-[#E6DED3] dark:border-[#484139] bg-[#FAF7F0] dark:bg-[#211F1C] text-espresso-muted">
+              <th className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 text-ink-muted dark:text-zinc-400">
                 Item / W
               </th>
               {Array.from({ length: capacity + 1 }).map((_, w) => (
                 <th
                   key={w}
-                  className="p-2 border border-[#E6DED3] dark:border-[#484139] bg-[#FAF7F0] dark:bg-[#211F1C] text-espresso-primary dark:text-[#FAF7F0] min-w-[42px]"
+                  className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 text-ink-primary dark:text-zinc-100 min-w-[42px]"
                 >
                   w={w}
                 </th>
@@ -45,7 +45,7 @@ export default function DPVisualizer({
 
               return (
                 <tr key={i}>
-                  <td className="p-2 border border-[#E6DED3] dark:border-[#484139] bg-[#FAF7F0]/60 dark:bg-[#211F1C]/60 text-left font-medium text-espresso-secondary whitespace-nowrap">
+                  <td className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface/60 dark:bg-zinc-900/60 text-left font-medium text-ink-secondary dark:text-zinc-300 whitespace-nowrap">
                     {itemLabel}
                   </td>
                   {row.map((val, w) => {
@@ -54,12 +54,12 @@ export default function DPVisualizer({
                     return (
                       <td
                         key={w}
-                        className={`p-2 border border-[#E6DED3] dark:border-[#484139] transition-all font-semibold ${
+                        className={`p-2 border border-cream-border dark:border-zinc-700 transition-all font-semibold ${
                           isCurrent
-                            ? "bg-terracotta text-white scale-105 shadow-citrus font-bold"
+                            ? "bg-lavender-600 text-white scale-105 shadow-sm font-bold"
                             : val > 0
-                            ? "bg-[#D8E6CE] dark:bg-[#25331E] text-sage-darkText dark:text-sage"
-                            : "text-espresso-muted"
+                            ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
+                            : "text-ink-muted dark:text-zinc-400"
                         }`}
                       >
                         {val}

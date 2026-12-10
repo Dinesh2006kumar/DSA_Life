@@ -10,37 +10,27 @@ export default function ArrayVisualizer({
   maxVal = 100
 }) {
   if (!data || data.length === 0) {
-    return <div className="text-espresso-muted font-mono text-xs">No elements in array.</div>;
+    return <div className="text-ink-muted dark:text-zinc-400 font-mono text-xs">No elements in array.</div>;
   }
 
   const calculatedMax = Math.max(...data.map((d) => Math.abs(d)), 10);
   const effectiveMax = Math.max(maxVal, calculatedMax);
 
-  // Exact Section 8 Color Mappings:
-  // Terracotta Orange: Current operation, active index, selected element, current algorithm step
-  // Sage Green: Successfully completed operation, sorted element, target found, final result
-  // Dusty Rose: Comparison state, special condition, important secondary highlight
-  // Powder Blue: Secondary pointer, reference index, supporting element, auxiliary data
-  // Espresso: Default labels, main text, array values
   const getStatusColor = (status) => {
     switch (status) {
       case "comparing":
-        // Dusty Rose for comparison
-        return "bg-dusty text-dusty-darkText border-dusty-dark dark:bg-[#522127] dark:text-dusty dark:border-[#BD7A82]";
+        return "bg-amber-100 text-amber-900 border-amber-400 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-600";
       case "swapping":
       case "pivot":
       case "active":
-        // Terracotta Orange for active operations & swaps
-        return "bg-terracotta text-white border-terracotta-600 shadow-citrus";
+        return "bg-lavender-600 text-white border-lavender-700 shadow-sm";
       case "sorted":
       case "found":
-        // Sage Green for sorted / found
-        return "bg-sage text-sage-darkText border-sage-dark dark:bg-[#25331E] dark:text-sage dark:border-[#6F8C5C]";
+        return "bg-emerald-100 text-emerald-900 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-600";
       case "discarded":
-        return "bg-[#F2EDE4]/50 dark:bg-[#262320]/50 text-espresso-muted border-[#E6DED3]/40 dark:border-[#484139]/40 opacity-35";
+        return "bg-cream-dark/50 dark:bg-zinc-900/50 text-ink-muted dark:text-zinc-500 border-lavender-200/40 dark:border-zinc-800/40 opacity-40";
       default:
-        // Default warm white/porcelain box
-        return "bg-white dark:bg-[#34302B] text-espresso-primary dark:text-[#FAF7F0] border-[#E6DED3] dark:border-[#484139] hover:border-terracotta/50";
+        return "bg-white dark:bg-[#152E2A] text-ink dark:text-zinc-100 border-lavender-200 dark:border-zinc-700 hover:border-lavender-400";
     }
   };
 
@@ -55,17 +45,17 @@ export default function ArrayVisualizer({
 
     return (
       <div className="flex flex-col items-center gap-0.5 mt-2 animate-bounce">
-        <span className="text-terracotta text-[10px]">▲</span>
+        <span className="text-lavender-600 dark:text-lavender-300 text-[10px]">▲</span>
         <div className="flex gap-1">
           {activePointers.map((p) => {
-            const isPowder = p.toLowerCase().includes("high") || p.toLowerCase().includes("j");
+            const isSecondary = p.toLowerCase().includes("high") || p.toLowerCase().includes("right") || p.toLowerCase().includes("j");
             return (
               <span
                 key={p}
                 className={`px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded shadow-sm ${
-                  isPowder
-                    ? "bg-powder text-powder-darkText dark:bg-[#223954] dark:text-powder border border-powder-dark/30"
-                    : "bg-terracotta text-white"
+                  isSecondary
+                    ? "bg-lavender-200 text-ink dark:bg-lavender-900/70 dark:text-lavender-100 border border-lavender-400/50"
+                    : "bg-lavender-600 text-white"
                 }`}
               >
                 {p}
@@ -89,7 +79,7 @@ export default function ArrayVisualizer({
             return (
               <div key={idx} className="flex flex-col items-center min-w-[56px]">
                 {/* Index label */}
-                <span className="text-[10px] font-mono text-espresso-muted mb-1">
+                <span className="text-[10px] font-mono text-ink-muted dark:text-zinc-400 mb-1">
                   [{idx}]
                 </span>
 
@@ -115,7 +105,7 @@ export default function ArrayVisualizer({
   // Bar Mode for Sorting Visualizations
   return (
     <div className="flex flex-col items-center justify-center w-full max-w-4xl py-4">
-      <div className="flex items-end justify-center gap-2 sm:gap-3 w-full h-56 px-4 pb-2 border-b border-[#E6DED3] dark:border-[#484139]">
+      <div className="flex items-end justify-center gap-2 sm:gap-3 w-full h-56 px-4 pb-2 border-b border-lavender-200 dark:border-zinc-700">
         {data.map((val, idx) => {
           const status = highlights[idx] || "default";
           const colorClass = getStatusColor(status);
@@ -124,7 +114,7 @@ export default function ArrayVisualizer({
           return (
             <div key={idx} className="flex flex-col items-center flex-1 max-w-[48px] h-full justify-end">
               {/* Value floating above bar */}
-              <span className="text-[11px] font-mono font-semibold text-espresso-secondary mb-1">
+              <span className="text-[11px] font-mono font-semibold text-ink-secondary dark:text-zinc-300 mb-1">
                 {val}
               </span>
 
@@ -137,7 +127,7 @@ export default function ArrayVisualizer({
               />
 
               {/* Index below bar */}
-              <span className="text-[10px] font-mono text-espresso-muted mt-2">
+              <span className="text-[10px] font-mono text-ink-muted dark:text-zinc-400 mt-2">
                 {idx}
               </span>
 

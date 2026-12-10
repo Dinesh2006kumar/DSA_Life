@@ -9,7 +9,7 @@ export default function LinkedListVisualizer({
 }) {
   if (!nodes || nodes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-espresso-muted">
+      <div className="flex flex-col items-center justify-center p-8 text-ink-muted dark:text-zinc-400">
         <p className="font-mono text-xs">Linked List is empty (head = null)</p>
       </div>
     );
@@ -19,12 +19,12 @@ export default function LinkedListVisualizer({
     switch (status) {
       case "active":
       case "pivot":
-        return "bg-terracotta text-white border-terracotta-600 shadow-citrus";
+        return "bg-lavender-600 text-white border-lavender-700 shadow-md";
       case "found":
       case "sorted":
-        return "bg-sage text-sage-darkText border-sage-dark dark:bg-[#25331E] dark:text-sage dark:border-[#6F8C5C]";
+        return "bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700";
       default:
-        return "bg-white dark:bg-[#34302B] text-espresso-primary dark:text-[#FAF7F0] border-[#E6DED3] dark:border-[#484139]";
+        return "bg-white dark:bg-[#152E2A] text-ink-primary dark:text-zinc-100 border-cream-border dark:border-zinc-700";
     }
   };
 
@@ -37,12 +37,12 @@ export default function LinkedListVisualizer({
 
     return (
       <div className="flex flex-col items-center mt-2 animate-bounce">
-        <span className="text-terracotta text-[10px]">▲</span>
+        <span className="text-lavender-600 dark:text-lavender-400 text-[10px]">▲</span>
         <div className="flex gap-1">
           {active.map((p) => (
             <span
               key={p}
-              className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-terracotta text-white shadow-sm"
+              className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded bg-lavender-600 text-white shadow-sm"
             >
               {p}
             </span>
@@ -70,7 +70,7 @@ export default function LinkedListVisualizer({
                   className={`flex rounded-2xl border-2 overflow-hidden shadow-warm-sm ${colorClass}`}
                 >
                   {/* Value container */}
-                  <div className="w-12 h-14 flex items-center justify-center font-mono font-bold text-base border-r border-[#E6DED3] dark:border-[#484139]">
+                  <div className="w-12 h-14 flex items-center justify-center font-mono font-bold text-base border-r border-cream-border dark:border-zinc-700">
                     {node.val}
                   </div>
                   {/* Next pointer connector slot */}
@@ -80,7 +80,7 @@ export default function LinkedListVisualizer({
                 </motion.div>
 
                 {/* Index & Pointers */}
-                <span className="text-[10px] font-mono text-espresso-muted mt-1.5">
+                <span className="text-[10px] font-mono text-ink-muted dark:text-zinc-400 mt-1.5">
                   Node [{idx}]
                 </span>
                 {getPointerBadge(idx)}
@@ -88,13 +88,13 @@ export default function LinkedListVisualizer({
 
               {/* Connecting Pointer Arrow */}
               {idx < nodes.length - 1 ? (
-                <div className="flex items-center text-terracotta mb-6">
+                <div className="flex items-center text-lavender-600 dark:text-lavender-400 mb-6">
                   <ArrowRight className="w-5 h-5 stroke-[2.5]" />
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-espresso-muted mb-6">
-                  <ArrowRight className="w-4 h-4 text-terracotta" />
-                  <span className="px-2 py-0.5 text-xs font-mono rounded-md bg-[#F2EDE4] dark:bg-[#34302B] border border-[#E6DED3] dark:border-[#484139] text-rose-500 font-semibold">
+                <div className="flex items-center gap-1.5 text-ink-muted dark:text-zinc-400 mb-6">
+                  <ArrowRight className="w-4 h-4 text-lavender-600 dark:text-lavender-400" />
+                  <span className="px-2 py-0.5 text-xs font-mono rounded-md bg-cream-surface dark:bg-zinc-900 border border-cream-border dark:border-zinc-700 text-rose-500 font-semibold">
                     null
                   </span>
                 </div>

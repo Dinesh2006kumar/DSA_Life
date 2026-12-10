@@ -16,7 +16,7 @@ export default function StackVisualizer({
     <div className="flex flex-col items-center justify-center py-6 w-full max-w-md">
       {/* Top of Stack banner */}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-mono uppercase tracking-wider text-espresso-secondary">
+        <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary dark:text-zinc-300">
           Stack Capacity: {items.length} / {maxCapacity}
         </span>
         {top === maxCapacity - 1 && (
@@ -25,14 +25,14 @@ export default function StackVisualizer({
           </span>
         )}
         {top === -1 && (
-          <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-[#F2EDE4] dark:bg-[#34302B] text-espresso-muted border border-[#E6DED3] dark:border-[#484139]">
+          <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-cream-surface dark:bg-zinc-900 text-ink-muted dark:text-zinc-400 border border-cream-border dark:border-zinc-700">
             Empty
           </span>
         )}
       </div>
 
       {/* Vertical Stack Container */}
-      <div className="relative w-48 border-x-4 border-b-4 border-espresso-primary/40 dark:border-[#484139] rounded-b-3xl bg-[#FAF7F0] dark:bg-[#211F1C] p-2 flex flex-col-reverse gap-2 min-h-[260px] justify-start shadow-inner">
+      <div className="relative w-48 border-x-4 border-b-4 border-ink-primary/30 dark:border-zinc-700 rounded-b-3xl bg-cream-surface dark:bg-zinc-900 p-2 flex flex-col-reverse gap-2 min-h-[260px] justify-start shadow-inner">
         {/* Render actual items */}
         {items.map((val, idx) => {
           const isTop = idx === top;
@@ -48,19 +48,19 @@ export default function StackVisualizer({
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
               className={`relative h-12 rounded-xl flex items-center justify-between px-4 font-mono font-bold text-base border-2 shadow-warm-sm ${
                 isHighlighted
-                  ? "bg-dusty text-dusty-darkText border-dusty-dark"
+                  ? "bg-amber-400 text-zinc-950 border-amber-500"
                   : isTop
-                  ? "bg-terracotta text-white border-terracotta-600 shadow-citrus"
-                  : "bg-white dark:bg-[#34302B] border-[#E6DED3] dark:border-[#484139] text-espresso-primary dark:text-[#FAF7F0]"
+                  ? "bg-lavender-600 text-white border-lavender-700 shadow-md"
+                  : "bg-white dark:bg-[#152E2A] border-cream-border dark:border-zinc-700 text-ink-primary dark:text-zinc-100"
               }`}
             >
               <span>{val}</span>
-              <span className={`text-xs font-normal ${isTop ? "text-white/80" : "text-espresso-muted"}`}>
+              <span className={`text-xs font-normal ${isTop ? "text-white/80" : "text-ink-muted dark:text-zinc-400"}`}>
                 [{idx}]
               </span>
 
               {isTop && (
-                <div className="absolute -left-16 flex items-center gap-1 text-terracotta animate-pulse">
+                <div className="absolute -left-16 flex items-center gap-1 text-lavender-600 dark:text-lavender-400 animate-pulse">
                   <span className="text-xs font-mono font-bold">TOP</span>
                   <span className="text-sm">➔</span>
                 </div>
@@ -73,7 +73,7 @@ export default function StackVisualizer({
         {Array.from({ length: emptySlots }).map((_, i) => (
           <div
             key={`empty-${i}`}
-            className="h-12 rounded-xl border border-dashed border-[#E6DED3] dark:border-[#484139] flex items-center justify-center text-xs text-espresso-muted font-mono"
+            className="h-12 rounded-xl border border-dashed border-cream-border dark:border-zinc-700 flex items-center justify-center text-xs text-ink-muted dark:text-zinc-400 font-mono"
           >
             empty
           </div>

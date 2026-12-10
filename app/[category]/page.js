@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DSA_TOPICS } from "@/data/topics";
 import { ALGORITHMS } from "@/data/algorithms";
-import ArraysOverviewSection from "@/components/topics/ArraysOverviewSection";
+import { CATEGORY_OVERVIEWS } from "@/data/categoryOverviews";
+import CategoryOverviewDetails from "@/components/topics/CategoryOverviewDetails";
 import {
   ArrowRight,
   PlaySquare,
@@ -22,11 +23,16 @@ export function generateStaticParams() {
 
 export default function CategoryOverviewPage({ params }) {
   const { category } = params;
-  const topic = DSA_TOPICS.find((t) => t.slug === category);
+  const topicIndex = DSA_TOPICS.findIndex((t) => t.slug === category);
+  const topic = topicIndex >= 0 ? DSA_TOPICS[topicIndex] : null;
 
   if (!topic) {
     notFound();
   }
+
+  const prevTopic = topicIndex > 0 ? DSA_TOPICS[topicIndex - 1] : null;
+  const nextTopic = topicIndex < DSA_TOPICS.length - 1 ? DSA_TOPICS[topicIndex + 1] : null;
+  const overview = CATEGORY_OVERVIEWS[category];
 
   const categoryAlgos = (topic.subtopics || [])
     .map((sub) => ALGORITHMS[sub.slug])
@@ -129,8 +135,13 @@ export default function CategoryOverviewPage({ params }) {
         )}
       </div>
 
-      {/* Arrays-specific Operations, Key Concepts & Navigation */}
-      {category === "arrays" && <ArraysOverviewSection />}
+      {/* Unified Category Deep Overview (Core Concepts, How It Works, Complexity, Mistakes & Navigation) */}
+      <CategoryOverviewDetails
+        topic={topic}
+        overview={overview}
+        prevTopic={prevTopic}
+        nextTopic={nextTopic}
+      />
 
       {/* Dedicated Subtopic Lessons */}
       {categoryAlgos.length > 0 && (

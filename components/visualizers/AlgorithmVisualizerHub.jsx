@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import VisualizerShell from "./VisualizerShell";
 import ArrayVisualizer from "./ArrayVisualizer";
 import LinkedListVisualizer from "./LinkedListVisualizer";
@@ -55,17 +55,36 @@ export default function AlgorithmVisualizerHub({
   const [arrayInput, setArrayInput] = useState("29, 10, 14, 37, 13, 42, 8");
   const [targetInput, setTargetInput] = useState("37");
   const [treeTraversal, setTreeTraversal] = useState("inorder");
-  const [graphAlgorithm, setGraphAlgorithm] = useState("bfs");
+  const [graphAlgorithm, setGraphAlgorithm] = useState(
+    algorithmId === "dfs-traversal"
+      ? "dfs"
+      : algorithmId === "dijkstras-algorithm" || algorithmId === "dijkstra"
+      ? "dijkstra"
+      : "bfs"
+  );
   const [reloadTrigger, setReloadTrigger] = useState(0);
 
-  const steps = useMemo(() => {
-    const parsedArray = arrayInput
-      .split(",")
-      .map((x) => parseInt(x.trim(), 10))
-      .filter((x) => !isNaN(x));
+  useEffect(() => {
+    if (algorithmId === "dfs-traversal") setGraphAlgorithm("dfs");
+    else if (algorithmId === "dijkstras-algorithm" || algorithmId === "dijkstra") setGraphAlgorithm("dijkstra");
+    else if (algorithmId === "bfs-traversal") setGraphAlgorithm("bfs");
+  }, [algorithmId]);
 
+  const parsedArray = useMemo(
+    () =>
+      arrayInput
+        .split(",")
+        .map((x) => parseInt(x.trim(), 10))
+        .filter((x) => !Number.isNaN(x)),
+    [arrayInput]
+  );
+  const isArrayInvalid = arrayInput.trim() !== "" && parsedArray.length === 0;
+  const isArrayEmpty = arrayInput.trim() === "";
+  const parsedTarget = parseInt(targetInput, 10);
+  const isTargetInvalid = targetInput.trim() !== "" && Number.isNaN(parsedTarget);
+
+  const steps = useMemo(() => {
     const safeArr = parsedArray.length > 0 ? parsedArray.slice(0, 14) : [20, 15, 35, 10, 45, 5];
-    const parsedTarget = parseInt(targetInput, 10);
     const target = Number.isNaN(parsedTarget) ? 35 : parsedTarget;
 
     switch (algorithmId) {
@@ -147,8 +166,9 @@ export default function AlgorithmVisualizerHub({
         return generateLCSSteps("ABCDE", "ACE");
       default:
         return null;
+    return null;
     }
-  }, [algorithmId, arrayInput, targetInput, treeTraversal, graphAlgorithm, reloadTrigger]);
+  }, [algorithmId, parsedArray, parsedTarget, treeTraversal, graphAlgorithm, reloadTrigger]);
 
   const playback = usePlayback(steps || [], 1);
   const currentStep = playback.currentStep;
@@ -304,6 +324,14 @@ export default function AlgorithmVisualizerHub({
             </button>
           ))}
         </div>
+      )}
+
+      {(isSearch || isSort) && (isArrayInvalid || isArrayEmpty || isTargetInvalid) && (
+        <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400">
+          {isArrayInvalid || isArrayEmpty
+            ? "Enter comma-separated integers (using default sample until valid)."
+            : "Enter a valid integer target."}
+        </span>
       )}
     </div>
   );

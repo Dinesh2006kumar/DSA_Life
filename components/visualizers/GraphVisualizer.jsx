@@ -17,13 +17,13 @@ export default function GraphVisualizer({
   return (
     <div className="flex flex-col items-center justify-center py-4 w-full">
       {/* Breadcrumb info bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 w-full max-w-xl mb-4 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#292622] border border-[#E6DED3] dark:border-[#484139] text-xs font-mono shadow-warm-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 w-full max-w-xl mb-4 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#152E2A] border border-cream-border dark:border-zinc-700 text-xs font-mono shadow-sm">
         {queue.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-espresso-muted font-bold">BFS Queue:</span>
+            <span className="text-ink-muted dark:text-zinc-400 font-bold">Queue / Stack:</span>
             <div className="flex gap-1">
               {queue.map((q, idx) => (
-                <span key={idx} className="px-2 py-0.5 rounded-md bg-[#DEE8F4] dark:bg-[#202E3D] text-powder-darkText dark:text-powder font-bold border border-[#B8CBE0]">
+                <span key={idx} className="px-2 py-0.5 rounded-md bg-lavender-100 dark:bg-lavender-950/60 text-lavender-700 dark:text-lavender-300 font-bold border border-lavender-200 dark:border-lavender-800">
                   {q}
                 </span>
               ))}
@@ -33,10 +33,10 @@ export default function GraphVisualizer({
 
         {distances && (
           <div className="flex items-center gap-2 overflow-x-auto">
-            <span className="text-espresso-muted font-bold">Distances:</span>
+            <span className="text-ink-muted dark:text-zinc-400 font-bold">Distances:</span>
             <div className="flex gap-1.5">
               {Object.entries(distances).map(([k, d]) => (
-                <span key={k} className="px-1.5 py-0.5 rounded-md bg-[#F2EDE4] dark:bg-[#34302B] text-espresso-primary dark:text-[#FAF7F0] border border-[#E6DED3] dark:border-[#484139]">
+                <span key={k} className="px-1.5 py-0.5 rounded-md bg-cream-surface dark:bg-zinc-900 text-ink-primary dark:text-zinc-100 border border-cream-border dark:border-zinc-700">
                   {k}:{d === Infinity ? "∞" : d}
                 </span>
               ))}
@@ -81,7 +81,7 @@ export default function GraphVisualizer({
                     height="16"
                     rx="4"
                     fill="#FFFFFF"
-                    stroke="#E6DED3"
+                    stroke="#D1D5DB"
                   />
                 )}
                 {edge.weight !== undefined && (
@@ -106,17 +106,17 @@ export default function GraphVisualizer({
             const isVisited = visited.includes(node.id);
 
             let fill = "#FFFFFF";
-            let stroke = "#E6DED3";
-            let textColor = "#302B26";
+            let stroke = "#D1D5DB";
+            let textColor = "#1F2937";
 
             if (isCurrent) {
-              fill = "#E87945"; // Terracotta for active node
-              stroke = "#AE4819";
+              fill = "#34908B"; // Teal for active node
+              stroke = "#246B67";
               textColor = "#FFFFFF";
             } else if (isVisited) {
-              fill = "#B5CBA5"; // Sage Green for visited nodes
-              stroke = "#6F8C5C";
-              textColor = "#2C4020";
+              fill = "#A7F3D0"; // Emerald for visited nodes
+              stroke = "#059669";
+              textColor = "#064E3B";
             }
 
             return (

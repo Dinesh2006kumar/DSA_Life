@@ -3,24 +3,30 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { X, Bookmark, Trash2, ArrowRight } from "lucide-react";
-import { readStorageJSON, writeStorageJSON, removeStorageKey } from "@/lib/storage";
+import {
+  STORAGE_KEYS,
+  getBookmarks,
+  removeBookmarkItem,
+  clearBookmarks,
+  subscribeStorageKey,
+} from "@/lib/storage";
 
 export default function BookmarksDrawer({ isOpen, onClose }) {
   const [bookmarks, setBookmarks] = useState([]);
 
   useEffect(() => {
-    setBookmarks(readStorageJSON("dsa_bookmarks", []));
+    setBookmarks(getBookmarks());
+    return subscribeStorageKey(STORAGE_KEYS.BOOKMARKS, () => {
+      setBookmarks(getBookmarks());
+    });
   }, [isOpen]);
 
   const removeBookmark = (id) => {
-    const updated = bookmarks.filter((b) => b.id !== id);
-    setBookmarks(updated);
-    writeStorageJSON("dsa_bookmarks", updated);
+    setBookmarks(removeBookmarkItem(id));
   };
 
   const clearAll = () => {
-    setBookmarks([]);
-    removeStorageKey("dsa_bookmarks");
+    setBookmarks(clearBookmarks());
   };
 
   if (!isOpen) return null;

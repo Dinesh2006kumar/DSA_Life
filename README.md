@@ -50,6 +50,23 @@ npm run build
 npm start
 ```
 
+### 3. Automated Test Suite
+
+Run all unit & integration tests with Node's built-in test runner (`node --test`):
+
+```bash
+npm test
+```
+
+| Test File | Coverage |
+| :--- | :--- |
+| `tests/curriculum.test.mjs` | Validates all `18` canonical categories, `85` unique lessons, `CATEGORY_OVERVIEWS`, `EXPANDABLE_ROADMAP_TOPICS`, `ROADMAP_NODES`, `relatedAlgorithms`, `hasVisualizer` registry, practice links, and static internal links. |
+| `tests/visualizers.test.mjs` | Validates sorting, searching, DS, tree, graph (`bfs`/`dfs`/`dijkstra`), DP, extended generators, and `VISUALIZER_REGISTRY` fallback behavior. |
+| `tests/storage.test.mjs` | Validates SSR safety, corrupted JSON, duplicate/invalid bookmarks, progress toggling, cross-component sync, and `QuotaExceededError` handling. |
+| `tests/interactions.test.mjs` | Validates global search, combined practice filters, lesson helper fallbacks/navigation, and visualizer array input parsing. |
+
+To extend the test suite, add a `*.test.mjs` file under `tests/` using `node:test` and `node:assert/strict` — `npm test` picks it up automatically.
+
 ---
 
 ## Project Folder Structure

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ALGORITHMS } from "@/data/algorithms";
 import { DSA_TOPICS } from "@/data/topics";
+import { getRelatedLessons } from "@/lib/lessonHelpers";
 import LessonDetailClient from "@/components/topics/LessonDetailClient";
 
 export function generateStaticParams() {
@@ -49,5 +50,21 @@ export default function LessonPage({ params }) {
     notFound();
   }
 
-  return <LessonDetailClient />;
+  const subtopics = topic.subtopics || [];
+  const currentIndex = subtopics.findIndex((s) => s.slug === slug);
+  const currentSubtopicId = subtopics[currentIndex]?.id || algo.id;
+  const prevAlgo = currentIndex > 0 ? { slug: subtopics[currentIndex - 1].slug, title: subtopics[currentIndex - 1].title } : null;
+  const nextAlgo = currentIndex < subtopics.length - 1 ? { slug: subtopics[currentIndex + 1].slug, title: subtopics[currentIndex + 1].title } : null;
+  const relatedLinks = getRelatedLessons(algo, topic, ALGORITHMS, DSA_TOPICS);
+
+  return (
+    <LessonDetailClient
+      category={category}
+      algo={algo}
+      currentSubtopicId={currentSubtopicId}
+      prevAlgo={prevAlgo}
+      nextAlgo={nextAlgo}
+      relatedLinks={relatedLinks}
+    />
+  );
 }

@@ -8,8 +8,9 @@ export function usePlayback(steps = [], initialSpeed = 1) {
   const [speed, setSpeed] = useState(initialSpeed);
   const timerRef = useRef(null);
 
-  const totalSteps = steps.length;
-  const currentStep = steps[currentStepIndex] || null;
+  const totalSteps = Array.isArray(steps) ? steps.length : 0;
+  const maxIndex = Math.max(0, totalSteps - 1);
+  const currentStep = totalSteps > 0 ? steps[currentStepIndex] || null : null;
 
   const pause = useCallback(() => {
     setIsPlaying(false);
@@ -37,8 +38,8 @@ export function usePlayback(steps = [], initialSpeed = 1) {
 
   const stepForward = useCallback(() => {
     pause();
-    setCurrentStepIndex((prev) => Math.min(prev + 1, totalSteps - 1));
-  }, [pause, totalSteps]);
+    setCurrentStepIndex((prev) => Math.min(prev + 1, maxIndex));
+  }, [pause, maxIndex]);
 
   const stepBackward = useCallback(() => {
     pause();
@@ -52,9 +53,9 @@ export function usePlayback(steps = [], initialSpeed = 1) {
 
   const jumpToStep = useCallback((index) => {
     pause();
-    const safeIndex = Math.max(0, Math.min(index, totalSteps - 1));
-    setCurrentStepIndex(safeIndex);
-  }, [pause, totalSteps]);
+    const num = Number.isFinite(index) ? index : 0;
+    setCurrentStepIndex(Math.max(0, Math.min(num, maxIndex)));
+  }, [pause, maxIndex]);
 
   // Handle auto-playing with variable speed
   useEffect(() => {

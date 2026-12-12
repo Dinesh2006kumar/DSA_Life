@@ -3,9 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, ArrowRight, BookOpen, PlaySquare, Code } from "lucide-react";
-import { DSA_TOPICS } from "@/data/topics";
-import { ALGORITHMS } from "@/data/algorithms";
-import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
+import { runGlobalSearch } from "@/lib/searchHelpers";
 
 export default function GlobalSearchModal({ isOpen, onClose }) {
   const router = useRouter();
@@ -24,69 +22,17 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
 
   const normalizedQuery = query.toLowerCase().trim();
 
-  const { matchingAlgorithms, matchingTopics, matchingProblems, flatResults } = useMemo(() => {
-    if (!normalizedQuery) {
-      return { matchingAlgorithms: [], matchingTopics: [], matchingProblems: [], flatResults: [] };
-    }
-
-    const algos = Object.values(ALGORITHMS).filter((algo) =>
-      algo.title.toLowerCase().includes(normalizedQuery) ||
-      algo.subcategory.toLowerCase().includes(normalizedQuery) ||
-      algo.categoryTitle.toLowerCase().includes(normalizedQuery) ||
-      algo.shortDescription.toLowerCase().includes(normalizedQuery) ||
-      (algo.conceptTags || []).some((tag) => tag.toLowerCase().includes(normalizedQuery))
-    );
-
-    const topics = [];
-    DSA_TOPICS.forEach((topic) => {
-      if (
-        topic.title.toLowerCase().includes(normalizedQuery) ||
-        topic.description.toLowerCase().includes(normalizedQuery)
-      ) {
-        topics.push({
-          title: topic.title,
-          href: `/${topic.slug}`,
-          type: "Category",
-        });
-      }
-      topic.subtopics?.forEach((sub) => {
-        if (sub.title.toLowerCase().includes(normalizedQuery)) {
-          topics.push({
-            title: `${sub.title} (${topic.title})`,
-            href: `/${topic.slug}/${sub.slug}`,
-            type: "Topic",
-          });
-        }
-      });
-    });
-
-    const problems = PRACTICE_PROBLEMS.filter(
-      (p) =>
-        p.title.toLowerCase().includes(normalizedQuery) ||
-        p.category.toLowerCase().includes(normalizedQuery) ||
-        p.pattern.toLowerCase().includes(normalizedQuery)
-    );
-
-    const flat = [
-      ...algos.map((a) => `/${a.category}/${a.slug}`),
-      ...topics.slice(0, 5).map((t) => t.href),
-      ...problems.map((p) => `/practice?problem=${p.id}`),
-    ];
-
-    return {
-      matchingAlgorithms: algos,
-      matchingTopics: topics,
-      matchingProblems: problems,
-      flatResults: flat,
-    };
-  }, [normalizedQuery]);
+  const {
+    matchingAlgorithms,
+    matchingTopics,
+    matchingProblems,
+    flatResults,
+    totalResults,
+  } = useMemo(() => runGlobalSearch(query), [query]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [normalizedQuery]);
-
-  const totalResults =
-    matchingAlgorithms.length + matchingTopics.length + matchingProblems.length;
 
   const handleSelect = (href) => {
     onClose();

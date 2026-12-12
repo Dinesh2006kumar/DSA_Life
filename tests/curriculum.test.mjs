@@ -5,6 +5,9 @@ import path from "node:path";
 import { DSA_TOPICS } from "../data/topics.js";
 import { ALGORITHMS } from "../data/algorithms.js";
 import { PRACTICE_PROBLEMS } from "../data/practiceProblems.js";
+import { CATEGORY_OVERVIEWS } from "../data/categoryOverviews.js";
+import { EXPANDABLE_ROADMAP_TOPICS } from "../data/expandableRoadmapData.js";
+import { ROADMAP_NODES } from "../data/roadmapData.js";
 
 const EXPECTED_CATEGORY_SLUGS = [
   "foundations",
@@ -80,6 +83,11 @@ test("Curriculum contains all 85 unique subtopics and every subtopic maps to ALG
         cat.slug,
         `ALGORITHMS['${sub.slug}'].category is '${algo.category}', expected '${cat.slug}'`
       );
+      assert.equal(
+        algo.categoryTitle,
+        cat.title,
+        `ALGORITHMS['${sub.slug}'].categoryTitle is '${algo.categoryTitle}', expected '${cat.title}'`
+      );
       assert.ok(
         algo.id && !seenAlgoIds.has(algo.id),
         `Duplicate or missing ALGORITHMS id '${algo.id}' for '${sub.slug}'`
@@ -145,18 +153,17 @@ test("Two Pointers and Sliding Window remain subtopics under Arrays", () => {
   );
 });
 
-test("All lessons with hasVisualizer: true are mapped in AlgorithmVisualizerHub.jsx", () => {
-  const hubSource = fs.readFileSync(
-    path.resolve("components/visualizers/AlgorithmVisualizerHub.jsx"),
-    "utf8"
+test("All lessons with hasVisualizer: true are registered in visualizerRegistry", async () => {
+  const { getVisualizerConfig } = await import(
+    "../lib/visualization-engine/visualizerRegistry.js"
   );
   const withViz = Object.entries(ALGORITHMS).filter(([, a]) => a.hasVisualizer);
   assert.ok(withViz.length > 0, "Expected at least one lesson with hasVisualizer");
 
   for (const [slug] of withViz) {
     assert.ok(
-      hubSource.includes(`"${slug}"`),
-      `Lesson '${slug}' has hasVisualizer=true but is not mapped in AlgorithmVisualizerHub.jsx`
+      getVisualizerConfig(slug),
+      `Lesson '${slug}' has hasVisualizer=true but is not registered in visualizerRegistry.js`
     );
   }
 });
@@ -229,5 +236,52 @@ test("Practice problems have unique IDs/titles, valid categories, and valid Leet
         `Practice problem '${p.id}' has invalid leetcodeUrl: ${p.leetcodeUrl}`
       );
     }
+  }
+});
+
+test("CATEGORY_OVERVIEWS, EXPANDABLE_ROADMAP_TOPICS, and ROADMAP_NODES stay aligned with canonical curriculum", () => {
+  const canonicalCatSlugs = new Set(DSA_TOPICS.map((t) => t.slug));
+  const canonicalSubSlugs = new Set(
+    DSA_TOPICS.flatMap((t) => t.subtopics.map((s) => s.slug))
+  );
+
+  for (const cat of DSA_TOPICS) {
+    assert.ok(
+      CATEGORY_OVERVIEWS[cat.slug],
+      `CATEGORY_OVERVIEWS is missing entry for canonical category '${cat.slug}'`
+    );
+  }
+  for (const key of Object.keys(CATEGORY_OVERVIEWS)) {
+    assert.ok(
+      canonicalCatSlugs.has(key),
+      `CATEGORY_OVERVIEWS contains non-canonical category key '${key}'`
+    );
+  }
+
+  assert.equal(
+    EXPANDABLE_ROADMAP_TOPICS.length,
+    18,
+    `Expected 18 categories in EXPANDABLE_ROADMAP_TOPICS, got ${EXPANDABLE_ROADMAP_TOPICS.length}`
+  );
+  const roadmapSubCount = EXPANDABLE_ROADMAP_TOPICS.reduce(
+    (sum, t) => sum + (t.subtopics?.length || 0),
+    0
+  );
+  assert.equal(
+    roadmapSubCount,
+    85,
+    `Expected 85 subtopics in EXPANDABLE_ROADMAP_TOPICS, got ${roadmapSubCount}`
+  );
+
+  for (const node of ROADMAP_NODES) {
+    if (!node.href) continue;
+    const clean = node.href.replace(/^\//, "");
+    const parts = clean.split("/");
+    const valid =
+      (parts.length === 1 &&
+        (canonicalCatSlugs.has(parts[0]) ||
+          ["explore", "practice", "visualizers", "roadmap"].includes(parts[0]))) ||
+      (parts.length === 2 && canonicalSubSlugs.has(parts[1]));
+    assert.ok(valid, `ROADMAP_NODES '${node.id}' has invalid href '${node.href}'`);
   }
 });

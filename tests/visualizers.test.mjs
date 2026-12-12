@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import * as arr from "../lib/visualization-engine/arrayGenerators.js";
 import * as ds from "../lib/visualization-engine/dsGenerators.js";
 import * as ext from "../lib/visualization-engine/extendedGenerators.js";
+import {
+  VISUALIZER_REGISTRY,
+  getVisualizerConfig,
+  generateVisualizerSteps,
+} from "../lib/visualization-engine/visualizerRegistry.js";
 
 test("All 6 sorting visualizers sort unsorted, negative, duplicate, single, and empty arrays", () => {
   const fns = [
@@ -82,4 +87,17 @@ test("Extended visualizers handle default and edge-case inputs", () => {
     const steps = fn();
     assert.ok(Array.isArray(steps) && steps.length >= 3, `${name} failed on default input`);
   }
+});
+
+test("Visualizer registry resolves all canonical entries and rejects unsupported IDs safely", () => {
+  for (const id of Object.keys(VISUALIZER_REGISTRY)) {
+    const steps = generateVisualizerSteps(id, { safeArr: [12, 5, 8, 19, 3], target: 8 });
+    assert.ok(
+      Array.isArray(steps) && steps.length >= 1,
+      `Registry entry '${id}' failed to generate steps`
+    );
+  }
+
+  assert.equal(getVisualizerConfig("unknown-nonexistent-algo"), null);
+  assert.equal(generateVisualizerSteps("unknown-nonexistent-algo"), null);
 });

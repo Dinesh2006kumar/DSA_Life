@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/layout/Footer";
+import { STORAGE_KEYS, readStorageString, writeStorageString } from "@/lib/storage";
 
 const GlobalSearchModal = dynamic(
   () => import("@/components/navigation/GlobalSearchModal"),
@@ -20,12 +21,7 @@ export default function AppWrapper({ children }) {
   const [theme, setTheme] = useState("light");
 
   useEffect(() => {
-    let savedTheme = "light";
-    try {
-      savedTheme = localStorage.getItem("dsa_theme") || "light";
-    } catch {
-      savedTheme = "light";
-    }
+    const savedTheme = readStorageString(STORAGE_KEYS.THEME, "light");
     setTheme(savedTheme);
     if (savedTheme === "dark") {
       document.documentElement.classList.add("dark");
@@ -58,11 +54,7 @@ export default function AppWrapper({ children }) {
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
-    try {
-      localStorage.setItem("dsa_theme", nextTheme);
-    } catch {
-      // Ignore storage errors in restricted environments
-    }
+    writeStorageString(STORAGE_KEYS.THEME, nextTheme);
     if (nextTheme === "dark") {
       document.documentElement.classList.add("dark");
     } else {

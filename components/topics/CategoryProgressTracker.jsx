@@ -2,15 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { CheckCircle2, Circle } from "lucide-react";
-import { readStorageJSON, writeStorageJSON } from "@/lib/storage";
-
-const PROGRESS_KEY = "dsa_tree_roadmap_progress";
+import {
+  STORAGE_KEYS,
+  getProgressMap,
+  toggleProgressItem,
+  subscribeStorageKey,
+} from "@/lib/storage";
 
 export default function CategoryProgressTracker({ categoryTitle, subtopics = [] }) {
   const [progress, setProgress] = useState({});
 
   useEffect(() => {
-    setProgress(readStorageJSON(PROGRESS_KEY, {}));
+    setProgress(getProgressMap());
+    return subscribeStorageKey(STORAGE_KEYS.PROGRESS, () => {
+      setProgress(getProgressMap());
+    });
   }, []);
 
   const completedCount = subtopics.filter((sub) => !!progress[sub.id]).length;
@@ -18,9 +24,8 @@ export default function CategoryProgressTracker({ categoryTitle, subtopics = [] 
   const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
   const toggleSubtopic = (subId) => {
-    const updated = { ...progress, [subId]: !progress[subId] };
+    const { progress: updated } = toggleProgressItem(subId);
     setProgress(updated);
-    writeStorageJSON(PROGRESS_KEY, updated);
   };
 
   if (total === 0) return null;

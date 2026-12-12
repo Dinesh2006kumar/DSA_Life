@@ -1,16 +1,19 @@
 "use client";
 
-import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
-import { ALGORITHMS } from "@/data/algorithms";
-import { DSA_TOPICS } from "@/data/topics";
-import { readStorageJSON, writeStorageJSON } from "@/lib/storage";
+import {
+  STORAGE_KEYS,
+  getBookmarks,
+  toggleBookmarkItem,
+  getProgressMap,
+  toggleProgressItem,
+  subscribeStorageKey,
+} from "@/lib/storage";
 import {
   getWhyNeeded,
   getDryRun,
-  getRelatedLessons,
   getKeyTakeaways,
 } from "@/lib/lessonHelpers";
 import CodeBlock from "@/components/code/CodeBlock";
@@ -49,145 +52,61 @@ import {
 } from "lucide-react";
 
 // Default curated LeetCode problems mapped by topic or algorithm (fallback when lesson has no rich practiceProblems)
-const CURATED_LEETCODE_MAP = {
-  "binary-search": [
-    { title: "704. Binary Search", difficulty: "Easy", link: "https://leetcode.com/problems/binary-search/" },
-    { title: "33. Search in Rotated Sorted Array", difficulty: "Medium", link: "https://leetcode.com/problems/search-in-rotated-sorted-array/" },
-    { title: "4. Median of Two Sorted Arrays", difficulty: "Hard", link: "https://leetcode.com/problems/median-of-two-sorted-arrays/" }
-  ],
-  "linear-search": [
-    { title: "1295. Find Numbers with Even Number of Digits", difficulty: "Easy", link: "https://leetcode.com/problems/find-numbers-with-even-number-of-digits/" },
-    { title: "1672. Richest Customer Wealth", difficulty: "Easy", link: "https://leetcode.com/problems/richest-customer-wealth/" }
-  ],
-  "two-pointers": [
-    { title: "167. Two Sum II - Input Array Is Sorted", difficulty: "Medium", link: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" },
-    { title: "11. Container With Most Water", difficulty: "Medium", link: "https://leetcode.com/problems/container-with-most-water/" },
-    { title: "42. Trapping Rain Water", difficulty: "Hard", link: "https://leetcode.com/problems/trapping-rain-water/" }
-  ],
-  "sliding-window": [
-    { title: "643. Maximum Average Subarray I", difficulty: "Easy", link: "https://leetcode.com/problems/maximum-average-subarray-i/" },
-    { title: "3. Longest Substring Without Repeating Characters", difficulty: "Medium", link: "https://leetcode.com/problems/longest-substring-without-repeating-characters/" },
-    { title: "76. Minimum Window Substring", difficulty: "Hard", link: "https://leetcode.com/problems/minimum-window-substring/" }
-  ],
-  "prefix-sum": [
-    { title: "303. Range Sum Query - Immutable", difficulty: "Easy", link: "https://leetcode.com/problems/range-sum-query-immutable/" },
-    { title: "560. Subarray Sum Equals K", difficulty: "Medium", link: "https://leetcode.com/problems/subarray-sum-equals-k/" },
-    { title: "238. Product of Array Except Self", difficulty: "Medium", link: "https://leetcode.com/problems/product-of-array-except-self/" }
-  ],
-  "dutch-national-flag": [
-    { title: "75. Sort Colors", difficulty: "Medium", link: "https://leetcode.com/problems/sort-colors/" },
-    { title: "283. Move Zeroes", difficulty: "Easy", link: "https://leetcode.com/problems/move-zeroes/" }
-  ],
-  "kadanes-algorithm": [
-    { title: "53. Maximum Subarray", difficulty: "Medium", link: "https://leetcode.com/problems/maximum-subarray/" },
-    { title: "918. Maximum Sum Circular Subarray", difficulty: "Medium", link: "https://leetcode.com/problems/maximum-sum-circular-subarray/" }
-  ],
-  "palindrome-checking": [
-    { title: "125. Valid Palindrome", difficulty: "Easy", link: "https://leetcode.com/problems/valid-palindrome/" },
-    { title: "680. Valid Palindrome II", difficulty: "Easy", link: "https://leetcode.com/problems/valid-palindrome-ii/" },
-    { title: "5. Longest Palindromic Substring", difficulty: "Medium", link: "https://leetcode.com/problems/longest-palindromic-substring/" }
-  ],
-  "kmp-algorithm": [
-    { title: "28. Find the Index of the First Occurrence in a String", difficulty: "Easy", link: "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/" },
-    { title: "214. Shortest Palindrome", difficulty: "Hard", link: "https://leetcode.com/problems/shortest-palindrome/" }
-  ],
-  "singly-linked-list": [
-    { title: "206. Reverse Linked List", difficulty: "Easy", link: "https://leetcode.com/problems/reverse-linked-list/" },
-    { title: "876. Middle of the Linked List", difficulty: "Easy", link: "https://leetcode.com/problems/middle-of-the-linked-list/" },
-    { title: "141. Linked List Cycle", difficulty: "Easy", link: "https://leetcode.com/problems/linked-list-cycle/" }
-  ],
-  "stack-implementation": [
-    { title: "20. Valid Parentheses", difficulty: "Easy", link: "https://leetcode.com/problems/valid-parentheses/" },
-    { title: "155. Min Stack", difficulty: "Medium", link: "https://leetcode.com/problems/min-stack/" },
-    { title: "739. Daily Temperatures", difficulty: "Medium", link: "https://leetcode.com/problems/daily-temperatures/" }
-  ],
-  "queue-implementation": [
-    { title: "225. Implement Stack using Queues", difficulty: "Easy", link: "https://leetcode.com/problems/implement-stack-using-queues/" },
-    { title: "622. Design Circular Queue", difficulty: "Medium", link: "https://leetcode.com/problems/design-circular-queue/" },
-    { title: "239. Sliding Window Maximum", difficulty: "Hard", link: "https://leetcode.com/problems/sliding-window-maximum/" }
-  ],
-  "knapsack-01": [
-    { title: "416. Partition Equal Subset Sum", difficulty: "Medium", link: "https://leetcode.com/problems/partition-equal-subset-sum/" },
-    { title: "494. Target Sum", difficulty: "Medium", link: "https://leetcode.com/problems/target-sum/" },
-    { title: "322. Coin Change", difficulty: "Medium", link: "https://leetcode.com/problems/coin-change/" }
-  ]
-};
-
-export default function AlgorithmDetailPage() {
-  const params = useParams();
-  const { category, slug } = params;
-
-  const algo = ALGORITHMS[slug];
-  const currentTopic = DSA_TOPICS.find((t) => t.slug === category);
-
-  if (!algo || !currentTopic || algo.category !== category) {
-    notFound();
-  }
-
-  const currentSubtopicId = currentTopic?.subtopics?.find((s) => s.slug === slug)?.id || algo.id;
-
-  // Bookmarking & completion progress functionality
+export default function LessonDetailClient({
+  category,
+  algo,
+  currentSubtopicId,
+  prevAlgo,
+  nextAlgo,
+  relatedLinks = [],
+}) {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
   useEffect(() => {
-    const list = readStorageJSON("dsa_bookmarks", []);
-    setIsBookmarked(list.some((b) => b.id === algo.id));
-
-    const progress = readStorageJSON("dsa_tree_roadmap_progress", {});
-    setIsCompleted(!!progress[currentSubtopicId]);
+    const syncState = () => {
+      setIsBookmarked(getBookmarks().some((b) => b.id === algo.id));
+      setIsCompleted(!!getProgressMap()[currentSubtopicId]);
+    };
+    syncState();
+    const unsubBookmarks = subscribeStorageKey(STORAGE_KEYS.BOOKMARKS, syncState);
+    const unsubProgress = subscribeStorageKey(STORAGE_KEYS.PROGRESS, syncState);
+    return () => {
+      unsubBookmarks();
+      unsubProgress();
+    };
   }, [algo.id, currentSubtopicId]);
 
   const toggleCompletion = () => {
-    const progress = readStorageJSON("dsa_tree_roadmap_progress", {});
-    const next = !isCompleted;
-    const updated = { ...progress, [currentSubtopicId]: next };
+    const { isCompleted: next } = toggleProgressItem(currentSubtopicId);
     setIsCompleted(next);
-    writeStorageJSON("dsa_tree_roadmap_progress", updated);
   };
 
   const toggleBookmark = () => {
-    let list = readStorageJSON("dsa_bookmarks", []);
-
-    if (isBookmarked) {
-      list = list.filter((b) => b.id !== algo.id);
-      setIsBookmarked(false);
-    } else {
-      list.push({
-        id: algo.id,
-        title: algo.title,
-        category: algo.categoryTitle,
-        href: `/${algo.category}/${algo.slug}`
-      });
-      setIsBookmarked(true);
-    }
-    writeStorageJSON("dsa_bookmarks", list);
+    const { isBookmarked: next } = toggleBookmarkItem({
+      id: algo.id,
+      title: algo.title,
+      category: algo.categoryTitle,
+      href: `/${algo.category}/${algo.slug}`,
+    });
+    setIsBookmarked(next);
   };
 
-  const allCategoryAlgos = currentTopic?.subtopics || [];
-  const currentIndex = allCategoryAlgos.findIndex((s) => s.slug === slug);
-  const prevAlgo = currentIndex > 0 ? allCategoryAlgos[currentIndex - 1] : null;
-  const nextAlgo = currentIndex < allCategoryAlgos.length - 1 ? allCategoryAlgos[currentIndex + 1] : null;
-
-  // Practice problems: prefer lesson-specific rich problems, fallback to CURATED_LEETCODE_MAP
   const practiceProblems =
     algo.practiceProblems && algo.practiceProblems.length > 0
       ? algo.practiceProblems
-      : CURATED_LEETCODE_MAP[algo.id] || [
+      : [
           {
             title: `Search & Explore: ${algo.title}`,
             difficulty: algo.difficulty || "Medium",
-            link: "https://leetcode.com/problemset/all/"
-          }
+            link: "https://leetcode.com/problemset/all/",
+          },
         ];
 
-  // Lesson-specific concept tags ONLY (never inject unrelated global tags)
   const conceptTags = (
     algo.conceptTags || [algo.title, algo.subcategory, algo.categoryTitle]
   ).filter(Boolean);
 
-  // Resolve related algorithms with sequential fallback
-  const relatedLinks = getRelatedLessons(algo, currentTopic, ALGORITHMS, DSA_TOPICS);
   const whyNeeded = getWhyNeeded(algo);
   const dryRun = getDryRun(algo);
   const takeaways = getKeyTakeaways(algo);

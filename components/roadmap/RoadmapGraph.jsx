@@ -3,10 +3,10 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Check, Clock, ArrowDown, Lock, Sparkles, Star } from "lucide-react";
-import { ROADMAP_STAGES, ROADMAP_EDGES } from "@/data/roadmapData";
+import { ROADMAP_STAGES, ROADMAP_NODES, ROADMAP_EDGES } from "@/data/roadmapData";
 
 export default function RoadmapGraph({
-  nodes = [],
+  nodes = ROADMAP_NODES,
   edges = ROADMAP_EDGES,
   selectedNodeId,
   onSelectNode,

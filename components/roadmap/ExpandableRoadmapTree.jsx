@@ -37,6 +37,13 @@ import {
   ChevronsDownUp
 } from "lucide-react";
 import { EXPANDABLE_ROADMAP_TOPICS } from "@/data/expandableRoadmapData";
+import {
+  STORAGE_KEYS,
+  getProgressMap,
+  toggleProgressItem,
+  clearProgressMap,
+  subscribeStorageKey,
+} from "@/lib/storage";
 
 const ICON_MAP = {
   Compass,
@@ -72,18 +79,12 @@ export default function ExpandableRoadmapTree() {
   const [completedSubtopics, setCompletedSubtopics] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Load progress from localStorage on mount
+  // Load progress from localStorage on mount & sync across tabs/components
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("dsa_tree_roadmap_progress");
-        if (stored) {
-          setCompletedSubtopics(JSON.parse(stored));
-        }
-      } catch {
-        setCompletedSubtopics({});
-      }
-    }
+    setCompletedSubtopics(getProgressMap());
+    return subscribeStorageKey(STORAGE_KEYS.PROGRESS, () => {
+      setCompletedSubtopics(getProgressMap());
+    });
   }, []);
 
   // Toggle single topic expand/collapse
@@ -112,23 +113,14 @@ export default function ExpandableRoadmapTree() {
   const toggleSubtopicCompleted = (subtopicId, e) => {
     e.preventDefault();
     e.stopPropagation();
-    const updated = {
-      ...completedSubtopics,
-      [subtopicId]: !completedSubtopics[subtopicId]
-    };
+    const { progress: updated } = toggleProgressItem(subtopicId);
     setCompletedSubtopics(updated);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("dsa_tree_roadmap_progress", JSON.stringify(updated));
-    }
   };
 
   // Reset all progress
   const resetProgress = () => {
     if (confirm("Reset all marked progress in the learning tree?")) {
-      setCompletedSubtopics({});
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("dsa_tree_roadmap_progress");
-      }
+      setCompletedSubtopics(clearProgressMap());
     }
   };
 

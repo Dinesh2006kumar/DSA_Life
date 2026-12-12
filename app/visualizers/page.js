@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import AlgorithmVisualizerHub from "@/components/visualizers/AlgorithmVisualizerHub";
 import { DSA_TOPICS } from "@/data/topics";
-import { ALGORITHMS } from "@/data/algorithms";
+import { getVisualizerConfig } from "@/lib/visualization-engine/visualizerRegistry";
 import { PlaySquare, Filter, Sparkles } from "lucide-react";
 
 export default function VisualizersPage() {
@@ -14,11 +14,10 @@ export default function VisualizersPage() {
     () =>
       DSA_TOPICS.flatMap((topic) =>
         (topic.subtopics || [])
-          .map((sub) => ALGORITHMS[sub.slug])
-          .filter((algo) => algo?.hasVisualizer)
-          .map((algo) => ({
-            id: algo.slug,
-            title: algo.title,
+          .filter((sub) => Boolean(getVisualizerConfig(sub.slug)))
+          .map((sub) => ({
+            id: sub.slug,
+            title: sub.title,
             category: topic.slug,
             tag: topic.title,
           }))

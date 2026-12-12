@@ -3,7 +3,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import ExpandableRoadmapTree from "@/components/roadmap/ExpandableRoadmapTree";
-import { ROADMAP_NODES, ROADMAP_EDGES } from "@/data/roadmapData";
 import { GitBranch, Network, ListTree, Compass } from "lucide-react";
 
 const RoadmapGraph = dynamic(
@@ -78,8 +77,6 @@ export default function RoadmapPage() {
         <ExpandableRoadmapTree />
       ) : viewMode === "graph" ? (
         <RoadmapGraph
-          nodes={ROADMAP_NODES}
-          edges={ROADMAP_EDGES}
           userProgress={{}}
           recommendedNodeIds={["prog-basics"]}
           zoomLevel={0.85}
@@ -87,7 +84,6 @@ export default function RoadmapPage() {
         />
       ) : (
         <RoadmapCurriculumView
-          nodes={ROADMAP_NODES}
           userProgress={{}}
           onStatusChange={() => {}}
           onSelectNode={() => {}}

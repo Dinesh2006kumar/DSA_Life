@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
 import { DSA_TOPICS } from "@/data/topics";
+import { filterPracticeProblems } from "@/lib/practiceHelpers";
 import CodeBlock from "@/components/code/CodeBlock";
 import {
   Code,
@@ -42,18 +43,15 @@ export default function PracticePage() {
   }, [categoryCounts]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredProblems = PRACTICE_PROBLEMS.filter((p) => {
-    const matchesDiff =
-      selectedDifficulty === "all" || p.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
-    const matchesCat =
-      selectedCategory === "all" || p.category.toLowerCase() === selectedCategory.toLowerCase();
-    const matchesQuery =
-      normalizedQuery === "" ||
-      p.title.toLowerCase().includes(normalizedQuery) ||
-      p.pattern.toLowerCase().includes(normalizedQuery) ||
-      p.category.toLowerCase().includes(normalizedQuery);
-    return matchesDiff && matchesCat && matchesQuery;
-  });
+  const filteredProblems = useMemo(
+    () =>
+      filterPracticeProblems(PRACTICE_PROBLEMS, {
+        difficulty: selectedDifficulty,
+        category: selectedCategory,
+        query: searchQuery,
+      }),
+    [selectedDifficulty, selectedCategory, searchQuery]
+  );
 
   const hasActiveFilters =
     selectedDifficulty !== "all" || selectedCategory !== "all" || normalizedQuery !== "";

@@ -34,6 +34,27 @@ export default function AppWrapper({ children }) {
     }
   }, []);
 
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      const isTyping = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsBookmarksOpen(false);
+        setIsSearchOpen((prev) => !prev);
+      } else if (e.key === "/" && !isTyping && !isSearchOpen && !isBookmarksOpen) {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      } else if (e.key === "Escape") {
+        if (isSearchOpen) setIsSearchOpen(false);
+        if (isBookmarksOpen) setIsBookmarksOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [isSearchOpen, isBookmarksOpen]);
+
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);

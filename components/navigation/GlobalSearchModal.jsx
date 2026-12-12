@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, ArrowRight, BookOpen, PlaySquare, Code } from "lucide-react";
 import { DSA_TOPICS } from "@/data/topics";
@@ -10,6 +10,7 @@ import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
 export default function GlobalSearchModal({ isOpen, onClose }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -17,75 +18,72 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       setQuery("");
+      setActiveIndex(0);
     }
   }, [isOpen]);
 
-  // Close on Escape key or Ctrl+K toggle
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        if (isOpen) onClose();
-        else onClose(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   const normalizedQuery = query.toLowerCase().trim();
 
-  // Search in Algorithms
-  const matchingAlgorithms = Object.values(ALGORITHMS).filter((algo) => {
-    if (!normalizedQuery) return false;
-    return (
+  const { matchingAlgorithms, matchingTopics, matchingProblems, flatResults } = useMemo(() => {
+    if (!normalizedQuery) {
+      return { matchingAlgorithms: [], matchingTopics: [], matchingProblems: [], flatResults: [] };
+    }
+
+    const algos = Object.values(ALGORITHMS).filter((algo) =>
       algo.title.toLowerCase().includes(normalizedQuery) ||
       algo.subcategory.toLowerCase().includes(normalizedQuery) ||
       algo.categoryTitle.toLowerCase().includes(normalizedQuery) ||
-      algo.shortDescription.toLowerCase().includes(normalizedQuery)
+      algo.shortDescription.toLowerCase().includes(normalizedQuery) ||
+      (algo.conceptTags || []).some((tag) => tag.toLowerCase().includes(normalizedQuery))
     );
-  });
 
-  // Search in Topics & Subtopics
-  const matchingTopics = [];
-  if (normalizedQuery) {
+    const topics = [];
     DSA_TOPICS.forEach((topic) => {
       if (
         topic.title.toLowerCase().includes(normalizedQuery) ||
         topic.description.toLowerCase().includes(normalizedQuery)
       ) {
-        matchingTopics.push({
+        topics.push({
           title: topic.title,
           href: `/${topic.slug}`,
-          type: "Category"
+          type: "Category",
         });
       }
       topic.subtopics?.forEach((sub) => {
         if (sub.title.toLowerCase().includes(normalizedQuery)) {
-          matchingTopics.push({
+          topics.push({
             title: `${sub.title} (${topic.title})`,
             href: `/${topic.slug}/${sub.slug}`,
-            type: "Topic"
+            type: "Topic",
           });
         }
       });
     });
-  }
 
-  // Search in Practice Problems
-  const matchingProblems = PRACTICE_PROBLEMS.filter((p) => {
-    if (!normalizedQuery) return false;
-    return (
-      p.title.toLowerCase().includes(normalizedQuery) ||
-      p.category.toLowerCase().includes(normalizedQuery) ||
-      p.pattern.toLowerCase().includes(normalizedQuery)
+    const problems = PRACTICE_PROBLEMS.filter(
+      (p) =>
+        p.title.toLowerCase().includes(normalizedQuery) ||
+        p.category.toLowerCase().includes(normalizedQuery) ||
+        p.pattern.toLowerCase().includes(normalizedQuery)
     );
-  });
+
+    const flat = [
+      ...algos.map((a) => `/${a.category}/${a.slug}`),
+      ...topics.slice(0, 5).map((t) => t.href),
+      ...problems.map((p) => `/practice?problem=${p.id}`),
+    ];
+
+    return {
+      matchingAlgorithms: algos,
+      matchingTopics: topics,
+      matchingProblems: problems,
+      flatResults: flat,
+    };
+  }, [normalizedQuery]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [normalizedQuery]);
 
   const totalResults =
     matchingAlgorithms.length + matchingTopics.length + matchingProblems.length;
@@ -95,8 +93,35 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
     router.push(href);
   };
 
+  const handleInputKeyDown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      onClose();
+      return;
+    }
+    if (flatResults.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % flatResults.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + flatResults.length) % flatResults.length);
+    } else if (e.key === "Enter" && flatResults[activeIndex]) {
+      e.preventDefault();
+      handleSelect(flatResults[activeIndex]);
+    }
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-ink/40 dark:bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Search DSA topics and algorithms">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-4 bg-ink/40 dark:bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search DSA topics and algorithms"
+      onClick={onClose}
+    >
       <div
         className="w-full max-w-2xl rounded-2xl bg-cream dark:bg-[#0F1F1D] border border-cream-border dark:border-zinc-800 shadow-xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
@@ -109,6 +134,7 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             aria-label="Search algorithms, visualizers, data structures, and complexity"
             placeholder="Search algorithms, visualizers, data structures, complexity..."
             className="flex-1 bg-transparent text-sm text-ink dark:text-white placeholder-ink-muted dark:placeholder-zinc-400 focus:outline-none font-sans"
@@ -154,8 +180,17 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
           )}
 
           {normalizedQuery && totalResults === 0 && (
-            <div className="py-12 text-center text-ink-muted dark:text-zinc-400 text-sm font-sans">
-              No results found for &ldquo;<span className="text-ink dark:text-white font-medium">{query}</span>&rdquo;.
+            <div className="py-12 text-center text-ink-muted dark:text-zinc-400 text-sm font-sans space-y-3">
+              <p>
+                No results found for &ldquo;<span className="text-ink dark:text-white font-medium">{query}</span>&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-[#152E2A] border border-cream-border dark:border-zinc-700 text-lavender-700 dark:text-lavender-300 hover:border-lavender-500 transition cursor-pointer"
+              >
+                Clear search
+              </button>
             </div>
           )}
 

@@ -195,7 +195,7 @@ export default function AlgorithmDetailPage() {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* 0. Breadcrumb Navigation */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-ink-muted dark:text-zinc-400 mb-6">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-mono text-ink-muted dark:text-zinc-400 mb-6">
         <Link href="/" className="hover:text-lavender-600 dark:hover:text-white transition">
           Home
         </Link>
@@ -871,27 +871,48 @@ export default function AlgorithmDetailPage() {
         )}
 
         {/* Previous & Next Navigation */}
-        <div className="pt-8 border-t border-lavender-200/50 dark:border-zinc-800 flex items-center justify-between gap-4">
+        <div className="pt-8 border-t border-lavender-200/50 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {prevAlgo ? (
             <Link
               href={`/${category}/${prevAlgo.slug}`}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs min-w-0"
             >
-              <ArrowLeft className="w-4 h-4 text-lavender-500" /> Prev: {prevAlgo.title}
+              <ArrowLeft className="w-4 h-4 text-lavender-500 shrink-0" />
+              <span className="truncate">Prev: {prevAlgo.title}</span>
             </Link>
           ) : (
-            <div />
+            <Link
+              href={`/${category}`}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4 text-lavender-500 shrink-0" />
+              <span>{algo.categoryTitle} Overview</span>
+            </Link>
           )}
+
+          <Link
+            href="/practice"
+            className="text-center px-4 py-2.5 rounded-xl bg-cream/60 dark:bg-zinc-900/50 hover:bg-lavender-50 dark:hover:bg-zinc-800 border border-lavender-200/50 dark:border-zinc-700 text-lavender-700 dark:text-lavender-300 text-xs font-mono font-semibold transition"
+          >
+            Practice Problems
+          </Link>
 
           {nextAlgo ? (
             <Link
               href={`/${category}/${nextAlgo.slug}`}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+              className="flex items-center justify-end gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs min-w-0"
             >
-              Next: {nextAlgo.title} <ArrowRight className="w-4 h-4 text-lavender-500" />
+              <span className="truncate">Next: {nextAlgo.title}</span>
+              <ArrowRight className="w-4 h-4 text-lavender-500 shrink-0" />
             </Link>
           ) : (
-            <div />
+            <Link
+              href="/roadmap"
+              className="flex items-center justify-end gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#152E2A] hover:bg-cream dark:hover:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 text-ink dark:text-zinc-200 text-xs font-mono transition shadow-xs"
+            >
+              <span>View Roadmap</span>
+              <ArrowRight className="w-4 h-4 text-lavender-500 shrink-0" />
+            </Link>
           )}
         </div>
       </div>

@@ -27,8 +27,29 @@ export default function VisualizerShell({
 
   const speedOptions = [0.5, 1, 1.5, 2];
 
+  const handleKeyDown = (e) => {
+    const tag = e.target?.tagName?.toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === " " || e.key === "k") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepForward();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepBackward();
+    }
+  };
+
   return (
-    <div className="w-full rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200">
+    <div
+      role="region"
+      aria-label={title}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="w-full rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200"
+    >
       {/* Top Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/40 dark:bg-zinc-800/60">
         <div>

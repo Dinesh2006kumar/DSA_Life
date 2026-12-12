@@ -27,8 +27,15 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 12);
     };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   const navLinks = [

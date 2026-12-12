@@ -26,7 +26,13 @@ export default function BookmarksDrawer({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30 dark:bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Saved Bookmarks">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-ink/30 dark:bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Saved Bookmarks"
+      onClick={onClose}
+    >
       <div
         className="w-full max-w-sm h-full bg-cream dark:bg-[#0F1F1D] border-l border-cream-border dark:border-zinc-800 shadow-xl flex flex-col"
         onClick={(e) => e.stopPropagation()}

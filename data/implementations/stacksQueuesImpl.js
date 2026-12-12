@@ -197,9 +197,9 @@ public class ValidParentheses {
         String test2 = "([)]";
         String test3 = "{[]}";
 
-        System.out.println("\"" + test1 + "\" -> " + isValid(test1)); // true
-        System.out.println("\"" + test2 + "\" -> " + isValid(test2)); // false
-        System.out.println("\"" + test3 + "\" -> " + isValid(test3)); // true
+        System.out.println("\\\"" + test1 + "\\\" -> " + isValid(test1)); // true
+        System.out.println("\\\"" + test2 + "\\\" -> " + isValid(test2)); // false
+        System.out.println("\\\"" + test3 + "\\\" -> " + isValid(test3)); // true
     }
 }`,
     sampleInput: "s = '()[]{}', '([)]', '{[]}'",

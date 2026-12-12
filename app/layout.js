@@ -2,8 +2,27 @@ import "./globals.css";
 import AppWrapper from "@/components/layout/AppWrapper";
 
 export const metadata = {
-  title: "DSA Explorer – Interactive Data Structures and Algorithms",
-  description: "Learn Data Structures and Algorithms through warm editorial visual explanations, step-by-step animations, and Java implementations.",
+  metadataBase: new URL("https://dsa-learnit.vercel.app"),
+  title: {
+    default: "DSA LearnIt – Interactive Data Structures and Algorithms",
+    template: "%s | DSA LearnIt",
+  },
+  description:
+    "Learn Data Structures and Algorithms through interactive visualizations, step-by-step explanations, complexity analysis, and Java implementations.",
+  openGraph: {
+    title: "DSA LearnIt – Interactive Data Structures and Algorithms",
+    description:
+      "Master 18 core DSA topics and 85 algorithms with interactive step-by-step visualizers, Java code, and curated interview practice.",
+    url: "https://dsa-learnit.vercel.app",
+    siteName: "DSA LearnIt",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DSA LearnIt – Interactive Data Structures and Algorithms",
+    description:
+      "Interactive DSA learning platform with step-by-step visualizations and Java implementations.",
+  },
 };
 
 export default function RootLayout({ children }) {

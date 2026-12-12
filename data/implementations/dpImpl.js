@@ -438,14 +438,14 @@ public class Knapsack01 {
         System.out.println("String 1: " + s1);
         System.out.println("String 2: " + s2);
         System.out.println("LCS Length: " + res.length);
-        System.out.println("Reconstructed LCS String: \"" + res.sequence + "\"");
+        System.out.println("Reconstructed LCS String: \\\"" + res.sequence + "\\\"");
 
         System.out.println();
         String dna1 = "AGGTAB";
         String dna2 = "GXTXAYB";
         LCSResult dnaRes = findLCS(dna1, dna2);
         System.out.println("DNA 1: " + dna1 + " | DNA 2: " + dna2);
-        System.out.println("LCS Length: " + dnaRes.length + " | Sequence: \"" + dnaRes.sequence + "\"");
+        System.out.println("LCS Length: " + dnaRes.length + " | Sequence: \\\"" + dnaRes.sequence + "\\\"");
     }
 }`,
     sampleInput: "text1 = \"abcde\", text2 = \"ace\"; text1 = \"AGGTAB\", text2 = \"GXTXAYB\"",
@@ -696,7 +696,7 @@ public class CoinChange {
 
         int[] impossibleCoins = {2};
         int impossibleAmount = 3;
-        System.out.println("\nCoins: [2], Target: 3 -> Result: " +
+        System.out.println("\\nCoins: [2], Target: 3 -> Result: " +
             coinChangeMin(impossibleCoins, impossibleAmount) + " (Impossible)");
     }
 }`,

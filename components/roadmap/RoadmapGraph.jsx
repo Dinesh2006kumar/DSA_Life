@@ -102,7 +102,7 @@ export default function RoadmapGraph({
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
-      className={`relative w-full h-[680px] rounded-3xl bg-[#FAF7F0] dark:bg-[#211F1C] border border-[#E6DED3] dark:border-[#484139] shadow-warm overflow-hidden select-none cursor-grab active:cursor-grabbing`}
+      className={`relative w-full h-[680px] rounded-3xl bg-cream dark:bg-[#0F1F1D] border border-cream-border dark:border-zinc-800 shadow-sm overflow-hidden select-none cursor-grab active:cursor-grabbing`}
     >
       {/* Zoomable & Pannable Graph World */}
       <div
@@ -119,7 +119,7 @@ export default function RoadmapGraph({
           return (
             <div
               key={stage.id}
-              className="absolute left-6 right-6 rounded-3xl border border-dashed border-[#E6DED3] dark:border-[#3E3831] bg-white/40 dark:bg-[#292622]/30 pointer-events-none p-4"
+              className="absolute left-6 right-6 rounded-3xl border border-dashed border-cream-border dark:border-zinc-700 bg-white/40 dark:bg-[#152E2A]/30 pointer-events-none p-4"
               style={{
                 top: `${stage.yRange[0] - 20}px`,
                 height: `${height + 50}px`
@@ -129,10 +129,10 @@ export default function RoadmapGraph({
                 <span className={`px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase border ${stage.badgeClass}`}>
                   Stage {stage.number}
                 </span>
-                <span className="font-display font-bold text-xs text-espresso-primary dark:text-[#FAF7F0]">
+                <span className="font-display font-bold text-xs text-ink dark:text-white">
                   {stage.title}
                 </span>
-                <span className="text-[11px] font-sans text-espresso-muted hidden sm:inline">
+                <span className="text-[11px] font-sans text-ink-muted dark:text-zinc-400 hidden sm:inline">
                   — {stage.subtitle}
                 </span>
               </div>
@@ -158,7 +158,7 @@ export default function RoadmapGraph({
               <polygon points="0 0, 8 3, 0 6" fill="#C4BAAB" />
             </marker>
 
-            {/* Terracotta Highlighted arrowhead */}
+            {/* Highlighted arrowhead */}
             <marker
               id="arrowhead-highlight"
               markerWidth="9"
@@ -167,10 +167,10 @@ export default function RoadmapGraph({
               refY="3.5"
               orient="auto"
             >
-              <polygon points="0 0, 9 3.5, 0 7" fill="#E87945" />
+              <polygon points="0 0, 9 3.5, 0 7" fill="#34908B" />
             </marker>
 
-            {/* Sage Green Completed arrowhead */}
+            {/* Completed arrowhead */}
             <marker
               id="arrowhead-completed"
               markerWidth="8"
@@ -179,7 +179,7 @@ export default function RoadmapGraph({
               refY="3"
               orient="auto"
             >
-              <polygon points="0 0, 8 3, 0 6" fill="#6F8C5C" />
+              <polygon points="0 0, 8 3, 0 6" fill="#059669" />
             </marker>
           </defs>
 
@@ -206,12 +206,12 @@ export default function RoadmapGraph({
             let marker = "url(#arrowhead-default)";
 
             if (isHighlighted) {
-              strokeColor = "#E87945";
+              strokeColor = "#34908B";
               strokeWidth = "3.5";
               strokeDash = "6 3";
               marker = "url(#arrowhead-highlight)";
             } else if (isCompletedEdge) {
-              strokeColor = "#8EAA7B";
+              strokeColor = "#10B981";
               strokeWidth = "2.5";
               marker = "url(#arrowhead-completed)";
             }
@@ -253,18 +253,18 @@ export default function RoadmapGraph({
                 e.stopPropagation();
                 onSelectNode(node);
               }}
-              className={`absolute w-[190px] p-3 rounded-2xl cursor-pointer transition-all duration-200 shadow-warm-sm hover:shadow-warm ${
+              className={`absolute w-[190px] p-3 rounded-2xl cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md ${
                 isSelected
-                  ? "bg-terracotta-50/80 dark:bg-[#3D2C23] border-2 border-terracotta ring-2 ring-terracotta/40 scale-105 z-20"
+                  ? "bg-lavender-50 dark:bg-lavender-950/60 border-2 border-lavender-600 ring-2 ring-lavender-500/40 scale-105 z-20"
                   : isPathNode
-                  ? "bg-white dark:bg-[#34302B] border-2 border-terracotta z-10"
+                  ? "bg-white dark:bg-[#152E2A] border-2 border-lavender-600 z-10"
                   : status === "completed"
-                  ? "bg-[#F4F8F1] dark:bg-[#25331E] border-2 border-[#A8C69A] dark:border-[#3E5232]"
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-700"
                   : status === "in_progress"
-                  ? "bg-[#FCF5F1] dark:bg-[#38281F] border-2 border-terracotta"
+                  ? "bg-lavender-50/70 dark:bg-lavender-950/30 border-2 border-lavender-500"
                   : isRecommendedNext
-                  ? "bg-white dark:bg-[#292622] border-2 border-dashed border-terracotta z-10"
-                  : "bg-white dark:bg-[#292622] border border-[#E6DED3] dark:border-[#484139] hover:border-terracotta/60"
+                  ? "bg-white dark:bg-[#152E2A] border-2 border-dashed border-lavender-500 z-10"
+                  : "bg-white dark:bg-[#152E2A] border border-cream-border dark:border-zinc-700 hover:border-lavender-500/60"
               }`}
               style={{
                 left: `${node.x}px`,
@@ -273,53 +273,53 @@ export default function RoadmapGraph({
             >
               {/* Special Badges: START HERE or RECOMMENDED NEXT */}
               {isStart && (
-                <div className="absolute -top-3 left-3 px-2 py-0.5 rounded-full bg-terracotta text-white font-mono text-[9px] font-bold tracking-wider shadow-citrus flex items-center gap-1 uppercase">
+                <div className="absolute -top-3 left-3 px-2 py-0.5 rounded-full bg-lavender-600 text-white font-mono text-[9px] font-bold tracking-wider shadow-sm flex items-center gap-1 uppercase">
                   <Star className="w-2.5 h-2.5 fill-current" /> Start Here
                 </div>
               )}
 
               {isRecommendedNext && !isStart && (
-                <div className="absolute -top-2.5 right-2 px-2 py-0.5 rounded-full bg-terracotta text-white font-mono text-[8px] font-bold uppercase shadow-sm flex items-center gap-1">
+                <div className="absolute -top-2.5 right-2 px-2 py-0.5 rounded-full bg-lavender-600 text-white font-mono text-[8px] font-bold uppercase shadow-sm flex items-center gap-1">
                   <Sparkles className="w-2.5 h-2.5" /> Next
                 </div>
               )}
 
               {/* Status Header */}
               <div className="flex items-center justify-between gap-1 mb-1.5">
-                <span className="font-mono text-[9px] text-espresso-muted uppercase font-semibold">
+                <span className="font-mono text-[9px] text-ink-muted dark:text-zinc-400 uppercase font-semibold">
                   Stage 0{node.stage}
                 </span>
 
                 {status === "completed" ? (
-                  <span className="flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-[#D8E6CE] dark:bg-[#334629] text-sage-darkText dark:text-sage text-[9px] font-mono font-bold">
+                  <span className="flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[9px] font-mono font-bold">
                     <Check className="w-2.5 h-2.5 stroke-[3]" /> Done
                   </span>
                 ) : status === "in_progress" ? (
-                  <span className="px-1.5 py-0.2 rounded-md bg-terracotta-100 text-terracotta text-[9px] font-mono font-bold">
+                  <span className="px-1.5 py-0.2 rounded-md bg-lavender-100 dark:bg-lavender-900/60 text-lavender-700 dark:text-lavender-300 text-[9px] font-mono font-bold">
                     Learning
                   </span>
                 ) : prereqsPending ? (
-                  <span className="flex items-center gap-0.5 text-[9px] font-mono text-espresso-muted" title="Prerequisites pending">
+                  <span className="flex items-center gap-0.5 text-[9px] font-mono text-ink-muted dark:text-zinc-400" title="Prerequisites pending">
                     <Lock className="w-2.5 h-2.5 opacity-60" />
                   </span>
                 ) : (
-                  <span className="text-[9px] font-mono text-espresso-muted">
+                  <span className="text-[9px] font-mono text-ink-muted dark:text-zinc-400">
                     {node.difficulty}
                   </span>
                 )}
               </div>
 
               {/* Title */}
-              <h4 className="font-display font-bold text-xs text-espresso-primary dark:text-[#FAF7F0] line-clamp-2 leading-tight">
+              <h4 className="font-display font-bold text-xs text-ink dark:text-white line-clamp-2 leading-tight">
                 {node.title}
               </h4>
 
               {/* Footer info: Estimated Time */}
-              <div className="mt-2 pt-1.5 border-t border-[#E6DED3]/80 dark:border-[#484139]/80 flex items-center justify-between text-[10px] font-mono text-espresso-muted">
+              <div className="mt-2 pt-1.5 border-t border-cream-border/80 dark:border-zinc-700/80 flex items-center justify-between text-[10px] font-mono text-ink-muted dark:text-zinc-400">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-terracotta" /> {node.estimatedTime || "3 days"}
+                  <Clock className="w-3 h-3 text-lavender-600 dark:text-lavender-400" /> {node.estimatedTime || "3 days"}
                 </span>
-                <span className="text-terracotta font-semibold">
+                <span className="text-lavender-600 dark:text-lavender-400 font-semibold">
                   {node.concepts?.length || 0} topics
                 </span>
               </div>

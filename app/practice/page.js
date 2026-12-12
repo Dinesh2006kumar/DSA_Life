@@ -139,6 +139,7 @@ export default function PracticePage() {
               <button
                 key={d}
                 onClick={() => setSelectedDifficulty(d)}
+                aria-pressed={selectedDifficulty.toLowerCase() === d.toLowerCase()}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition border font-sans cursor-pointer ${
                   selectedDifficulty.toLowerCase() === d.toLowerCase()
                     ? "bg-lavender-600 text-white border-lavender-600 shadow-xs"
@@ -160,6 +161,7 @@ export default function PracticePage() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
+              aria-pressed={selectedCategory === cat}
               className={`px-3 py-1 rounded-lg text-xs font-mono transition border cursor-pointer ${
                 selectedCategory === cat
                   ? "bg-lavender-100 dark:bg-lavender-900/60 text-lavender-700 dark:text-lavender-200 border-lavender-400 font-bold"

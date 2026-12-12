@@ -739,7 +739,7 @@ public class TopologicalSort {
         cyclicAdj.get(1).add(2);
         cyclicAdj.get(2).add(0); // Cycle!
 
-        System.out.println("\nTesting Cyclic Graph:");
+        System.out.println("\\nTesting Cyclic Graph:");
         kahnsAlgorithm(V2, cyclicAdj);
     }
 }`,

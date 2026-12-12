@@ -832,7 +832,7 @@ return slow`,
     commonMistakes: [
       { mistake: "Confusing total tree nodes (time) with tree height (stack space).", fix: "Time = total nodes O(2^n); Space = max depth O(n)." }
     ],
-    relatedAlgorithms: ["recursion-basics", "fibonacci-dp", "subsets"],
+    relatedAlgorithms: ["recursion-basics", "climbing-stairs", "subsets-power-set"],
     practiceProblems: [
       { title: "509. Fibonacci Number", difficulty: "Easy", link: "https://leetcode.com/problems/fibonacci-number/" }
     ]
@@ -1072,7 +1072,7 @@ public class CombinationSum {
     commonMistakes: [
       { mistake: "Looping from `0` instead of `start`.", fix: "Looping from `0` generates duplicate permutations `[2,2,3]` and `[2,3,2]`." }
     ],
-    relatedAlgorithms: ["subsets", "permutations", "coin-change"],
+    relatedAlgorithms: ["subsets-power-set", "permutations", "coin-change"],
     practiceProblems: [
       { title: "39. Combination Sum", difficulty: "Medium", link: "https://leetcode.com/problems/combination-sum/" },
       { title: "40. Combination Sum II", difficulty: "Medium", link: "https://leetcode.com/problems/combination-sum-ii/" }

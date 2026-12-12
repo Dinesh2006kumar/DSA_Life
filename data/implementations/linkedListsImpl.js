@@ -128,7 +128,7 @@ class LinkedList:
         list.insertAtTail(40);
         list.display(); // 10 -> 20 -> 30 -> 40 -> null
 
-        System.out.println("\n--- Deletion Operation (Delete 20) ---");
+        System.out.println("\\n--- Deletion Operation (Delete 20) ---");
         list.deleteByValue(20);
         list.display(); // 10 -> 30 -> 40 -> null
     }

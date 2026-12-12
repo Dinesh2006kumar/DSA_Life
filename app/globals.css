@@ -119,3 +119,9 @@ code, pre, .font-mono {
 .interactive-tag:hover {
   transform: scale(1.04);
 }
+
+/* Keyboard focus visibility */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--lavender-deep);
+  outline-offset: 2px;
+}

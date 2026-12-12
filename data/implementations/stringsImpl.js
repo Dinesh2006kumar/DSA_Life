@@ -69,7 +69,7 @@ export const STRINGS_IMPLEMENTATIONS = {
 
         String sentence = "DSA Explorer Platform";
         int[] counts = countVowelsAndConsonants(sentence);
-        System.out.println("Sentence: \"" + sentence + "\"");
+        System.out.println("Sentence: \\\"" + sentence + "\\\"");
         System.out.println("Vowels: " + counts[0] + " | Consonants: " + counts[1]);
     }
 }`,
@@ -170,8 +170,8 @@ export const STRINGS_IMPLEMENTATIONS = {
         String test1 = "A man, a plan, a canal: Panama";
         String test2 = "race a car";
 
-        System.out.println("\"" + test1 + "\" -> " + isPalindrome(test1)); // true
-        System.out.println("\"" + test2 + "\" -> " + isPalindrome(test2)); // false
+        System.out.println("\\\"" + test1 + "\\\" -> " + isPalindrome(test1)); // true
+        System.out.println("\\\"" + test2 + "\\\" -> " + isPalindrome(test2)); // false
     }
 }`,
     sampleInput: "s = 'A man, a plan, a canal: Panama'",
@@ -260,8 +260,8 @@ export const STRINGS_IMPLEMENTATIONS = {
         String s1 = "anagram", t1 = "nagaram";
         String s2 = "rat", t2 = "car";
 
-        System.out.println("isAnagram(\"" + s1 + "\", \"" + t1 + "\"): " + isAnagram(s1, t1)); // true
-        System.out.println("isAnagram(\"" + s2 + "\", \"" + t2 + "\"): " + isAnagram(s2, t2)); // false
+        System.out.println("isAnagram(\\\"" + s1 + "\\\", \\\"" + t1 + "\\\"): " + isAnagram(s1, t1)); // true
+        System.out.println("isAnagram(\\\"" + s2 + "\\\", \\\"" + t2 + "\\\"): " + isAnagram(s2, t2)); // false
     }
 }`,
     sampleInput: "s = 'anagram', t = 'nagaram'",
@@ -380,8 +380,8 @@ export const STRINGS_IMPLEMENTATIONS = {
         String pattern = "ABABCABAB";
 
         int index = strStr(text, pattern);
-        System.out.println("Text:    \"" + text + "\"");
-        System.out.println("Pattern: \"" + pattern + "\"");
+        System.out.println("Text:    \\\"" + text + "\\\"");
+        System.out.println("Pattern: \\\"" + pattern + "\\\"");
         System.out.println("Match found at index: " + index);
     }
 }`,
@@ -582,8 +582,8 @@ export const STRINGS_IMPLEMENTATIONS = {
         String[] words1 = {"flower", "flow", "flight"};
         String[] words2 = {"dog", "racecar", "car"};
 
-        System.out.println("LCP for [flower, flow, flight]: \"" + longestCommonPrefix(words1) + "\""); // "fl"
-        System.out.println("LCP for [dog, racecar, car]:     \"" + longestCommonPrefix(words2) + "\""); // ""
+        System.out.println("LCP for [flower, flow, flight]: \\\"" + longestCommonPrefix(words1) + "\\\""); // "fl"
+        System.out.println("LCP for [dog, racecar, car]:     \\\"" + longestCommonPrefix(words2) + "\\\""); // ""
     }
 }`,
     sampleInput: "strs = ['flower', 'flow', 'flight']",

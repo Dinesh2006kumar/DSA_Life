@@ -4,6 +4,7 @@ import { DSA_TOPICS } from "@/data/topics";
 import { ALGORITHMS } from "@/data/algorithms";
 import { CATEGORY_OVERVIEWS } from "@/data/categoryOverviews";
 import CategoryOverviewDetails from "@/components/topics/CategoryOverviewDetails";
+import CategoryProgressTracker from "@/components/topics/CategoryProgressTracker";
 import {
   ArrowRight,
   PlaySquare,
@@ -19,6 +20,18 @@ export function generateStaticParams() {
   return DSA_TOPICS.map((topic) => ({
     category: topic.slug
   }));
+}
+
+export function generateMetadata({ params }) {
+  const topic = DSA_TOPICS.find((t) => t.slug === params.category);
+  if (!topic) {
+    return { title: "Topic Not Found" };
+  }
+  return {
+    title: `${topic.title} – DSA Curriculum`,
+    description: topic.description,
+    alternates: { canonical: `/${topic.slug}` },
+  };
 }
 
 export default function CategoryOverviewPage({ params }) {
@@ -142,6 +155,9 @@ export default function CategoryOverviewPage({ params }) {
         prevTopic={prevTopic}
         nextTopic={nextTopic}
       />
+
+      {/* Category Progress Tracker */}
+      <CategoryProgressTracker categoryTitle={topic.title} subtopics={topic.subtopics} />
 
       {/* Dedicated Subtopic Lessons */}
       {categoryAlgos.length > 0 && (

@@ -3,44 +3,28 @@
 import { useState, useMemo } from "react";
 import AlgorithmVisualizerHub from "@/components/visualizers/AlgorithmVisualizerHub";
 import { DSA_TOPICS } from "@/data/topics";
+import { ALGORITHMS } from "@/data/algorithms";
 import { PlaySquare, Filter, Sparkles } from "lucide-react";
 
 export default function VisualizersPage() {
   const [selectedAlgo, setSelectedAlgo] = useState("binary-search");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
-  const visualizersList = [
-    { id: "binary-search", title: "Binary Search", category: "searching", tag: "Searching" },
-    { id: "linear-search", title: "Linear Search", category: "searching", tag: "Searching" },
-    { id: "lower-upper-bound", title: "Lower & Upper Bound", category: "searching", tag: "Searching" },
-    { id: "two-pointers", title: "Two Pointers Technique", category: "arrays", tag: "Arrays" },
-    { id: "sliding-window", title: "Sliding Window", category: "arrays", tag: "Arrays" },
-    { id: "prefix-sum", title: "Prefix Sum & Range Query", category: "arrays", tag: "Arrays" },
-    { id: "dutch-national-flag", title: "Dutch National Flag", category: "arrays", tag: "Arrays" },
-    { id: "kadanes-algorithm", title: "Kadane's Subarray Sum", category: "arrays", tag: "Arrays" },
-    { id: "bubble-sort", title: "Bubble Sort", category: "sorting", tag: "Sorting" },
-    { id: "selection-sort", title: "Selection Sort", category: "sorting", tag: "Sorting" },
-    { id: "insertion-sort", title: "Insertion Sort", category: "sorting", tag: "Sorting" },
-    { id: "merge-sort", title: "Merge Sort", category: "sorting", tag: "Sorting" },
-    { id: "quick-sort", title: "Quick Sort", category: "sorting", tag: "Sorting" },
-    { id: "heap-sort", title: "Heap Sort", category: "sorting", tag: "Sorting" },
-    { id: "palindrome-checking", title: "Palindrome Checking", category: "strings", tag: "Strings" },
-    { id: "kmp-algorithm", title: "KMP & LPS Array", category: "strings", tag: "Strings" },
-    { id: "singly-linked-list", title: "Linked List Reversal & Traversal", category: "linked-lists", tag: "Linked Lists" },
-    { id: "stack-implementation", title: "Stack Push & Pop", category: "stacks", tag: "Stacks" },
-    { id: "balanced-parentheses", title: "Balanced Parentheses", category: "stacks", tag: "Stacks" },
-    { id: "next-greater-element", title: "Next Greater Element", category: "stacks", tag: "Stacks" },
-    { id: "queue-implementation", title: "Queue & Circular Buffer", category: "queues", tag: "Queues" },
-    { id: "recursion-tree", title: "Recursion Tree Call Stack", category: "recursion", tag: "Recursion" },
-    { id: "n-queens", title: "N-Queens Chessboard", category: "backtracking", tag: "Backtracking" },
-    { id: "binary-tree-traversals", title: "Binary Tree Traversals", category: "trees", tag: "Trees" },
-    { id: "bfs-traversal", title: "Graph BFS Exploration", category: "graphs", tag: "Graphs" },
-    { id: "dfs-traversal", title: "Graph DFS Exploration", category: "graphs", tag: "Graphs" },
-    { id: "dijkstras-algorithm", title: "Dijkstra's Shortest Path", category: "graphs", tag: "Graphs" },
-    { id: "knapsack-01", title: "0/1 Knapsack DP Table", category: "dynamic-programming", tag: "Dynamic Programming" },
-    { id: "climbing-stairs", title: "Climbing Stairs 1D DP", category: "dynamic-programming", tag: "Dynamic Programming" },
-    { id: "longest-common-subsequence", title: "Longest Common Subsequence (LCS)", category: "dynamic-programming", tag: "Dynamic Programming" }
-  ];
+  const visualizersList = useMemo(
+    () =>
+      DSA_TOPICS.flatMap((topic) =>
+        (topic.subtopics || [])
+          .map((sub) => ALGORITHMS[sub.slug])
+          .filter((algo) => algo?.hasVisualizer)
+          .map((algo) => ({
+            id: algo.slug,
+            title: algo.title,
+            category: topic.slug,
+            tag: topic.title,
+          }))
+      ),
+    []
+  );
 
   const categories = useMemo(() => {
     const present = new Set(visualizersList.map((v) => v.category));

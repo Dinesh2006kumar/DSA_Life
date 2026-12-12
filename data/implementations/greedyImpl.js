@@ -520,13 +520,13 @@ public class HuffmanCoding {
         System.out.println("Character Frequencies: [a:5, b:9, c:12, d:13, e:16, f:45]");
         Map<Character, String> codes = generateHuffmanCodes(chars, freqs);
 
-        System.out.println("\nGenerated Variable-Length Prefix Codes:");
+        System.out.println("\\nGenerated Variable-Length Prefix Codes:");
         for (Map.Entry<Character, String> entry : codes.entrySet()) {
             System.out.printf("  Char '%c' (Freq: %2d) -> Code: %-6s (Length: %d bits)%n",
                 entry.getKey(), getFreq(entry.getKey(), chars, freqs), entry.getValue(), entry.getValue().length());
         }
 
-        System.out.println("\nNotice that the most frequent character ('f', freq 45) gets the shortest code (1 bit)!");
+        System.out.println("\\nNotice that the most frequent character ('f', freq 45) gets the shortest code (1 bit)!");
     }
 
     private static int getFreq(char c, char[] chars, int[] freqs) {

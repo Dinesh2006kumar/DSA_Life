@@ -1,11 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import ExpandableRoadmapTree from "@/components/roadmap/ExpandableRoadmapTree";
-import RoadmapGraph from "@/components/roadmap/RoadmapGraph";
-import RoadmapCurriculumView from "@/components/roadmap/RoadmapCurriculumView";
 import { ROADMAP_NODES, ROADMAP_EDGES } from "@/data/roadmapData";
 import { GitBranch, Network, ListTree, Compass } from "lucide-react";
+
+const RoadmapGraph = dynamic(
+  () => import("@/components/roadmap/RoadmapGraph"),
+  { ssr: false }
+);
+const RoadmapCurriculumView = dynamic(
+  () => import("@/components/roadmap/RoadmapCurriculumView"),
+  { ssr: false }
+);
 
 export default function RoadmapPage() {
   const [viewMode, setViewMode] = useState("tree"); // "tree" (default), "graph", "curriculum"

@@ -98,6 +98,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
             onClick={onOpenSearch}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono bg-white dark:bg-zinc-800 text-ink-muted dark:text-zinc-400 border border-lavender-200/60 dark:border-zinc-700 hover:border-lavender-400 transition shadow-xs cursor-pointer"
             title="Search DSA topics (Press Ctrl+K or /)"
+            aria-label="Search DSA topics"
           >
             <Search className="w-3.5 h-3.5 text-lavender-500" />
             <span className="hidden sm:inline">Search...</span>
@@ -111,6 +112,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
             onClick={onOpenBookmarks}
             className="p-2 rounded-xl text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-white bg-white dark:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 hover:border-lavender-400 transition shadow-xs cursor-pointer"
             title="Saved algorithms"
+            aria-label="Open saved algorithms"
           >
             <Bookmark className="w-4 h-4" />
           </button>
@@ -120,6 +122,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
             onClick={onToggleTheme}
             className="p-2 rounded-xl text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-white bg-white dark:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700 hover:border-lavender-400 transition shadow-xs cursor-pointer"
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
             {theme === "dark" ? (
               <Sun className="w-4 h-4 text-amber-400" />
@@ -133,6 +136,7 @@ export default function Navbar({ onOpenSearch, onOpenBookmarks, theme, onToggleT
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 rounded-xl text-ink dark:text-white bg-white dark:bg-zinc-800 border border-lavender-200/60 dark:border-zinc-700"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>

@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import dynamic from "next/dynamic";
 import VisualizerShell from "./VisualizerShell";
-import ArrayVisualizer from "./ArrayVisualizer";
-import LinkedListVisualizer from "./LinkedListVisualizer";
-import StackVisualizer from "./StackVisualizer";
-import QueueVisualizer from "./QueueVisualizer";
-import TreeVisualizer from "./TreeVisualizer";
-import GraphVisualizer from "./GraphVisualizer";
-import DPVisualizer from "./DPVisualizer";
 import VisualizerExplanation from "./VisualizerExplanation";
 import { usePlayback } from "@/hooks/usePlayback";
+
+const ArrayVisualizer = dynamic(() => import("./ArrayVisualizer"), { ssr: false });
+const LinkedListVisualizer = dynamic(() => import("./LinkedListVisualizer"), { ssr: false });
+const StackVisualizer = dynamic(() => import("./StackVisualizer"), { ssr: false });
+const QueueVisualizer = dynamic(() => import("./QueueVisualizer"), { ssr: false });
+const TreeVisualizer = dynamic(() => import("./TreeVisualizer"), { ssr: false });
+const GraphVisualizer = dynamic(() => import("./GraphVisualizer"), { ssr: false });
+const DPVisualizer = dynamic(() => import("./DPVisualizer"), { ssr: false });
 import {
   generateLinearSearchSteps,
   generateBinarySearchSteps,

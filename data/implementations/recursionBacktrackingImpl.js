@@ -77,7 +77,7 @@ public class SubsetsPowerSet {
         System.out.println(backtrackResult);
 
         List<List<Integer>> bitmaskResult = subsetsBitmask(nums);
-        System.out.println("\nSubsets generated via Bitmask (Count: " + bitmaskResult.size() + "):");
+        System.out.println("\\nSubsets generated via Bitmask (Count: " + bitmaskResult.size() + "):");
         System.out.println(bitmaskResult);
     }
 }`,
@@ -213,7 +213,7 @@ public class Permutations {
             System.out.println("  " + p);
         }
 
-        System.out.println("\nPermute In-Place Swap verification matches size: " + permuteSwap(nums).size());
+        System.out.println("\\nPermute In-Place Swap verification matches size: " + permuteSwap(nums).size());
     }
 }`,
     sampleInput: "nums = [1, 2, 3]",
@@ -352,7 +352,7 @@ public class NQueens {
 
         System.out.println("Total distinct solutions for " + n + "-Queens: " + solutions.size());
         for (int idx = 0; idx < solutions.size(); idx++) {
-            System.out.println("\nSolution #" + (idx + 1) + ":");
+            System.out.println("\\nSolution #" + (idx + 1) + ":");
             for (String row : solutions.get(idx)) {
                 System.out.println("  " + row);
             }
@@ -499,7 +499,7 @@ public class NQueens {
 
         solveSudoku(puzzle);
 
-        System.out.println("\nSolved Sudoku Board:");
+        System.out.println("\\nSolved Sudoku Board:");
         printBoard(puzzle);
     }
 }`,

@@ -651,7 +651,7 @@ O(2^n):     fibonacciRecursive(n)`,
         long fact4 = factorial(4, 0);
         System.out.println("Final Result: 4! = " + fact4);
 
-        System.out.println("\n=== Fast Power Recursion: 2^10 ===");
+        System.out.println("\\n=== Fast Power Recursion: 2^10 ===");
         System.out.printf("2^10 = %.0f (Computed in logarithmic recursive steps)%n", power(2.0, 10));
     }
 }`,
@@ -771,7 +771,7 @@ public class IterationVsRecursion {
         System.out.println("Iterative Result: " + fibIter + " | Time: " + (endIter - startIter) + " ns");
         System.out.println("Recursive Result: " + fibRec + " | Time: " + (endRec - startRec) + " ns");
 
-        System.out.println("\nTesting Explicit Stack Conversion:");
+        System.out.println("\\nTesting Explicit Stack Conversion:");
         traverseTreeIterative(5);
     }
 }`,

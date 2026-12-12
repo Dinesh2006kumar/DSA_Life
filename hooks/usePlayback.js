@@ -20,6 +20,7 @@ export function usePlayback(steps = [], initialSpeed = 1) {
   }, []);
 
   const play = useCallback(() => {
+    if (totalSteps <= 1) return;
     if (currentStepIndex >= totalSteps - 1) {
       setCurrentStepIndex(0);
     }
@@ -58,6 +59,11 @@ export function usePlayback(steps = [], initialSpeed = 1) {
   // Handle auto-playing with variable speed
   useEffect(() => {
     if (!isPlaying) return;
+
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
 
     // Speed interval: base is 1000ms / speed
     const intervalMs = Math.max(200, Math.round(900 / speed));

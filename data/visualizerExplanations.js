@@ -1,6 +1,33 @@
 // Comprehensive structured explanations for each algorithm visualizer
 
+import { ALGORITHMS } from "./algorithms.js";
+
 export const VISUALIZER_EXPLANATIONS = {
+  "linear-search": {
+    what: "Linear Search sequentially inspects each element in an array from index 0 to the end until it finds the target value or exhausts all elements.",
+    why: "It works on any unsorted collection or data stream without requiring preprocessing or extra memory.",
+    how: "1. Start at index i = 0.\n2. Compare arr[i] with the target value.\n3. If arr[i] == target, return i immediately.\n4. Otherwise increment i and repeat until the end of the array; return -1 if not found.",
+    walkthrough: "Each step highlights the current index being checked. If it does not match the target, the pointer advances by 1 until either the target turns green (found) or all elements are checked.",
+    whenToUse: "When the array is small, unsorted, or only searched once (so sorting beforehand would cost more than a linear scan).",
+    edgeCases: [
+      "Empty array returns -1 immediately.",
+      "Target at index 0 finishes in O(1) time.",
+      "Unsorted inputs and duplicate values are supported (returns the first match)."
+    ],
+    timeComplexity: {
+      best: "O(1) — Target is at index 0.",
+      average: "O(n) — Target is near the middle.",
+      worst: "O(n) — Target is at the last index or absent."
+    },
+    spaceComplexity: "O(1) — Constant auxiliary space; uses only a loop index variable.",
+    advantages: [
+      "Does not require sorted input.",
+      "Zero extra memory (O(1) auxiliary space) and works on linked lists or streams."
+    ],
+    limitations: [
+      "O(n) worst-case time makes it slower than Binary Search on large sorted datasets."
+    ]
+  },
   "binary-search": {
     what: "Binary Search is an optimal divide-and-conquer algorithm designed to locate a specific target element within a sorted array in logarithmic time.",
     why: "Unlike linear search which inspects elements sequentially in O(n) time, binary search halves the remaining search interval in every step. For 1,000,000 elements, linear search takes up to 1,000,000 checks, while binary search takes at most 20 checks.",
@@ -190,36 +217,42 @@ export const VISUALIZER_EXPLANATIONS = {
   }
 };
 
-// Generic fallback generator for any algorithm
+// Derive accurate fallback from canonical ALGORITHMS data when no custom visualizer explanation exists
 export function getExplanationForAlgorithm(algoId, title) {
   if (VISUALIZER_EXPLANATIONS[algoId]) {
     return VISUALIZER_EXPLANATIONS[algoId];
   }
 
+  const lesson = ALGORITHMS[algoId];
+  if (lesson) {
+    return {
+      what: lesson.shortDescription || lesson.problemStatement,
+      why: lesson.whyNeeded?.whyIntroduced || lesson.realWorldApplication || `${title} solves ${lesson.subcategory} problems systematically.`,
+      how: (lesson.stepByStepExplanation || []).map((s, i) => `${i + 1}. ${s}`).join("\n"),
+      walkthrough: lesson.dryRun?.steps?.map((s) => `${s.step}: ${s.note}`).join(" ") || `Step through the visualization controls above to inspect ${title} state transitions.`,
+      whenToUse: lesson.whenToUse?.[0] || lesson.whyNeeded?.whenToUse || lesson.realWorldApplication,
+      edgeCases: (lesson.edgeCases || []).map((e) => (typeof e === "string" ? e : `${e.case}: ${e.handling}`)),
+      timeComplexity: {
+        best: lesson.timeComplexity?.best || "See Complexity",
+        average: lesson.timeComplexity?.average || "See Complexity",
+        worst: lesson.timeComplexity?.worst || "See Complexity",
+      },
+      spaceComplexity: lesson.spaceComplexity?.value || "O(1)",
+      advantages: lesson.advantages || ["Clear algorithmic invariants"],
+      limitations: lesson.limitations || ["Review time/space trade-offs for large inputs"],
+    };
+  }
+
   return {
-    what: `${title} is a fundamental computer science algorithm designed to solve computational problems systematically and with guaranteed invariants.`,
-    why: `Using ${title} transforms complex search, ordering, or combinatorial challenges into clear, predictable computational steps while optimizing time and space consumption.`,
-    how: `1. Initialize the required pointers, stack frames, or auxiliary table structures.\n2. In each step, inspect the current element or candidate choice.\n3. Apply the invariant rule (comparison, swap, push/pop, or recursive subproblem resolution).\n4. Advance the pointers or update the state machine until termination conditions are reached.`,
-    walkthrough: `In this live visualization, the input data is loaded into the working canvas. As you step forward, active elements highlight in lavender/purple, comparisons are marked, and pointer indicators update in real time to reflect the internal machine state.`,
-    whenToUse: `Whenever you need guaranteed performance guarantees, deterministic behavior, and optimal resource utilization in this problem domain.`,
-    edgeCases: [
-      "Empty or single-element inputs.",
-      "Boundary condition at the first or last index.",
-      "Duplicate values or conflicting states."
-    ],
-    timeComplexity: {
-      best: "O(1) to O(n) depending on input arrangement.",
-      average: "O(n log n) or O(n) based on algorithmic paradigm.",
-      worst: "Bounded by the theoretical lower bound of this problem class."
-    },
-    spaceComplexity: "O(1) auxiliary for in-place methods; O(n) for stack or dynamic memory allocations.",
-    advantages: [
-      "Clear algorithmic invariants and predictability.",
-      "Production-proven robustness across computer systems.",
-      "Scalable to large dataset sizes."
-    ],
-    limitations: [
-      "Specific memory layout or sorting preconditions may be required."
-    ]
+    what: `${title} is a Data Structures and Algorithms technique demonstrated step-by-step above.`,
+    why: `Use the playback controls to inspect how ${title} updates its internal state at each step.`,
+    how: "Use Play, Next Step, or Previous Step to observe each state transition.",
+    walkthrough: "Active elements, pointers, and state changes are highlighted at every step.",
+    whenToUse: "Use when the problem matches this algorithm's invariants and constraints.",
+    edgeCases: ["Empty or single-element inputs.", "Boundary indices."],
+    timeComplexity: { best: "Varies", average: "Varies", worst: "Varies" },
+    spaceComplexity: "See lesson complexity breakdown.",
+    advantages: ["Step-by-step visual clarity."],
+    limitations: ["Check problem constraints before applying."],
   };
 }

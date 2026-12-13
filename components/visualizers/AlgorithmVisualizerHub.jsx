@@ -176,6 +176,12 @@ export default function AlgorithmVisualizerHub({
             : "Enter a valid integer target."}
         </span>
       )}
+
+      {currentStep?.wasAutoSorted && (
+        <span className="text-[11px] font-mono text-lavender-700 dark:text-lavender-300 bg-lavender-50 dark:bg-lavender-950/40 px-2.5 py-1 rounded-lg border border-lavender-200 dark:border-lavender-800">
+          Auto-sorted [{currentStep.originalInput?.join(", ")}] → [{currentStep.sortedInput?.join(", ")}] (sorted order required)
+        </span>
+      )}
     </div>
   );
 
@@ -213,6 +219,8 @@ export default function AlgorithmVisualizerHub({
         return (
           <QueueVisualizer
             items={currentStep?.items || []}
+            slots={currentStep?.slots || null}
+            isCircular={Boolean(currentStep?.isCircular)}
             front={currentStep?.front}
             rear={currentStep?.rear}
             maxCapacity={currentStep?.maxCapacity}
@@ -248,6 +256,9 @@ export default function AlgorithmVisualizerHub({
             weights={currentStep?.weights || []}
             values={currentStep?.values || []}
             capacity={currentStep?.capacity}
+            rowLabels={currentStep?.rowLabels || null}
+            colLabels={currentStep?.colLabels || null}
+            cornerLabel={currentStep?.cornerLabel || "Item / W"}
             currentCell={currentStep?.currentCell}
             formula={currentStep?.formula}
           />

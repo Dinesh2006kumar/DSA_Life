@@ -4,21 +4,29 @@ import { motion } from "framer-motion";
 
 export default function QueueVisualizer({
   items = [],
+  slots = null,
+  isCircular = false,
   front = 0,
   rear = -1,
   maxCapacity = 6,
   highlightItem = null,
   dequeuedVal = null
 }) {
+  const displaySlots = isCircular && Array.isArray(slots) ? slots : items;
+  const frontVal = isCircular ? (front >= 0 ? displaySlots[front] : "None") : (items.length > 0 ? items[0] : "None");
+  const rearVal = isCircular ? (rear >= 0 ? displaySlots[rear] : "None") : (items.length > 0 ? items[items.length - 1] : "None");
+
   return (
     <div className="flex flex-col items-center justify-center py-6 w-full max-w-2xl">
       {/* Queue Header stats */}
-      <div className="flex items-center gap-4 mb-4 text-xs font-mono text-ink-secondary dark:text-zinc-300">
+      <div className="flex flex-wrap items-center justify-center gap-4 mb-4 text-xs font-mono text-ink-secondary dark:text-zinc-300">
         <span className="flex items-center gap-1">
-          <span className="text-emerald-600 dark:text-emerald-400 font-bold">FRONT:</span> {items.length > 0 ? items[0] : "None"}
+          <span className="text-emerald-600 dark:text-emerald-400 font-bold">FRONT:</span>{" "}
+          {isCircular ? `${front} (${frontVal ?? "None"})` : frontVal}
         </span>
         <span className="flex items-center gap-1">
-          <span className="text-lavender-600 dark:text-lavender-400 font-bold">REAR:</span> {items.length > 0 ? items[items.length - 1] : "None"}
+          <span className="text-lavender-600 dark:text-lavender-400 font-bold">REAR:</span>{" "}
+          {isCircular ? `${rear} (${rearVal ?? "None"})` : rearVal}
         </span>
         <span>
           Size: {items.length} / {maxCapacity}
@@ -34,19 +42,20 @@ export default function QueueVisualizer({
         </div>
 
         {/* Queue Slots Container */}
-        <div className="flex items-center gap-2 p-3 rounded-2xl border-2 border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 min-h-[84px] shadow-inner">
-          {items.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-center gap-2 p-3 rounded-2xl border-2 border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 min-h-[84px] shadow-inner">
+          {!isCircular && items.length === 0 ? (
             <div className="px-12 py-3 text-ink-muted dark:text-zinc-400 text-xs font-mono">
               Queue is empty
             </div>
           ) : (
-            items.map((val, idx) => {
-              const isFront = idx === 0;
-              const isRear = idx === items.length - 1;
-              const isHighlighted = val === highlightItem;
+            displaySlots.map((val, idx) => {
+              const isEmptySlot = val === null || val === undefined;
+              const isFront = isCircular ? idx === front && !isEmptySlot : idx === 0;
+              const isRear = isCircular ? idx === rear && !isEmptySlot : idx === items.length - 1;
+              const isHighlighted = !isEmptySlot && val === highlightItem;
 
               return (
-                <div key={`${idx}-${val}`} className="flex flex-col items-center">
+                <div key={`${idx}-${val ?? "empty"}`} className="flex flex-col items-center">
                   {/* Top pointer badge */}
                   <div className="h-5 flex items-center">
                     {isFront && (
@@ -63,7 +72,9 @@ export default function QueueVisualizer({
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.8, opacity: 0 }}
                     className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center font-mono font-bold text-base shadow-warm-sm ${
-                      isHighlighted
+                      isEmptySlot
+                        ? "bg-transparent border-dashed border-cream-border dark:border-zinc-700 text-ink-muted dark:text-zinc-500 text-xs"
+                        : isHighlighted
                         ? "bg-amber-400 text-zinc-950 border-amber-500"
                         : isFront
                         ? "bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
@@ -72,7 +83,7 @@ export default function QueueVisualizer({
                         : "bg-white dark:bg-[#152E2A] border-cream-border dark:border-zinc-700 text-ink-primary dark:text-zinc-100"
                     }`}
                   >
-                    {val}
+                    {isEmptySlot ? `[${idx}]` : val}
                   </motion.div>
 
                   {/* Bottom pointer badge */}

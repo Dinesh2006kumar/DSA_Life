@@ -13,6 +13,17 @@ import { GREEDY_IMPLEMENTATIONS } from "./implementations/greedyImpl.js";
 import { DP_IMPLEMENTATIONS } from "./implementations/dpImpl.js";
 import { ROADMAP_SUPPLEMENT_IMPL } from "./implementations/roadmapSupplementImpl.js";
 import { ADVANCED_STRUCTURES_IMPL } from "./implementations/advancedStructuresImpl.js";
+import { MULTI_LANG_PART1 } from "./implementations/multiLang/part1.js";
+import { MULTI_LANG_PART2 } from "./implementations/multiLang/part2.js";
+import { MULTI_LANG_PART3 } from "./implementations/multiLang/part3.js";
+import { MULTI_LANG_PART4 } from "./implementations/multiLang/part4.js";
+
+const MULTI_LANG_BY_SLUG = {
+  ...MULTI_LANG_PART1,
+  ...MULTI_LANG_PART2,
+  ...MULTI_LANG_PART3,
+  ...MULTI_LANG_PART4,
+};
 
 const RAW_ALGORITHMS = {
   ...FOUNDATIONS_IMPLEMENTATIONS,
@@ -48,12 +59,29 @@ export const ALGORITHMS = Object.fromEntries(
   Object.entries(RAW_ALGORITHMS).map(([slug, algo]) => {
     const canonical = CANONICAL_SUBTOPIC_META.get(slug);
     const hasVisualizer = NO_VISUALIZER_SLUGS.has(slug) ? false : Boolean(algo.hasVisualizer);
+    const multi = MULTI_LANG_BY_SLUG[slug] || {};
+    const implementations = {
+      java: algo.javaImplementation || "",
+      python: multi.python || "",
+      cpp: multi.cpp || "",
+    };
+
+    if (process.env.NODE_ENV !== "production") {
+      const missing = ["java", "python", "cpp"].filter(
+        (lang) => typeof implementations[lang] !== "string" || !implementations[lang].trim()
+      );
+      if (missing.length > 0) {
+        console.warn(`[ALGORITHMS] Lesson "${slug}" is missing implementations for: ${missing.join(", ")}`);
+      }
+    }
+
     return [
       slug,
       {
         ...algo,
         ...(canonical || {}),
         hasVisualizer,
+        implementations,
       },
     ];
   })

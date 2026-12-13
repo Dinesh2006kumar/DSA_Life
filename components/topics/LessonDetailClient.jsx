@@ -419,20 +419,23 @@ export default function LessonDetailClient({
           )}
         </div>
 
-        {/* Section 6: Java Implementation */}
+        {/* Section 6: Multi-Language Implementation */}
         <div>
           <div className="flex items-center gap-2 mb-4">
             <h2 className="font-display text-xl font-bold text-ink dark:text-white">
-              6. Java Implementation
+              6. Code Implementation
             </h2>
             <span className="text-xs font-mono text-ink-muted dark:text-zinc-400">
-              (Primary Language)
+              (Java • Python • C++)
             </span>
           </div>
 
           <div className="space-y-5">
             <div>
-              <CodeBlock code={algo.javaImplementation} language="java" title={`${algo.title}.java`} />
+              <CodeBlock
+                implementations={algo.implementations || { java: algo.javaImplementation || "" }}
+                title={algo.title}
+              />
 
               {/* Sample Input & Expected Output */}
               {(algo.sampleInput || algo.expectedOutput) && (

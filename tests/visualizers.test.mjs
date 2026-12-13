@@ -244,3 +244,22 @@ test("Non-array visualizers do not expose irrelevant array input controls", () =
     assert.ok(!getVisualizerConfig(id).controls?.array, `${id} should not expose controls.array`);
   }
 });
+
+test("All 34 registered visualizers resolve accurate non-generic explanations", async () => {
+  const { ALGORITHMS } = await import("../data/algorithms.js");
+  const { getExplanationForAlgorithm } = await import("../data/visualizerExplanations.js");
+
+  const withViz = Object.values(ALGORITHMS).filter((a) => a.hasVisualizer);
+  assert.equal(withViz.length, 34);
+
+  for (const lesson of withViz) {
+    const exp = getExplanationForAlgorithm(lesson.slug, lesson.title, lesson);
+    assert.ok(exp.what && exp.what.length > 10, `Missing what for ${lesson.slug}`);
+    assert.ok(exp.timeComplexity?.worst, `Missing worst timeComplexity for ${lesson.slug}`);
+    assert.ok(exp.spaceComplexity, `Missing spaceComplexity for ${lesson.slug}`);
+    assert.ok(
+      !exp.how.includes("pointers, stack frames, or auxiliary table structures"),
+      `Misleading generic fallback for ${lesson.slug}`
+    );
+  }
+});

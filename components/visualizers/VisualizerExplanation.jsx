@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import { getExplanationForAlgorithm } from "@/data/visualizerExplanations";
 
-export default function VisualizerExplanation({ algorithmId, title }) {
-  const explanation = getExplanationForAlgorithm(algorithmId, title);
+export default function VisualizerExplanation({ algorithmId, title, explanation: precomputedExplanation = null }) {
+  const explanation = precomputedExplanation || getExplanationForAlgorithm(algorithmId, title);
   const [activeTab, setActiveTab] = useState("overview"); // overview, walkthrough, complexity, proscons
 
   return (

@@ -1,7 +1,5 @@
 // Comprehensive structured explanations for each algorithm visualizer
 
-import { ALGORITHMS } from "./algorithms.js";
-
 export const VISUALIZER_EXPLANATIONS = {
   "linear-search": {
     what: "Linear Search sequentially inspects each element in an array from index 0 to the end until it finds the target value or exhausts all elements.",
@@ -217,13 +215,12 @@ export const VISUALIZER_EXPLANATIONS = {
   }
 };
 
-// Derive accurate fallback from canonical ALGORITHMS data when no custom visualizer explanation exists
-export function getExplanationForAlgorithm(algoId, title) {
+// Derive accurate fallback from canonical lesson data when no custom visualizer explanation exists
+export function getExplanationForAlgorithm(algoId, title, lesson = null) {
   if (VISUALIZER_EXPLANATIONS[algoId]) {
     return VISUALIZER_EXPLANATIONS[algoId];
   }
 
-  const lesson = ALGORITHMS[algoId];
   if (lesson) {
     return {
       what: lesson.shortDescription || lesson.problemStatement,

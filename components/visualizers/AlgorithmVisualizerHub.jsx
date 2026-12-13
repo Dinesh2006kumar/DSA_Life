@@ -24,6 +24,7 @@ export default function AlgorithmVisualizerHub({
   algorithmId = "binary-search",
   title = "Algorithm Visualizer",
   initialData = null,
+  explanation = null,
 }) {
   const [arrayInput, setArrayInput] = useState(
     Array.isArray(initialData) && initialData.length > 0
@@ -43,9 +44,16 @@ export default function AlgorithmVisualizerHub({
 
   useEffect(() => {
     if (algorithmId === "dfs-traversal") setGraphAlgorithm("dfs");
-    else if (algorithmId === "dijkstras-algorithm" || algorithmId === "dijkstra") {
+    else if (
+      algorithmId === "dijkstras-algorithm" ||
+      algorithmId === "minimum-spanning-tree" ||
+      algorithmId === "dijkstra"
+    ) {
       setGraphAlgorithm("dijkstra");
-    } else if (algorithmId === "bfs-traversal") {
+    } else if (
+      algorithmId === "bfs-traversal" ||
+      algorithmId === "topological-sorting"
+    ) {
       setGraphAlgorithm("bfs");
     }
   }, [algorithmId]);
@@ -280,7 +288,11 @@ export default function AlgorithmVisualizerHub({
         {renderVisualizer()}
       </VisualizerShell>
 
-      <VisualizerExplanation algorithmId={algorithmId} title={title} />
+      <VisualizerExplanation
+        algorithmId={algorithmId}
+        title={title}
+        explanation={explanation}
+      />
     </div>
   );
 }

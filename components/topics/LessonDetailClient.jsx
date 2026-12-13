@@ -59,6 +59,7 @@ export default function LessonDetailClient({
   prevAlgo,
   nextAlgo,
   relatedLinks = [],
+  visualizerExplanation = null,
 }) {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -319,6 +320,7 @@ export default function LessonDetailClient({
             <AlgorithmVisualizerHub
               algorithmId={algo.id}
               title={`${algo.title} Execution Visualizer`}
+              explanation={visualizerExplanation}
             />
           </div>
         )}

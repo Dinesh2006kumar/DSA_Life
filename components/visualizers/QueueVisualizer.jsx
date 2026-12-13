@@ -34,7 +34,7 @@ export default function QueueVisualizer({
       </div>
 
       {/* Horizontal Queue Pipeline */}
-      <div className="relative flex items-center justify-center w-full px-8 py-6">
+      <div className="relative flex items-center justify-center w-full px-12 py-6">
         {/* Dequeue Arrow (Exit Left) */}
         <div className="absolute left-0 flex flex-col items-center text-rose-500">
           <span className="text-[10px] font-mono font-semibold">DEQUEUE</span>

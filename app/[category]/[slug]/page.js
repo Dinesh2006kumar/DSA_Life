@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ALGORITHMS } from "@/data/algorithms";
 import { DSA_TOPICS } from "@/data/topics";
 import { getRelatedLessons } from "@/lib/lessonHelpers";
+import { getExplanationForAlgorithm } from "@/data/visualizerExplanations";
 import LessonDetailClient from "@/components/topics/LessonDetailClient";
 
 export function generateStaticParams() {
@@ -56,6 +57,9 @@ export default function LessonPage({ params }) {
   const prevAlgo = currentIndex > 0 ? { slug: subtopics[currentIndex - 1].slug, title: subtopics[currentIndex - 1].title } : null;
   const nextAlgo = currentIndex < subtopics.length - 1 ? { slug: subtopics[currentIndex + 1].slug, title: subtopics[currentIndex + 1].title } : null;
   const relatedLinks = getRelatedLessons(algo, topic, ALGORITHMS, DSA_TOPICS);
+  const visualizerExplanation = algo.hasVisualizer
+    ? getExplanationForAlgorithm(algo.slug, algo.title, algo)
+    : null;
 
   return (
     <LessonDetailClient
@@ -65,6 +69,7 @@ export default function LessonPage({ params }) {
       prevAlgo={prevAlgo}
       nextAlgo={nextAlgo}
       relatedLinks={relatedLinks}
+      visualizerExplanation={visualizerExplanation}
     />
   );
 }

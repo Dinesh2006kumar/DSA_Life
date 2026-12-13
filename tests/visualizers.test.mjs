@@ -263,3 +263,23 @@ test("All 34 registered visualizers resolve accurate non-generic explanations", 
     );
   }
 });
+
+test("All 34 visualizers handle normal, single-element, and empty inputs without NaN or undefined", async () => {
+  const { ALGORITHMS } = await import("../data/algorithms.js");
+  const withViz = Object.values(ALGORITHMS).filter((a) => a.hasVisualizer);
+
+  for (const algo of withViz) {
+    for (const arrInput of [[15, 3, 9, 3, 22], [7], []]) {
+      const steps = generateVisualizerSteps(algo.slug, { safeArr: arrInput, target: 9 });
+      assert.ok(Array.isArray(steps) && steps.length >= 1, `${algo.slug} failed on [${arrInput}]`);
+      const serialized = JSON.stringify(steps);
+      assert.ok(!serialized.includes("NaN"), `${algo.slug} produced NaN on [${arrInput}]`);
+      assert.ok(!serialized.includes("undefined"), `${algo.slug} produced undefined on [${arrInput}]`);
+    }
+  }
+
+  const lub = ext.generateLowerUpperBoundSteps([1, 2, 4, 4, 4, 6, 8], 4);
+  const lubLast = lub[lub.length - 1];
+  assert.equal(lubLast.stats.lowerBound, 2);
+  assert.equal(lubLast.stats.upperBound, 5);
+});

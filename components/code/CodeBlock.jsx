@@ -2,66 +2,91 @@
 
 import { useState } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
+import LanguageSelector from "@/components/code/LanguageSelector";
+import {
+  DEFAULT_LANGUAGE,
+  getLanguageConfig,
+  normalizeImplementations,
+} from "@/lib/languages";
+import { tokenizeCodeLine } from "@/lib/syntaxHighlight";
+
+const TOKEN_CLASSES = {
+  keyword: "text-lavender-300 font-semibold",
+  string: "text-emerald-300",
+  comment: "text-zinc-500 italic",
+  number: "text-amber-300",
+  plain: "text-zinc-100",
+};
 
 export default function CodeBlock({
-  // New caller pattern: code + language + title
+  // Single-code or controlled multi-language props
   code,
   language,
+  onLanguageChange,
+  implementations = null,
   title,
-  // Legacy caller pattern: javaCode + jsCode + javaExplanation
+  // Legacy caller props
   javaCode,
   jsCode,
   javaExplanation,
-  activeLine = null
+  activeLine = null,
 }) {
-  // Determine whether we're using the new single-code pattern or the old dual-code pattern
-  const isLegacyMode = !code && (javaCode || jsCode);
-
-  const [selectedLang, setSelectedLang] = useState(
-    isLegacyMode ? "java" : (language || "java")
-  );
+  const isLegacyMode = !code && !implementations && (javaCode || jsCode);
+  const [internalLang, setInternalLang] = useState(language || DEFAULT_LANGUAGE);
   const [copied, setCopied] = useState(false);
 
-  // Resolve the actual code to display
-  let currentCode;
-  if (isLegacyMode) {
-    // Old pattern: switch between javaCode and jsCode
-    currentCode = selectedLang === "java" ? javaCode : (jsCode || javaCode);
+  const activeLang = onLanguageChange ? language || DEFAULT_LANGUAGE : internalLang;
+  const setActiveLang = onLanguageChange || setInternalLang;
+
+  const normalizedImpl = implementations
+    ? normalizeImplementations({ implementations })
+    : null;
+
+  let currentCode = "";
+  if (normalizedImpl) {
+    currentCode = normalizedImpl[activeLang] || "";
+  } else if (isLegacyMode) {
+    currentCode = activeLang === "javascript" ? jsCode || "" : javaCode || "";
   } else {
-    // New pattern: use the code prop directly
-    currentCode = code || "";
+    currentCode = typeof code === "string" ? code : "";
   }
 
+  const langConfig =
+    activeLang === "javascript"
+      ? { id: "javascript", name: "JavaScript", highlightId: "javascript" }
+      : getLanguageConfig(activeLang);
+
   const handleCopy = () => {
-    if (!currentCode) return;
+    if (!currentCode.trim()) return;
     navigator.clipboard.writeText(currentCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const lines = currentCode ? currentCode.split("\n") : [];
-
-  // Determine display language label
-  const langLabel =
-    language === "javascript" || selectedLang === "javascript"
-      ? "JavaScript"
-      : "Java (Primary)";
-
-  // Show language toggle only in legacy mode when both java and js code exist
-  const showLangToggle = isLegacyMode && jsCode;
+  const lines = currentCode.trim() ? currentCode.split("\n") : [];
+  const showMultiSelector = Boolean(normalizedImpl || onLanguageChange);
+  const showLegacyToggle = isLegacyMode && jsCode;
 
   return (
     <div className="w-full rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden shadow-lg">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-zinc-800">
-        <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-lavender-400" />
-          {showLangToggle ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-zinc-900 border-b border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <Terminal className="w-4 h-4 text-lavender-400 shrink-0" />
+          {showMultiSelector ? (
+            <LanguageSelector
+              value={activeLang}
+              onChange={setActiveLang}
+              availableLanguages={normalizedImpl}
+              compact
+            />
+          ) : showLegacyToggle ? (
             <div className="flex gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
               <button
-                onClick={() => setSelectedLang("java")}
+                type="button"
+                onClick={() => setActiveLang("java")}
                 className={`px-3 py-1 text-xs font-mono font-medium rounded-md transition ${
-                  selectedLang === "java"
+                  activeLang === "java"
                     ? "bg-lavender-600 text-white shadow-sm"
                     : "text-zinc-400 hover:text-zinc-100"
                 }`}
@@ -69,9 +94,10 @@ export default function CodeBlock({
                 Java (Primary)
               </button>
               <button
-                onClick={() => setSelectedLang("javascript")}
+                type="button"
+                onClick={() => setActiveLang("javascript")}
                 className={`px-3 py-1 text-xs font-mono font-medium rounded-md transition ${
-                  selectedLang === "javascript"
+                  activeLang === "javascript"
                     ? "bg-lavender-600 text-white shadow-sm"
                     : "text-zinc-400 hover:text-zinc-100"
                 }`}
@@ -80,16 +106,18 @@ export default function CodeBlock({
               </button>
             </div>
           ) : (
-            <span className="px-3 py-1 text-xs font-mono font-medium text-zinc-100">
-              {title || langLabel}
+            <span className="px-2 py-0.5 text-xs font-mono font-medium text-zinc-100 truncate">
+              {title || (langConfig.id === "java" ? "Java (Primary)" : langConfig.name)}
             </span>
           )}
         </div>
 
         <button
+          type="button"
           onClick={handleCopy}
+          disabled={!currentCode.trim()}
           aria-label="Copy code to clipboard"
-          className="flex items-center gap-1.5 px-3 py-1 text-xs font-mono rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700 transition"
+          className="flex items-center gap-1.5 px-3 py-1 text-xs font-mono rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-200 hover:text-white border border-zinc-700 transition cursor-pointer"
         >
           {copied ? (
             <>
@@ -113,6 +141,7 @@ export default function CodeBlock({
               {lines.map((line, idx) => {
                 const lineNum = idx + 1;
                 const isHighlighted = activeLine && activeLine === lineNum;
+                const tokens = tokenizeCodeLine(line, langConfig.highlightId);
 
                 return (
                   <tr
@@ -127,7 +156,13 @@ export default function CodeBlock({
                       {lineNum}
                     </td>
                     <td className="text-zinc-100 whitespace-pre font-mono">
-                      {line}
+                      {tokens.length === 0
+                        ? " "
+                        : tokens.map((tok, tIdx) => (
+                            <span key={tIdx} className={TOKEN_CLASSES[tok.type]}>
+                              {tok.text}
+                            </span>
+                          ))}
                     </td>
                   </tr>
                 );
@@ -135,8 +170,8 @@ export default function CodeBlock({
             </tbody>
           </table>
         ) : (
-          <div className="text-center py-6 text-zinc-500 text-xs font-mono">
-            No implementation available for this language.
+          <div className="text-center py-6 text-zinc-400 text-xs font-mono">
+            {langConfig.name} implementation is not available for this entry yet.
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { PRACTICE_PROBLEMS } from "@/data/practiceProblems";
 import { DSA_TOPICS } from "@/data/topics";
 import { filterPracticeProblems } from "@/lib/practiceHelpers";
@@ -28,6 +28,24 @@ export default function PracticePage() {
   const [showBruteForce, setShowBruteForce] = useState(false);
   const [showOptimized, setShowOptimized] = useState(false);
   const [showJavaCode, setShowJavaCode] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const problemId = new URLSearchParams(window.location.search).get("problem");
+    if (problemId) {
+      const match = PRACTICE_PROBLEMS.find((p) => p.id === problemId);
+      if (match) setActiveProblem(match);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeProblem) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setActiveProblem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeProblem]);
 
   const categoryCounts = useMemo(() => {
     const counts = {};
@@ -262,8 +280,17 @@ export default function PracticePage() {
 
       {/* Problem Solver Modal */}
       {activeProblem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#152E2A] rounded-3xl border border-lavender-200/80 dark:border-lavender-900/60 shadow-2xl flex flex-col overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProblem.title}
+          onClick={closeProblem}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#152E2A] rounded-3xl border border-lavender-200/80 dark:border-lavender-900/60 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/40 dark:bg-zinc-800/60">
               <div className="flex items-center gap-3">
@@ -285,7 +312,9 @@ export default function PracticePage() {
               </div>
 
               <button
+                type="button"
                 onClick={closeProblem}
+                aria-label="Close problem solver"
                 className="p-2 rounded-xl text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-cream dark:hover:bg-zinc-800 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />

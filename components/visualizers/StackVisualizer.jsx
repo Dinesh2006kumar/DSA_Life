@@ -25,14 +25,14 @@ export default function StackVisualizer({
           </span>
         )}
         {top === -1 && (
-          <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-cream-surface dark:bg-zinc-900 text-ink-muted dark:text-zinc-400 border border-cream-border dark:border-zinc-700">
+          <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-300 dark:border-zinc-700">
             Empty
           </span>
         )}
       </div>
 
       {/* Vertical Stack Container */}
-      <div className="relative w-48 border-x-4 border-b-4 border-ink-primary/30 dark:border-zinc-700 rounded-b-3xl bg-cream-surface dark:bg-zinc-900 p-2 flex flex-col-reverse gap-2 min-h-[260px] justify-start shadow-inner">
+      <div className="relative w-48 border-x-4 border-b-4 border-slate-400 dark:border-zinc-700 rounded-b-3xl bg-slate-100/90 dark:bg-zinc-900 p-2 flex flex-col-reverse gap-2 min-h-[260px] justify-start shadow-inner">
         {/* Render actual items */}
         {items.map((val, idx) => {
           const isTop = idx === top;
@@ -48,10 +48,10 @@ export default function StackVisualizer({
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
               className={`relative h-12 rounded-xl flex items-center justify-between px-4 font-mono font-bold text-base border-2 shadow-warm-sm ${
                 isHighlighted
-                  ? "bg-amber-400 text-zinc-950 border-amber-500"
+                  ? "bg-amber-100 text-amber-950 border-amber-500"
                   : isTop
                   ? "bg-lavender-600 text-white border-lavender-700 shadow-md"
-                  : "bg-white dark:bg-[#152E2A] border-cream-border dark:border-zinc-700 text-ink-primary dark:text-zinc-100"
+                  : "bg-white dark:bg-[#152E2A] border-slate-300 dark:border-zinc-700 text-slate-900 dark:text-zinc-100"
               }`}
             >
               <span>{val}</span>
@@ -73,7 +73,7 @@ export default function StackVisualizer({
         {Array.from({ length: emptySlots }).map((_, i) => (
           <div
             key={`empty-${i}`}
-            className="h-12 rounded-xl border border-dashed border-cream-border dark:border-zinc-700 flex items-center justify-center text-xs text-ink-muted dark:text-zinc-400 font-mono"
+            className="h-12 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white/60 dark:bg-transparent flex items-center justify-center text-xs text-slate-500 dark:text-zinc-400 font-mono"
           >
             empty
           </div>
@@ -82,7 +82,7 @@ export default function StackVisualizer({
 
       {/* Action Notification Tag */}
       {poppedVal !== null && (
-        <div className="mt-4 px-3 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-mono">
+        <div className="mt-4 px-3 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-xs font-mono">
           Popped: <span className="font-bold">{poppedVal}</span>
         </div>
       )}

@@ -8,7 +8,7 @@ export const ROADMAP_STAGES = [
     subtitle: "Core syntax, variables, loops, memory layout, Big O notation and recursion basics.",
     color: "#E87945", // Terracotta
     badgeClass: "bg-terracotta-50 text-terracotta border-terracotta-200 dark:bg-[#38281F] dark:border-[#5C321C]",
-    yRange: [40, 320]
+    yRange: [40, 1080]
   },
   {
     id: 2,
@@ -17,7 +17,7 @@ export const ROADMAP_STAGES = [
     subtitle: "Linear memory, pointers, two-pointer paradigms, stacks, queues, and constant-time hashing.",
     color: "#EBC1C5", // Dusty Rose
     badgeClass: "bg-[#FDF3F4] text-[#BD7A82] border-[#F5D5D9] dark:bg-[#3A2427] dark:border-[#5A3338]",
-    yRange: [380, 740]
+    yRange: [1130, 1840]
   },
   {
     id: 3,
@@ -26,7 +26,7 @@ export const ROADMAP_STAGES = [
     subtitle: "Logarithmic search spaces, backtracking, hierarchical trees, traversals, and greedy choices.",
     color: "#B5CBA5", // Sage Green
     badgeClass: "bg-[#F4F8F1] text-[#5B754A] border-[#D9E6D1] dark:bg-[#25331E] dark:border-[#3E5232]",
-    yRange: [800, 1180]
+    yRange: [1890, 2435]
   },
   {
     id: 4,
@@ -35,7 +35,7 @@ export const ROADMAP_STAGES = [
     subtitle: "Graph networks, shortest paths, minimum spanning trees, and multi-dimensional dynamic programming.",
     color: "#B8CBE0", // Powder Blue
     badgeClass: "bg-[#F2F6FA] text-[#506B89] border-[#D5E1EE] dark:bg-[#202E3D] dark:border-[#34475D]",
-    yRange: [1240, 1680]
+    yRange: [2485, 3360]
   }
 ];
 
@@ -53,8 +53,8 @@ export const ROADMAP_NODES = [
     category: "foundations",
     href: "/foundations/intro-dsa",
     isStart: true,
-    x: 480,
-    y: 60,
+    x: 755,
+    y: 115,
     description: "The starting point for every computer science student. Understand compiler execution, syntax structure, and how code instructs computer hardware.",
     concepts: [
       "Syntax & Structure",
@@ -74,8 +74,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "2 days",
     category: "foundations",
     href: "/foundations/intro-dsa",
-    x: 480,
-    y: 130,
+    x: 755,
+    y: 280,
     description: "How computers allocate and store information in memory: bits, bytes, primitive data types (integers, floats, booleans) and memory addresses.",
     concepts: [
       "Primitive vs Reference Types",
@@ -95,8 +95,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "3-4 days",
     category: "foundations",
     href: "/foundations/intro-dsa",
-    x: 480,
-    y: 200,
+    x: 755,
+    y: 445,
     description: "Branching decisions (if/else, switch) and repetition controls (for, while, do-while). Foundation for iterative algorithmic thinking.",
     concepts: [
       "Boolean Logic & Operators",
@@ -116,8 +116,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "3 days",
     category: "foundations",
     href: "/foundations/intro-dsa",
-    x: 320,
-    y: 270,
+    x: 485,
+    y: 610,
     description: "Modular code encapsulation, parameter passing (by value vs by reference), return values, and how the call stack executes function frames.",
     concepts: [
       "Function Signatures & Scope",
@@ -137,8 +137,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "3 days",
     category: "arrays",
     href: "/searching/linear-search",
-    x: 640,
-    y: 270,
+    x: 1025,
+    y: 610,
     description: "The simplest and most fundamental contiguous data structure. Direct indexing in O(1) time and sequential memory layouts.",
     concepts: [
       "Contiguous Memory Layout",
@@ -158,8 +158,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "foundations",
     href: "/foundations/time-complexity",
-    x: 780,
-    y: 270,
+    x: 1025,
+    y: 775,
     description: "Quantifying how computation time and memory usage scale as input size grows toward infinity. Crucial for passing technical interviews.",
     concepts: [
       "Counting Elementary Steps",
@@ -179,8 +179,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "3 days",
     category: "foundations",
     href: "/foundations/big-o-notation",
-    x: 780,
-    y: 340,
+    x: 1025,
+    y: 940,
     description: "Formal asymptotic bounds: O (Upper bound), Ω (Lower bound), and Θ (Tight bound). Comparing rates of growth from O(1) to O(2^n).",
     concepts: [
       "Asymptotic Growth Curves",
@@ -200,8 +200,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "foundations",
     href: "/recursion/recursion-basics",
-    x: 180,
-    y: 340,
+    x: 350,
+    y: 775,
     description: "Functions that call themselves to solve smaller instances of the same problem. Base condition design and stack unwinding.",
     concepts: [
       "Base Case vs Recursive Case",
@@ -225,8 +225,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4-5 days",
     category: "arrays",
     href: "/arrays",
-    x: 480,
-    y: 430,
+    x: 990,
+    y: 1205,
     description: "Mastering array manipulation, in-place swaps, rotation, prefix transformations, and multi-dimensional matrices.",
     concepts: [
       "In-place Array Mutations",
@@ -246,8 +246,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "strings",
     href: "/strings",
-    x: 280,
-    y: 430,
+    x: 720,
+    y: 1370,
     description: "Character sequences, ASCII manipulation, palindrome validation, anagram checking, and string builder patterns.",
     concepts: [
       "String Immutability & Buffers",
@@ -267,8 +267,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "arrays",
     href: "/searching/binary-search",
-    x: 680,
-    y: 430,
+    x: 1260,
+    y: 1370,
     description: "Sequential linear scans versus logarithmic divide-and-conquer binary search on sorted intervals.",
     concepts: [
       "Linear Search in O(n)",
@@ -288,8 +288,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "arrays",
     href: "/sorting/bubble-sort",
-    x: 880,
-    y: 430,
+    x: 1260,
+    y: 1535,
     description: "Comparison-based sorting: Bubble Sort, Selection Sort, and Insertion Sort. Analyzing swap efficiency and stability.",
     concepts: [
       "Bubble Sort & Early Exit",
@@ -309,8 +309,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "arrays",
     href: "/arrays/two-pointers",
-    x: 480,
-    y: 520,
+    x: 990,
+    y: 1370,
     description: "Using converging or parallel pointers to reduce quadratic O(n²) pair problems down to linear O(n) runtime.",
     concepts: [
       "Converging Opposite Pointers",
@@ -330,8 +330,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "arrays",
     href: "/arrays/sliding-window",
-    x: 320,
-    y: 520,
+    x: 720,
+    y: 1535,
     description: "Maintaining a contiguous subsegment window to compute optimal subarrays without recalculating from scratch.",
     concepts: [
       "Fixed-Size Sliding Window",
@@ -351,8 +351,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "arrays",
     href: "/arrays/kadanes-algorithm",
-    x: 640,
-    y: 520,
+    x: 450,
+    y: 1535,
     description: "Cumulative precomputed sum arrays enabling O(1) range sum queries, combined with Kadane's maximum subarray algorithm.",
     concepts: [
       "Prefix Sum Array Construction",
@@ -372,8 +372,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "linked-lists",
     href: "/linked-lists/singly-linked-list",
-    x: 160,
-    y: 520,
+    x: 315,
+    y: 1205,
     description: "Linear nodes connected via pointer references. Dynamic memory sizing without reallocation or contiguous requirements.",
     concepts: [
       "Node & Reference Structure",
@@ -393,8 +393,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "stacks",
     href: "/stacks/stack-implementation",
-    x: 160,
-    y: 620,
+    x: 180,
+    y: 1370,
     description: "Last-In-First-Out collection. Push, pop, and peek in O(1). Backbone of parser validation, browser history, and undo stacks.",
     concepts: [
       "LIFO Access Pattern",
@@ -414,8 +414,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "queues",
     href: "/queues/queue-implementation",
-    x: 340,
-    y: 620,
+    x: 450,
+    y: 1370,
     description: "First-In-First-Out collection. Essential for Breadth-First Search (BFS), print spoolers, and message queues.",
     concepts: [
       "FIFO Access Pattern",
@@ -435,8 +435,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "hashing",
     href: "/hashing/hash-tables",
-    x: 740,
-    y: 620,
+    x: 990,
+    y: 1535,
     description: "Constant-time key-value mapping. Hash code generation, bucket indexing, and collision resolution strategies.",
     concepts: [
       "Hash Functions & Distribution",
@@ -456,8 +456,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "hashing",
     href: "/hashing/two-sum",
-    x: 740,
-    y: 710,
+    x: 990,
+    y: 1700,
     description: "Practical usage of HashMaps and HashSets for constant-time lookups, frequency counting, and duplicate detection.",
     concepts: [
       "Key Uniqueness & Set Operations",
@@ -481,8 +481,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "arrays",
     href: "/searching/binary-search",
-    x: 640,
-    y: 830,
+    x: 1090,
+    y: 1965,
     description: "Advanced binary search: Lower bound, upper bound, search in rotated arrays, and binary search on monotonic answer spaces.",
     concepts: [
       "Lower Bound & Upper Bound",
@@ -502,8 +502,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "3 days",
     category: "linked-lists",
     href: "/linked-lists/cycle-detection",
-    x: 180,
-    y: 830,
+    x: 140,
+    y: 1965,
     description: "Floyd's Tortoise and Hare cycle-detection algorithm for finding loops, middle nodes, and cycle start points in O(1) space.",
     concepts: [
       "Floyd's Cycle Detection",
@@ -523,8 +523,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "stacks",
     href: "/stacks/monotonic-stack",
-    x: 360,
-    y: 830,
+    x: 420,
+    y: 1965,
     description: "Maintaining elements in strictly increasing or decreasing order inside a stack to solve range-boundary lookups in O(n).",
     concepts: [
       "Next Greater Element (NGE)",
@@ -544,8 +544,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "queues",
     href: "/queues/deque",
-    x: 360,
-    y: 920,
+    x: 420,
+    y: 2130,
     description: "Double-ended queues maintaining monotonic order to find sliding window maximums and minimums in amortized O(1).",
     concepts: [
       "Sliding Window Maximum",
@@ -565,8 +565,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "recursion-backtracking",
     href: "/backtracking/subsets-power-set",
-    x: 820,
-    y: 830,
+    x: 1370,
+    y: 1965,
     description: "Tree of recursive calls, multiple recursive branches, return value aggregation, and mathematical recurrence trees.",
     concepts: [
       "Binary Recursion Trees",
@@ -586,8 +586,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "6 days",
     category: "recursion-backtracking",
     href: "/backtracking/n-queens",
-    x: 820,
-    y: 920,
+    x: 1370,
+    y: 2130,
     description: "Exhaustive combinatorial search with pruning. Exploring choices, validating constraints, and undoing choices.",
     concepts: [
       "Choice, Constraint & Goal",
@@ -607,8 +607,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "trees",
     href: "/trees/binary-tree-traversals",
-    x: 520,
-    y: 920,
+    x: 755,
+    y: 1965,
     description: "Non-linear hierarchical data structures. Root, parent, children, leaves, subtrees, height, and depth metrics.",
     concepts: [
       "Hierarchical Node Relations",
@@ -628,8 +628,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "trees",
     href: "/trees/binary-tree-traversals",
-    x: 520,
-    y: 1010,
+    x: 755,
+    y: 2130,
     description: "Visiting every node: Inorder (LNR), Preorder (NLR), Postorder (LRN), and Level-Order Breadth-First Search (BFS).",
     concepts: [
       "Inorder Traversal (LNR)",
@@ -649,8 +649,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "trees",
     href: "/trees/binary-search-tree",
-    x: 680,
-    y: 1010,
+    x: 1040,
+    y: 2130,
     description: "Ordered binary tree where left < root < right. Search, insert, and delete operations in O(h) logarithmic height.",
     concepts: [
       "BST Ordering Property",
@@ -670,8 +670,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "heaps",
     href: "/heaps/heap-basics",
-    x: 340,
-    y: 1010,
+    x: 485,
+    y: 2295,
     description: "Complete binary tree stored as an array. Max-Heap & Min-Heap properties, bottom-up Heapify in O(n), and Priority Queues.",
     concepts: [
       "Max-Heap & Min-Heap Invariant",
@@ -692,7 +692,7 @@ export const ROADMAP_NODES = [
     category: "greedy",
     href: "/greedy/activity-selection",
     x: 180,
-    y: 1010,
+    y: 2295,
     description: "Making the locally optimal choice at each step to reach a global optimum. Proving correctness and exchange arguments.",
     concepts: [
       "Greedy Choice Property",
@@ -716,8 +716,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "graphs",
     href: "/graphs/graph-representation",
-    x: 420,
-    y: 1260,
+    x: 485,
+    y: 2560,
     description: "Vertices and edges modeling real-world networks. Adjacency Matrix vs Adjacency List representations and trade-offs.",
     concepts: [
       "Directed vs Undirected Graphs",
@@ -737,8 +737,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "6 days",
     category: "graphs",
     href: "/graphs/bfs-traversal",
-    x: 420,
-    y: 1350,
+    x: 485,
+    y: 2725,
     description: "Exploring connected networks. Layered Breadth-First Search with a Queue and Depth-First Search with recursion and visited trackers.",
     concepts: [
       "Breadth-First Search (Queue)",
@@ -758,8 +758,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "graphs",
     href: "/graphs/topological-sorting",
-    x: 260,
-    y: 1440,
+    x: 215,
+    y: 2890,
     description: "Linear ordering of vertices in Directed Acyclic Graphs (DAG). Kahn's BFS in-degree algorithm and DFS finish-time order.",
     concepts: [
       "Directed Acyclic Graph (DAG)",
@@ -779,8 +779,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "6 days",
     category: "graphs",
     href: "/graphs/dijkstras-algorithm",
-    x: 420,
-    y: 1440,
+    x: 520,
+    y: 2890,
     description: "Finding shortest path in weighted graphs. Dijkstra's algorithm with Min-Heap, Bellman-Ford for negative cycles.",
     concepts: [
       "Dijkstra's Min-Priority Queue",
@@ -800,8 +800,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "graphs",
     href: "/graphs/minimum-spanning-tree",
-    x: 180,
-    y: 1530,
+    x: 215,
+    y: 3055,
     description: "Connecting all vertices with minimum total edge weight. Prim's greedy priority queue algorithm and Kruskal's algorithm.",
     concepts: [
       "Spanning Tree Cut Property",
@@ -821,8 +821,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "4 days",
     category: "graphs",
     href: "/graphs/minimum-spanning-tree",
-    x: 180,
-    y: 1620,
+    x: 215,
+    y: 3220,
     description: "Near-constant time partition tracking. Find with Path Compression and Union by Rank/Size in O(α(n)) inverse Ackermann time.",
     concepts: [
       "Disjoint Sets Partitioning",
@@ -842,8 +842,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "5 days",
     category: "dynamic-programming",
     href: "/dynamic-programming/dp-introduction",
-    x: 740,
-    y: 1260,
+    x: 1025,
+    y: 2560,
     description: "Breaking complex optimization problems into overlapping subproblems. Top-down memoization vs bottom-up tabulation.",
     concepts: [
       "Overlapping Subproblems",
@@ -863,8 +863,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "6 days",
     category: "dynamic-programming",
     href: "/dynamic-programming/climbing-stairs",
-    x: 740,
-    y: 1350,
+    x: 1025,
+    y: 2725,
     description: "State definitions, transitions, and memory space optimization from O(n) or O(n*m) down to O(1) or O(m) arrays.",
     concepts: [
       "State Definition & Transition",
@@ -884,8 +884,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "7 days",
     category: "dynamic-programming",
     href: "/dynamic-programming/knapsack-01",
-    x: 640,
-    y: 1440,
+    x: 890,
+    y: 2890,
     description: "Classic optimization: 0/1 Knapsack, Coin Change, Longest Common Subsequence (LCS), and Longest Increasing Subsequence (LIS).",
     concepts: [
       "0/1 Knapsack Decision Tree",
@@ -905,8 +905,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "6 days",
     category: "dynamic-programming",
     href: "/trees/tree-height-diameter",
-    x: 840,
-    y: 1440,
+    x: 1195,
+    y: 2890,
     description: "Computing optimal values on tree hierarchies using postorder traversal returns and root-re-rooting techniques.",
     concepts: [
       "Postorder Subtree DP",
@@ -926,8 +926,8 @@ export const ROADMAP_NODES = [
     estimatedTime: "7 days",
     category: "trees",
     href: "/trees/avl-trees",
-    x: 940,
-    y: 1260,
+    x: 1370,
+    y: 2560,
     description: "Binary tree structures supporting range queries and point/range updates in O(log n) time with Lazy Propagation.",
     concepts: [
       "Segment Tree Array Representation",
@@ -952,22 +952,18 @@ export const ROADMAP_EDGES = [
   { from: "complexity-analysis", to: "big-o", isRecommended: true },
 
   // Stage 1 -> Stage 2
-  { from: "arrays-fund", to: "arrays", isRecommended: true },
-  { from: "big-o", to: "arrays", isRecommended: false },
+  { from: "big-o", to: "arrays", isRecommended: true },
   { from: "arrays", to: "strings", isRecommended: false },
   { from: "arrays", to: "searching", isRecommended: true },
   { from: "arrays", to: "sorting", isRecommended: false },
   { from: "arrays", to: "two-pointers", isRecommended: true },
-  { from: "searching", to: "two-pointers", isRecommended: false },
   { from: "two-pointers", to: "sliding-window", isRecommended: false },
   { from: "arrays", to: "prefix-sum", isRecommended: false },
-  { from: "functions", to: "linked-lists", isRecommended: false },
   { from: "arrays-fund", to: "linked-lists", isRecommended: true },
   { from: "linked-lists", to: "stacks", isRecommended: true },
   { from: "linked-lists", to: "queues", isRecommended: false },
   { from: "arrays", to: "hashing", isRecommended: true },
   { from: "hashing", to: "hashmap-set", isRecommended: true },
-  { from: "prefix-sum", to: "hashmap-set", isRecommended: false },
 
   // Stage 2 -> Stage 3
   { from: "searching", to: "binary-search-patterns", isRecommended: true },
@@ -975,20 +971,16 @@ export const ROADMAP_EDGES = [
   { from: "two-pointers", to: "fast-slow-pointers", isRecommended: false },
   { from: "stacks", to: "monotonic-stack", isRecommended: false },
   { from: "queues", to: "monotonic-queue", isRecommended: false },
-  { from: "monotonic-stack", to: "monotonic-queue", isRecommended: false },
   { from: "recursion-fund", to: "recursion-patterns", isRecommended: true },
   { from: "recursion-patterns", to: "backtracking", isRecommended: false },
   { from: "recursion-fund", to: "trees", isRecommended: true },
-  { from: "linked-lists", to: "trees", isRecommended: false },
   { from: "trees", to: "tree-traversals", isRecommended: true },
   { from: "trees", to: "bst", isRecommended: false },
   { from: "trees", to: "heaps-pq", isRecommended: false },
   { from: "sorting", to: "greedy", isRecommended: false },
-  { from: "heaps-pq", to: "greedy", isRecommended: false },
 
   // Stage 3 -> Stage 4
   { from: "trees", to: "graph-fund", isRecommended: true },
-  { from: "hashmap-set", to: "graph-fund", isRecommended: false },
   { from: "graph-fund", to: "graph-traversal", isRecommended: true },
   { from: "graph-traversal", to: "topological-sort", isRecommended: false },
   { from: "graph-traversal", to: "shortest-path", isRecommended: true },
@@ -1001,8 +993,7 @@ export const ROADMAP_EDGES = [
   { from: "dp-1d-2d", to: "dp-subsequences", isRecommended: true },
   { from: "dp-1d-2d", to: "dp-trees", isRecommended: false },
   { from: "trees", to: "dp-trees", isRecommended: false },
-  { from: "trees", to: "segment-trees", isRecommended: false },
-  { from: "binary-search-patterns", to: "segment-trees", isRecommended: false }
+  { from: "trees", to: "segment-trees", isRecommended: false }
 ];
 
 // Calculate full prerequisite path for any target node

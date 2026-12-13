@@ -79,8 +79,6 @@ export default function RoadmapPage() {
         <RoadmapGraph
           userProgress={{}}
           recommendedNodeIds={["prog-basics"]}
-          zoomLevel={0.85}
-          onZoomChange={() => {}}
         />
       ) : (
         <RoadmapCurriculumView

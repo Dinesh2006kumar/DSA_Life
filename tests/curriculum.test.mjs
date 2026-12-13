@@ -285,3 +285,82 @@ test("CATEGORY_OVERVIEWS, EXPANDABLE_ROADMAP_TOPICS, and ROADMAP_NODES stay alig
     assert.ok(valid, `ROADMAP_NODES '${node.id}' has invalid href '${node.href}'`);
   }
 });
+
+test("Roadmap Dependency Graph has zero overlapping nodes, valid DAG edges, and no redundant connections", async () => {
+  const { ROADMAP_STAGES, ROADMAP_NODES, ROADMAP_EDGES } = await import(
+    "../data/roadmapData.js"
+  );
+  assert.equal(ROADMAP_STAGES.length, 4);
+  assert.equal(ROADMAP_NODES.length, 42);
+  assert.equal(ROADMAP_EDGES.length, 45);
+
+  const nodeById = new Map(ROADMAP_NODES.map((n) => [n.id, n]));
+  const stageById = new Map(ROADMAP_STAGES.map((s) => [s.id, s]));
+  const adj = new Map(ROADMAP_NODES.map((n) => [n.id, []]));
+
+  for (const edge of ROADMAP_EDGES) {
+    assert.ok(nodeById.has(edge.from), `Edge 'from' missing node: ${edge.from}`);
+    assert.ok(nodeById.has(edge.to), `Edge 'to' missing node: ${edge.to}`);
+    adj.get(edge.from).push(edge.to);
+  }
+
+  // Verify every node is reachable from prog-basics
+  const visited = new Set(["prog-basics"]);
+  const queue = ["prog-basics"];
+  while (queue.length > 0) {
+    const u = queue.shift();
+    for (const v of adj.get(u) || []) {
+      if (!visited.has(v)) {
+        visited.add(v);
+        queue.push(v);
+      }
+    }
+  }
+  assert.equal(visited.size, ROADMAP_NODES.length, "All roadmap nodes must be reachable from prog-basics");
+
+  // Verify no cycles (DAG) and no transitively redundant edges
+  for (const edge of ROADMAP_EDGES) {
+    const seen = new Set([edge.from]);
+    const stack = [edge.from];
+    let reachableWithout = false;
+    while (stack.length > 0) {
+      const u = stack.pop();
+      if (u === edge.to) {
+        reachableWithout = true;
+        break;
+      }
+      for (const v of adj.get(u) || []) {
+        if (u === edge.from && v === edge.to) continue;
+        if (!seen.has(v)) {
+          seen.add(v);
+          stack.push(v);
+        }
+      }
+    }
+    assert.equal(
+      reachableWithout,
+      false,
+      `Transitively redundant edge detected: ${edge.from} -> ${edge.to}`
+    );
+  }
+
+  for (let i = 0; i < ROADMAP_NODES.length; i++) {
+    const a = ROADMAP_NODES[i];
+    const stage = stageById.get(a.stage);
+    assert.ok(stage, `Missing stage ${a.stage} for ${a.id}`);
+    assert.ok(
+      a.y >= stage.yRange[0] + 60 && a.y + 104 <= stage.yRange[1],
+      `Node ${a.id} (y=${a.y}) outside stage ${a.stage} band [${stage.yRange}]`
+    );
+
+    for (let j = i + 1; j < ROADMAP_NODES.length; j++) {
+      const b = ROADMAP_NODES[j];
+      const dx = Math.abs(a.x - b.x);
+      const dy = Math.abs(a.y - b.y);
+      assert.ok(
+        dx >= 260 || dy >= 140,
+        `Roadmap nodes '${a.id}' (${a.x},${a.y}) and '${b.id}' (${b.x},${b.y}) overlap or lack spacing (dx=${dx}, dy=${dy})`
+      );
+    }
+  }
+});

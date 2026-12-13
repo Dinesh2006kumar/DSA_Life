@@ -22,9 +22,9 @@ export default function LinkedListVisualizer({
         return "bg-lavender-600 text-white border-lavender-700 shadow-md";
       case "found":
       case "sorted":
-        return "bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700";
+        return "bg-emerald-100 text-emerald-950 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700";
       default:
-        return "bg-white dark:bg-[#152E2A] text-ink-primary dark:text-zinc-100 border-cream-border dark:border-zinc-700";
+        return "bg-white dark:bg-[#152E2A] text-slate-900 dark:text-zinc-100 border-slate-300 dark:border-zinc-700";
     }
   };
 
@@ -70,7 +70,7 @@ export default function LinkedListVisualizer({
                   className={`flex rounded-2xl border-2 overflow-hidden shadow-warm-sm ${colorClass}`}
                 >
                   {/* Value container */}
-                  <div className="w-12 h-14 flex items-center justify-center font-mono font-bold text-base border-r border-cream-border dark:border-zinc-700">
+                  <div className="w-12 h-14 flex items-center justify-center font-mono font-bold text-base border-r border-slate-200 dark:border-zinc-700">
                     {node.val}
                   </div>
                   {/* Next pointer connector slot */}
@@ -94,7 +94,7 @@ export default function LinkedListVisualizer({
               ) : (
                 <div className="flex items-center gap-1.5 text-ink-muted dark:text-zinc-400 mb-6">
                   <ArrowRight className="w-4 h-4 text-lavender-600 dark:text-lavender-400" />
-                  <span className="px-2 py-0.5 text-xs font-mono rounded-md bg-cream-surface dark:bg-zinc-900 border border-cream-border dark:border-zinc-700 text-rose-500 font-semibold">
+                  <span className="px-2 py-0.5 text-xs font-mono rounded-md bg-rose-50 dark:bg-zinc-900 border border-rose-200 dark:border-zinc-700 text-rose-700 dark:text-rose-500 font-semibold">
                     null
                   </span>
                 </div>

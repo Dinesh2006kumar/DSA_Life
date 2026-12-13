@@ -17,7 +17,7 @@ export default function GraphVisualizer({
   return (
     <div className="flex flex-col items-center justify-center py-4 w-full">
       {/* Breadcrumb info bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 w-full max-w-xl mb-4 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#152E2A] border border-cream-border dark:border-zinc-700 text-xs font-mono shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 w-full max-w-xl mb-4 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#152E2A] border border-slate-200 dark:border-zinc-700 text-xs font-mono shadow-sm">
         {queue.length > 0 && (
           <div className="flex items-center gap-2">
             <span className="text-ink-muted dark:text-zinc-400 font-bold">Queue / Stack:</span>
@@ -36,7 +36,7 @@ export default function GraphVisualizer({
             <span className="text-ink-muted dark:text-zinc-400 font-bold">Distances:</span>
             <div className="flex gap-1.5">
               {Object.entries(distances).map(([k, d]) => (
-                <span key={k} className="px-1.5 py-0.5 rounded-md bg-cream-surface dark:bg-zinc-900 text-ink-primary dark:text-zinc-100 border border-cream-border dark:border-zinc-700">
+                <span key={k} className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 border border-slate-200 dark:border-zinc-700">
                   {k}:{d === Infinity ? "∞" : d}
                 </span>
               ))}
@@ -69,7 +69,7 @@ export default function GraphVisualizer({
                   y1={u.y}
                   x2={v.x}
                   y2={v.y}
-                  stroke={isActive ? "#E87945" : "#D8D0C3"}
+                  className={isActive ? "stroke-[#E87945]" : "stroke-slate-300 dark:stroke-[#D8D0C3]"}
                   strokeWidth={isActive ? "3" : "2"}
                   strokeDasharray={isActive ? "4 2" : "none"}
                 />
@@ -81,7 +81,7 @@ export default function GraphVisualizer({
                     height="16"
                     rx="4"
                     fill="#FFFFFF"
-                    stroke="#D1D5DB"
+                    className="stroke-slate-300 dark:stroke-[#D1D5DB]"
                   />
                 )}
                 {edge.weight !== undefined && (
@@ -89,7 +89,7 @@ export default function GraphVisualizer({
                     x={midX}
                     y={midY + 4}
                     textAnchor="middle"
-                    fill="#756D64"
+                    className="fill-slate-700 dark:fill-[#756D64]"
                     fontSize="10"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -106,8 +106,8 @@ export default function GraphVisualizer({
             const isVisited = visited.includes(node.id);
 
             let fill = "#FFFFFF";
-            let stroke = "#D1D5DB";
-            let textColor = "#1F2937";
+            let stroke = "#94A3B8";
+            let textColor = "#0F172A";
 
             if (isCurrent) {
               fill = "#34908B"; // Teal for active node

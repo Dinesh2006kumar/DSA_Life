@@ -19,18 +19,18 @@ export default function ArrayVisualizer({
   const getStatusColor = (status) => {
     switch (status) {
       case "comparing":
-        return "bg-amber-100 text-amber-900 border-amber-400 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-600";
+        return "bg-amber-100 text-amber-950 border-amber-500 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-600";
       case "swapping":
       case "pivot":
       case "active":
         return "bg-lavender-600 text-white border-lavender-700 shadow-sm";
       case "sorted":
       case "found":
-        return "bg-emerald-100 text-emerald-900 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-600";
+        return "bg-emerald-100 text-emerald-950 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-600";
       case "discarded":
-        return "bg-cream-dark/50 dark:bg-zinc-900/50 text-ink-muted dark:text-zinc-500 border-lavender-200/40 dark:border-zinc-800/40 opacity-40";
+        return "bg-slate-100 dark:bg-zinc-900/50 text-slate-400 dark:text-zinc-500 border-slate-200 dark:border-zinc-800/40 opacity-60";
       default:
-        return "bg-white dark:bg-[#152E2A] text-ink dark:text-zinc-100 border-lavender-200 dark:border-zinc-700 hover:border-lavender-400";
+        return "bg-white dark:bg-[#152E2A] text-slate-900 dark:text-zinc-100 border-slate-300 dark:border-zinc-700 hover:border-lavender-500";
     }
   };
 
@@ -105,7 +105,7 @@ export default function ArrayVisualizer({
   // Bar Mode for Sorting Visualizations
   return (
     <div className="flex flex-col items-center justify-center w-full max-w-4xl py-4">
-      <div className="flex items-end justify-center gap-2 sm:gap-3 w-full h-56 px-4 pb-2 border-b border-lavender-200 dark:border-zinc-700">
+      <div className="flex items-end justify-center gap-2 sm:gap-3 w-full h-56 px-4 pb-2 border-b border-slate-300 dark:border-zinc-700">
         {data.map((val, idx) => {
           const status = highlights[idx] || "default";
           const colorClass = getStatusColor(status);
@@ -114,7 +114,7 @@ export default function ArrayVisualizer({
           return (
             <div key={idx} className="flex flex-col items-center flex-1 max-w-[48px] h-full justify-end">
               {/* Value floating above bar */}
-              <span className="text-[11px] font-mono font-semibold text-ink-secondary dark:text-zinc-300 mb-1">
+              <span className="text-[11px] font-mono font-semibold text-slate-700 dark:text-zinc-300 mb-1">
                 {val}
               </span>
 

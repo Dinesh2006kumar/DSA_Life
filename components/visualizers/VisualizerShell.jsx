@@ -48,10 +48,10 @@ export default function VisualizerShell({
       aria-label={title}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="w-full rounded-3xl bg-white dark:bg-[#152E2A] border border-lavender-200/60 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200"
+      className="w-full rounded-3xl bg-white dark:bg-[#152E2A] border border-slate-200 dark:border-lavender-900/40 shadow-sm overflow-hidden transition-all duration-200"
     >
       {/* Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/40 dark:bg-zinc-800/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-800/60">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-lavender-500 animate-pulse" />
@@ -90,18 +90,18 @@ export default function VisualizerShell({
 
       {/* Custom Inputs Toolbar */}
       {customInputControls && (
-        <div className="px-4 sm:px-6 py-3 border-b border-lavender-200/50 dark:border-zinc-800 bg-cream/40 dark:bg-zinc-900/40 flex flex-wrap items-center gap-3">
+        <div className="px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/40 flex flex-wrap items-center gap-3">
           {customInputControls}
         </div>
       )}
 
       {/* Main Visualizer Viewport */}
-      <div className="relative min-h-[300px] p-4 sm:p-6 flex flex-col items-center justify-center bg-cream/20 dark:bg-zinc-900/20 overflow-x-auto">
+      <div className="relative min-h-[300px] p-4 sm:p-6 flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-zinc-900/20 overflow-x-auto">
         {children}
       </div>
 
       {/* Step Explanation Banner */}
-      <div className="px-4 sm:px-6 py-4 border-t border-lavender-200/50 dark:border-zinc-800 bg-white dark:bg-[#152E2A]">
+      <div className="px-4 sm:px-6 py-4 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#152E2A]">
         <div className="flex items-start gap-3">
           <div className="p-1.5 rounded-lg bg-lavender-100 dark:bg-lavender-900/50 text-lavender-700 dark:text-lavender-300 mt-0.5 border border-lavender-200 dark:border-lavender-800">
             <Info className="w-4 h-4" />
@@ -144,7 +144,7 @@ export default function VisualizerShell({
       </div>
 
       {/* Playback Controls Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3.5 border-t border-lavender-200/50 dark:border-zinc-800 bg-cream-dark/30 dark:bg-zinc-800/40">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3.5 border-t border-slate-200 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-800/40">
         {/* Left: Speed Selector */}
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-mono text-ink-muted dark:text-zinc-400 mr-1 flex items-center gap-1">
@@ -159,7 +159,7 @@ export default function VisualizerShell({
               className={`px-2 py-0.5 text-xs font-mono rounded-md transition cursor-pointer ${
                 speed === opt
                   ? "bg-lavender-600 text-white font-semibold shadow-xs"
-                  : "bg-white dark:bg-zinc-800 text-ink-muted dark:text-zinc-300 hover:text-ink border border-lavender-200/60 dark:border-zinc-700"
+                  : "bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-lavender-700 border border-slate-200 dark:border-zinc-700"
               }`}
             >
               {opt}x
@@ -173,7 +173,7 @@ export default function VisualizerShell({
             onClick={reset}
             title="Reset to beginning"
             aria-label="Reset visualizer to beginning"
-            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-ink-muted hover:text-lavender-600 dark:hover:text-lavender-300 border border-lavender-200/60 dark:border-zinc-700 transition shadow-xs cursor-pointer"
+            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-slate-700 hover:text-lavender-700 dark:hover:text-lavender-300 border border-slate-200 dark:border-zinc-700 transition shadow-xs cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -182,7 +182,7 @@ export default function VisualizerShell({
             disabled={currentStepIndex === 0}
             title="Previous Step"
             aria-label="Previous step"
-            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-ink-muted hover:text-lavender-600 dark:hover:text-lavender-300 border border-lavender-200/60 dark:border-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
+            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-slate-700 hover:text-lavender-700 dark:hover:text-lavender-300 border border-slate-200 dark:border-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
           >
             <SkipBack className="w-4 h-4" />
           </button>
@@ -210,7 +210,7 @@ export default function VisualizerShell({
             disabled={currentStepIndex >= totalSteps - 1}
             title="Next Step"
             aria-label="Next step"
-            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-ink-muted hover:text-lavender-600 dark:hover:text-lavender-300 border border-lavender-200/60 dark:border-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
+            className="p-2 rounded-xl bg-white dark:bg-zinc-800 text-slate-700 hover:text-lavender-700 dark:hover:text-lavender-300 border border-slate-200 dark:border-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
           >
             <SkipForward className="w-4 h-4" />
           </button>

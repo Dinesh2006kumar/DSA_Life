@@ -29,17 +29,17 @@ export default function DPVisualizer({
       )}
 
       {/* DP Table Grid */}
-      <div className="overflow-x-auto max-w-full p-2 border border-cream-border dark:border-zinc-700 rounded-2xl bg-white dark:bg-[#152E2A] shadow-sm">
+      <div className="overflow-x-auto max-w-full p-2 border border-slate-200 dark:border-zinc-700 rounded-2xl bg-white dark:bg-[#152E2A] shadow-sm">
         <table className="border-collapse text-xs font-mono text-center">
           <thead>
             <tr>
-              <th className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 text-ink-muted dark:text-zinc-400">
+              <th className="p-2 border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-400">
                 {cornerLabel}
               </th>
               {resolvedColLabels.map((label, w) => (
                 <th
                   key={w}
-                  className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface dark:bg-zinc-900 text-ink-primary dark:text-zinc-100 min-w-[42px]"
+                  className="p-2 border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 min-w-[42px]"
                 >
                   {label}
                 </th>
@@ -56,7 +56,7 @@ export default function DPVisualizer({
 
               return (
                 <tr key={i}>
-                  <td className="p-2 border border-cream-border dark:border-zinc-700 bg-cream-surface/60 dark:bg-zinc-900/60 text-left font-medium text-ink-secondary dark:text-zinc-300 whitespace-nowrap">
+                  <td className="p-2 border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900/60 text-left font-medium text-slate-800 dark:text-zinc-300 whitespace-nowrap">
                     {itemLabel}
                   </td>
                   {row.map((val, w) => {
@@ -65,12 +65,12 @@ export default function DPVisualizer({
                     return (
                       <td
                         key={w}
-                        className={`p-2 border border-cream-border dark:border-zinc-700 transition-all font-semibold ${
+                        className={`p-2 border border-slate-200 dark:border-zinc-700 transition-all font-semibold ${
                           isCurrent
                             ? "bg-lavender-600 text-white scale-105 shadow-sm font-bold"
                             : val > 0
-                            ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
-                            : "text-ink-muted dark:text-zinc-400"
+                            ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200"
+                            : "bg-white dark:bg-transparent text-slate-500 dark:text-zinc-400"
                         }`}
                       >
                         {val}

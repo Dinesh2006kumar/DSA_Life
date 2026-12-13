@@ -16,7 +16,7 @@ export default function TreeVisualizer({
   return (
     <div className="flex flex-col items-center justify-center py-4 w-full">
       {/* Traversal Output Sequence */}
-      <div className="flex items-center gap-2 mb-4 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] border border-cream-border dark:border-zinc-700 text-xs font-mono max-w-full overflow-x-auto shadow-sm">
+      <div className="flex items-center gap-2 mb-4 px-4 py-2 rounded-xl bg-white dark:bg-[#152E2A] border border-slate-200 dark:border-zinc-700 text-xs font-mono max-w-full overflow-x-auto shadow-sm">
         <span className="text-ink-muted dark:text-zinc-400 uppercase font-bold">{traversalType} Path:</span>
         {visitedNodes.length === 0 ? (
           <span className="text-ink-muted dark:text-zinc-400">Waiting to traverse...</span>
@@ -50,7 +50,7 @@ export default function TreeVisualizer({
                     y1={node.y}
                     x2={leftChild.x}
                     y2={leftChild.y}
-                    stroke="#D8D0C3"
+                    className="stroke-slate-300 dark:stroke-[#D8D0C3]"
                     strokeWidth="2.5"
                   />
                 )}
@@ -60,7 +60,7 @@ export default function TreeVisualizer({
                     y1={node.y}
                     x2={rightChild.x}
                     y2={rightChild.y}
-                    stroke="#D8D0C3"
+                    className="stroke-slate-300 dark:stroke-[#D8D0C3]"
                     strokeWidth="2.5"
                   />
                 )}
@@ -74,8 +74,8 @@ export default function TreeVisualizer({
             const isVisited = visitedNodes.includes(node.val);
 
             let circleFill = "#FFFFFF";
-            let circleStroke = "#D1D5DB";
-            let textColor = "#1F2937";
+            let circleStroke = "#94A3B8";
+            let textColor = "#0F172A";
 
             if (isCurrent) {
               circleFill = "#34908B"; // Teal for current active node
